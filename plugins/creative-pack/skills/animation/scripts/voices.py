@@ -8,17 +8,20 @@ one say the story's first line. A calm, flat first-person voice with no music wa
       Fish Audio library voices in Arabic, most used first, filtered by their tags, title and description.
       Skip any voice named after a real person (a celebrity, a commentator, a politician, a TV character): pick
       generic ones («عامر», «سعودي»), never an impersonation.
-  python3 voices.py hear stories/s1/story.json --ids <id>,<id>,<id> [--line 1] [--speed 1.0]
-      Each voice says line 1 of the story (free model) → stories/s1/vo/audition/<k>-<title>.mp3, whisper-checked,
-      with its pace in words a second. Send the student the files and the table; write their choice into story.json
-      as "narrator": {"voice": <id>, "speed": …, "wps": …}.
+      With GEMINI_API_KEY set, Gemini's prebuilt voices are listed too (gemini:<Name>), an option next to Fish.
+  python3 voices.py hear stories/s1/story.json --ids <id>,<id>,gemini:Achird [--line 1] [--speed 1.0] [--style "…"]
+      Each voice says line 1 of the story (free) → stories/s1/vo/audition/<k>-<title>.mp3, whisper-checked, with its
+      pace in words a second. A Gemini voice reads with --style (or the story's "narrator": {"style"}): the dialect and
+      the feeling. Send the student the files and the table; write their choice into story.json as
+      "narrator": {"voice": <id>, "speed": …, "wps": …} (plus "style" for a Gemini voice).
 
-Key: FISH_API_KEY (environment).
+Keys (environment): FISH_API_KEY for Fish voices, the default; GEMINI_API_KEY for Gemini voices, optional.
 """
 import argparse, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from anilib import compare, folder, heard, lines, load_story, speech_span, word_count  # noqa: E402
+from tts import GEMINI_VOICES, USED, gemini_key, gemini_name, is_gemini, need_key, speak  # noqa: E402
 
 DIALECTS = {   # what Fish voice tags and titles say for each market (a voice may carry none: listen)
     "saudi": ["saudi", "سعود", "khaleeji", "gulf", "خليج", "najdi", "نجد"],
@@ -39,6 +42,24 @@ def client():
 
 
 def cmd_list(a):
+    if not os.environ.get("FISH_API_KEY") and not gemini_key():
+        client()   # says how to set the Fish key
+    if os.environ.get("FISH_API_KEY"):
+        list_fish(a)
+    if gemini_key():
+        list_gemini()
+    print("\n  Skip voices named after a real person. Pick 3-4 that fit the character (age, gender, tone, dialect) and "
+          "run: voices.py hear <story.json> --ids …")
+
+
+def list_gemini():
+    print("\n  Gemini voices (optional, GEMINI_API_KEY): Google tags no gender or age, so hear them. Each one reads with a "
+          "style line that sets the dialect and the feeling (--style).")
+    for name, word in GEMINI_VOICES:
+        print(f"  gemini:{name:16} {word:14} {USED.get(name, '')}")
+
+
+def list_fish(a):
     c = client()
     want = DIALECTS.get(a.dialect, [a.dialect.lower()]) if a.dialect else []
     found = 0
@@ -68,8 +89,6 @@ def cmd_list(a):
             break
     if not found:
         print("  nothing matched: try without --age, or another --dialect")
-    print("\n  Skip voices named after a real person. Pick 3-4 that fit the character (age, gender, tone, dialect) and "
-          "run: voices.py hear <story.json> --ids …")
 
 
 def cmd_hear(a):
@@ -78,26 +97,32 @@ def cmd_hear(a):
     if not L:
         raise SystemExit("no narration lines in the story yet")
     text = L[a.line - 1][3]
-    c = client()
+    ids = [x.strip() for x in a.ids.split(",") if x.strip()]
+    for vid in ids:
+        need_key(vid)
+    style = a.style or load_story(a.story).get("narrator", {}).get("style", "")
+    c = client() if any(not is_gemini(v) for v in ids) else None
     out_dir = os.path.join(folder(cfg, "vo", "vo"), "audition")
     os.makedirs(out_dir, exist_ok=True)
     print(f"\n  line {a.line}: {text}\n")
     print(f"  {'#':2} {'voice':22} {'score':5}  {'w/s':4}  file")
-    for k, vid in enumerate(x for x in a.ids.split(",") if x):
-        try:
-            title = c.voices.get(vid).title.strip()
-        except Exception:
-            title = vid[:8]
+    if any(is_gemini(v) for v in ids) and not style:
+        print('  ⚠️  no style for the Gemini voices: give one with --style ("in Saudi Gulf Arabic, as a funny, warm '
+              'storyteller"), or they read in no particular dialect.\n')
+    for k, vid in enumerate(ids):
+        if is_gemini(vid):
+            title = "gemini-" + gemini_name(vid)
+        else:
+            try:
+                title = c.voices.get(vid).title.strip()
+            except Exception:
+                title = vid[:8]
         safe = re.sub(r"[^\w؀-ۿ]+", "-", title).strip("-")[:24] or vid[:8]
         p = os.path.join(out_dir, f"{k + 1}-{safe}.mp3")
-        for attempt in range(3):
-            try:
-                open(p, "wb").write(c.tts.convert(text=text, reference_id=vid, model="s2.1-pro-free", speed=a.speed))
-                break
-            except Exception as e:   # Fish sometimes answers 502; retry
-                print(f"  {title}: {type(e).__name__} {str(e)[:100]} (retrying)")
-        else:
-            print(f"  {k + 1:2} {title[:22]:22} failed three times")
+        try:
+            speak(text, vid, p, a.speed, style if is_gemini(vid) else "")
+        except SystemExit as e:
+            print(f"  {k + 1:2} {title[:22]:22} {e}")
             continue
         score, missing = compare(text, heard(p))
         s0, s1 = speech_span(p)
@@ -106,7 +131,8 @@ def cmd_hear(a):
         print(f"  {k + 1:2} {title[:22]:22} {icon}{score:.2f}  {wps:4.1f}  {p}" +
               (f"\n       missing: {' '.join(missing)}" if missing else ""))
     print("\n  Send the student these files with one line each (age, gender, tone, dialect) and let them choose. Then "
-          "\"narrator\": {\"voice\": <id>, \"speed\": " + f"{a.speed}" + ", \"wps\": <its w/s>} in story.json.")
+          "\"narrator\": {\"voice\": <id>, \"speed\": " + f"{a.speed}" + ", \"wps\": <its w/s>} in story.json"
+          + (f", with \"style\": \"{style}\" for a Gemini voice." if style else "."))
 
 
 def main():
@@ -122,6 +148,7 @@ def main():
     h.add_argument("--ids", required=True)
     h.add_argument("--line", type=int, default=1)
     h.add_argument("--speed", type=float, default=1.0)
+    h.add_argument("--style", default="", help='Gemini voices: dialect and feeling, e.g. "in Saudi Gulf Arabic, as a warm storyteller"')
     a = ap.parse_args()
     cmd_list(a) if a.cmd == "list" else cmd_hear(a)
 

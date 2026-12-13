@@ -227,6 +227,23 @@ else
   row ok "flow-mcp" "$(grep -m1 '"version"' "$FLOW_DIR/package.json" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+') in $FLOW_DIR"
 fi
 
+# 9b. flow-mcp up to date. Flow changes its page often and flow-mcp follows it: a copy from before Flow's December
+# update (2026-12-07) can't pick an image shape at all ("Flow has no "1:1" option"). Setup clones it once and nothing
+# updates it, so compare with GitHub (read-only: ls-remote changes nothing here).
+if [ $CLT = 1 ] && [ -d "$FLOW_DIR/.git" ]; then
+  here="$(git -C "$FLOW_DIR" rev-parse HEAD 2>/dev/null)"
+  there="$(with_timeout 15 git -C "$FLOW_DIR" ls-remote origin HEAD 2>/dev/null | cut -f1)"
+  if [ -z "$there" ]; then
+    row skip "flow-mcp version" "couldn't reach GitHub to compare"
+  elif [ "$here" = "$there" ] || git -C "$FLOW_DIR" merge-base --is-ancestor "$there" HEAD 2>/dev/null; then
+    row ok "flow-mcp version" "up to date with GitHub"
+  else
+    row warn "flow-mcp version" "behind GitHub: an old copy breaks when Flow changes its page" \
+"cd \"$(h "$FLOW_DIR")\" && git pull && npm install && npm run build
+Then in Claude Code: /mcp → flow → Reconnect. If git pull refuses (local changes), send the message to Oussama."
+  fi
+fi
+
 # 10. flow-mcp connected to Claude Code ---------------------------------------------------------------------------
 ADD="claude mcp add flow -s user -- node \"$(h "$FLOW_DIR")/dist/index.js\"
 Then quit Claude Code (and VS Code) completely and open it again."
@@ -323,6 +340,14 @@ else
    read -s \"k?Fish Audio key: \" && echo \"export FISH_API_KEY='\$k'\" >> ~/.zshrc && unset k && echo saved
 3. Quit Claude Code (and VS Code) completely and open it again."
   fi
+fi
+
+# 13b. Gemini key: optional. Fish stays the default voice source; with this key, animation can use Gemini's voices too.
+if [ -n "${GEMINI_API_KEY:+x}" ]; then
+  row ok "GEMINI_API_KEY" "set (hidden): Gemini voices are offered next to Fish"
+else
+  row skip "GEMINI_API_KEY" "not set (optional: only for Gemini voices; Fish voices work without it)" \
+"Only if you want Gemini's voices as well: creative-setup, step 4b."
 fi
 
 # 14. Swift renderers (built on this Mac; they also build themselves the first time an edit needs them) -----------

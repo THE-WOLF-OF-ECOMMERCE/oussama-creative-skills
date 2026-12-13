@@ -17,7 +17,7 @@ One plugin, **creative-pack**, with these skills:
 | `creative-setup` | **Run this first.** Checks your Mac for every tool, account and key the ad skills need, installs what's missing with your OK, connects Google Flow, and ends with a short test video. |
 | `cloning` | Takes a creator's video you paid for, keeps their hook and problem, then continues in **their cloned voice** with your product's solution over product shots. |
 | `short-podcast` | A 40–60 s podcast-style ad: one AI expert avatar (yours, AI-made or consented) teaches the viewer about their problem and the ingredients that help, then recommends your product with your real proof. Clips come from Google Flow; no Fish Audio key needed. |
-| `animation` | A 35–60 s 3D animated story ad that teaches: a character tells their own story in the first person (the problem, what they tried, what the problem really is, the product shown in use, life after), with real studies for the ingredients (a sources list goes with the video), a Fish Audio voice the student picks, sound effects and music. Clips come from Google Flow. |
+| `animation` | A 35–60 s 3D animated story ad that teaches: a character tells their own story in the first person (the problem, what they tried, what the problem really is, the product shown in use, life after), with real studies for the ingredients (a sources list goes with the video), a voice the student picks (Fish Audio, or optionally Gemini), sound effects and music. Clips come from Google Flow. |
 
 ## 1. Install the pack, then run `/creative-pack:creative-setup`
 
@@ -92,6 +92,7 @@ You don't need to do this by hand: `/creative-pack:creative-setup` does it with 
 | whisper.cpp + speech model | Checks every voice line word by word | `brew install whisper-cpp` + a 574 MB download | Free | None |
 | Python + Fish Audio SDK | Voices (cloning, animation) | `python3 -m pip install --user fish-audio-sdk` | Free | None |
 | [Fish Audio](https://fish.audio) | The creator's cloned voice and narrator voices | Sign up at fish.audio | The skills use the free model `s2.1-pro-free`; instant clones worked without a balance (Dec 2026) | API key in `FISH_API_KEY` |
+| [Gemini API](https://aistudio.google.com/apikey) (optional) | Gemini's prebuilt voices as an option for animation narrators | Create a key in Google AI Studio | A free key works; Google may limit lines per day | API key in `GEMINI_API_KEY` |
 | Node.js 22+ | Runs Flow MCP | `brew install node` | Free | None |
 | Google Chrome | Flow MCP drives its own Chrome window | google.com/chrome | Free | None |
 | [Flow MCP](https://github.com/GTAI-1/flow-mcp) | Connects Claude to Google Flow | `git clone` into `~/flow-mcp`, `npm install`, `npm run build`, `claude mcp add`, `npm run login` | Free | Your Google sign-in, once |
@@ -121,7 +122,7 @@ No skill in this pack needs Remotion. If you use it on your own: as of December 
 - **Health and body products:** no cure, treatment or "pain gone" claims, and no uncomfortable close-ups. TikTok rejects these.
 - **Real proof only:** reviews and order numbers must be real.
 - **Disclaimers:** Claude asks whether your landing page carries the disclaimer. If it doesn't, Claude writes it into the ad caption it gives you.
-- **Keys stay on your computer**, in `FISH_API_KEY`, never in a file you share.
+- **Keys stay on your computer**, in `FISH_API_KEY` (and `GEMINI_API_KEY` if you add it), never in a file you share.
 
 ## Troubleshooting
 

@@ -62,6 +62,9 @@ The beat that makes the viewer understand, and the one most ads skip.
 - **No real study, or none that fits:** say so to the student, write it in `studies` with `"none"` and why, and the ad
   claims nothing for it. Example: a review found less fatigue with CoQ10 alone but not in mixed products, so in a
   four-ingredient sachet CoQ10 is named as an ingredient and nothing more.
+- **The voice says «دراسات بيّنت», never the authority.** When the source is a health-claim register or an agency
+  (EU Regulation 432/2012, EFSA), the line still says «دراسات بيّنت إن…»; the authority's name stays in `sources.md`
+  (Oussama, 2026-12-13).
 - **`sources.md` goes to the student with the video:** every study, its link, what it found, the line that cites it.
 
 ## The prop (how the viewer sees the effect)

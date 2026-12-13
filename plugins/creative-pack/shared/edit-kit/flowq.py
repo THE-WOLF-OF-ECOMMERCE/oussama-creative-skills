@@ -222,9 +222,6 @@ def cmd_check(_):
     if not fl.get("signedIn"):
         say("❌ Flow is signed out: in the flow-mcp folder run `npm run login` and sign in in Flow's own Chrome window")
         return 2
-    if st.get("pacing"):
-        say(f"❌ flow-mcp paused the queue: {st['pacing']}")
-        return 4
     jobs = st.get("jobs", [])
     mins = seen_running(jobs)
     for j in jobs:
@@ -258,9 +255,9 @@ def cmd_watch(a):
         except FlowDown as e:
             say(f"❌ {e}")
             return 2
-        if st.get("pacing"):
-            say(f"⛔ flow-mcp paused the queue: {st['pacing']}. Stop for today and tell the student (shared rules).")
-            return 4
+        # "pacing" is flow-mcp's own pause between two clips ("pacing: next generation in 35s"), the human-like rhythm
+        # it keeps on purpose: nothing to act on. Treating it as a stop ended a real 8-clip run (2026-12-13). Google's
+        # bot check comes as a job error ("unusual activity"), handled below.
         mine = project_jobs(flow, st)
         if not mine:
             if time.time() - t0 > 90:

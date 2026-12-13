@@ -45,4 +45,4 @@ validated the script and the avatar; no verdict on the finished video is recorde
   with real studies on the ingredients.
 - **The disclaimer in the voice** (shot 11) goes in the caption now.
 - **Shot 10** (lifting the child) was flagged as risky for Omni (hands and bodies morph); keep payoff actions simple.
-- **The voice** was Gemini (flow-mcp narrate); the pack uses a Fish library voice the student picks.
+- **The voice** was Gemini (flow-mcp narrate); the pack offers Gemini voices as an option next to Fish (SKILL.md step 3); the student picks.

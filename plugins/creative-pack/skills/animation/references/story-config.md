@@ -8,7 +8,7 @@ scripts read it in this order: plan.py (planning keys), vo.py (narration), check
 | Key | Example | What it does |
 |---|---|---|
 | `name` | `"zakham-s1"` | Flow project folders (`<name>-clips`, and `<name>-stills`) and the default output name |
-| `frames` | `"references"` | Default: each clip drawn from its cast images (Flow refuses vertical stills since 2026-12-11). `"stills"`: each clip starts from `stills/<id>.jpeg` |
+| `frames` | `"references"` | Default: each clip drawn from its cast images, with no stills to make first. `"stills"`: each clip starts from `stills/<id>.jpeg` (free vertical images; they need a flow-mcp that knows Flow's December image menu, SKILL.md step 5) |
 | `product_name` | `"زخم"` | The end card's name and the order button |
 | `product_photo` | `"product.jpg"` | Required: the product card and the end card are cut out of it (lift.swift); a reference image for the shots that show the pack |
 | `quality` | `"360p"` | Ask the student: `360p` or `720p` |
@@ -17,7 +17,7 @@ scripts read it in this order: plan.py (planning keys), vo.py (narration), check
 | `style_ref` | `"characters/style.jpg"` | Optional: a style picture, as a reference image for every clip (or still) |
 | `cast` | `{"Fahd": {"image": "characters/fahd.jpeg", "look": "Fahd (Saudi man about 40, …)", "keep": "His red shemagh stays on his head."}}` | The characters: `look` is repeated word for word in every prompt |
 | `audience_tag` | `"للي تخلص طاقتهم قبل العصر"` | On screen for the whole video |
-| `narrator` | `{"person": "first", "voice": "a8f186ac…", "speed": 1.0, "wps": 2.0}` | The voice the student chose in step 3 (a Fish library id; no default), its speed, its pace in words a second (vo.py measures it). `person`: `first` (default: the character tells it) or `third` (a documentary narrator the student asked for) |
+| `narrator` | `{"person": "first", "voice": "a8f186ac…", "speed": 1.0, "wps": 2.0}` | The voice the student chose in step 3 (a Fish library id; no default), its speed, its pace in words a second (vo.py measures it). `person`: `first` (default: the character tells it) or `third` (a documentary narrator the student asked for). A Gemini voice instead (optional, `GEMINI_API_KEY`): `"voice": "gemini:Achird"` with `"style": "in Saudi Gulf Arabic, as a funny, warm storyteller"`, the dialect and the feeling it reads with |
 | `studies` | see below | The real studies behind every claim, written to `sources.md` |
 | `stills`, `clips`, `vo`, `work` | | Folders; default `stills/`, `clips/`, `vo/`, `work/` next to story.json |
 | `out` | `"out/zakham-s1-v1.mp4"` | The finished video |
@@ -42,7 +42,7 @@ scripts read it in this order: plan.py (planning keys), vo.py (narration), check
 | `id` | The file names: `clips/<id>.mp4` (and `stills/<id>.jpeg`) |
 | `beat` | `hook`, `problem`, `attempt` (what they tried, failing), `education` (what the problem is and why), `solution` (the product found and used), `after` (the effect, changed), in that order. Old stories' `product` reads as `solution` |
 | `cast` | Who is in the shot (names from `cast`); `[]` for an education shot inside the body |
-| `dur` | 6 (Flow's default) or 8 / 10 for an action that needs it (a solution shot with the use and the studies line) |
+| `dur` | 6 (Flow's default) or 8 / 10 for an action that needs it. 8 and 10 need an up-to-date flow-mcp ("Flow has no "10s" option" otherwise, SKILL.md Gotchas); two 6 s shots work everywhere |
 | `still` | The opening frame: written into the clip prompt, or drawn as the free still with `"frames": "stills"` |
 | `title`, `scene`, `timeline`, `camera` | The clip prompt (`prompts.md`). `camera` defaults to static |
 | `product` | `null`, or the product line: «Product: the matte orange stick sachet … front to the camera.» Only from the solution on; at least one solution clip has it (the product in use) |

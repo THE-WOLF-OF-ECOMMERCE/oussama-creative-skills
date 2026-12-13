@@ -1,6 +1,6 @@
 ---
 name: animation
-description: Make a 35-60 s 3D animated story ad that teaches. A character tells their own story in the first person, in the market's dialect - the problem in their daily life, what they tried that didn't work, what the problem really is and why it happens, then the product shown in use and life after - with real scientific studies for the ingredients (sources sent with the video), a sound effect on every beat and a music bed. Silent Omni clips come from Google Flow, drawn from the characters' images, the voice is a Fish Audio library voice the student chooses, sounds come from Openverse, and the edit runs locally. Use when the student asks for an "animation", «انيميشن», «أنيميشن», «كرتون», a 3D or cartoon story, "anim story", "dir liya animation", or a story ad with characters. Not for a talking expert (short-podcast) or a creator's video (cloning).
+description: Make a 35-60 s 3D animated story ad that teaches. A character tells their own story in the first person, in the market's dialect - the problem in their daily life, what they tried that didn't work, what the problem really is and why it happens, then the product shown in use and life after - with real scientific studies for the ingredients (sources sent with the video), a sound effect on every beat and a music bed. Silent Omni clips come from Google Flow, drawn from the characters' images, the voice is one the student chooses (a Fish Audio library voice, or optionally a Gemini voice), sounds come from Openverse, and the edit runs locally. Use when the student asks for an "animation", «انيميشن», «أنيميشن», «كرتون», a 3D or cartoon story, "anim story", "dir liya animation", or a story ad with characters. Not for a talking expert (short-podcast) or a creator's video (cloning).
 ---
 
 # Animation: a 3D story that teaches, told by the one who lived it
@@ -63,8 +63,8 @@ These come from Oussama's spec for animation ads (2026-12-13) and his animated a
 - **Adults look unmistakably adult.** Flow refused a young-looking wife in a bedroom story as content about minors.
   Describe age, a mature face and adult proportions; keep "young", "girl", "slim", "cute" out of every prompt.
 - **The product comes in only in the solution,** and stays the same pack in every frame (upright, label to the camera).
-- **Script first, then the voice, the characters, the clips, each validated** (Oussama, 2026-11-17). Flow has refused
-  vertical images since 2026-12-11, so the first clip, made alone, is the check the stills used to be.
+- **Script first, then the voice, the characters, the clips, each validated** (Oussama, 2026-11-17). With no stills
+  (the default), the first clip, made alone, is the check the stills used to be.
 - **35-60 s.** The sugar stories ran 59-62 s; the Maral Gel episodes 38-41 s. Never speed the video up.
 
 ## Required inputs
@@ -138,10 +138,15 @@ TV character). `hear` makes each one say line 1 (free) and whisper-checks it. Se
 («عامر: رجل سعودي في الأربعين، حيوي ومرح»), and let them choose. Write it into story.json:
 `"narrator": {"voice": <id>, "speed": 1.0, "wps": <its pace>}`.
 
+Fish is the default. If the student has a Gemini key (`GEMINI_API_KEY`, optional, creative-setup step 4b), `list` also
+shows Gemini's 30 voices (`gemini:Achird`…): add one or two to the audition with `--style` («in Saudi Gulf Arabic, as a
+funny, warm storyteller»), the dialect and the feeling it reads with. The sugar stories' voices were Gemini (Achird,
+Sulafat, Gacrux). A chosen Gemini voice goes in as `"voice": "gemini:Achird", "style": "…"`.
+
 ### 4. The characters
 The student's own 3D characters go in `characters/` (one image each, full body or three-quarter, plain background).
-None yet? Make 3-4 options per character as **free** Flow images at 1:1 (Flow refuses 9:16 and 3:4 images;
-`references/prompts.md`, "Character sheet"), show them, and let the student pick. If Flow refuses the images too, use
+None yet? Make 3-4 options per character as **free** Flow images at 1:1 (`references/prompts.md`, "Character
+sheet"), show them, and let the student pick. If Flow images fail ("Flow has no "1:1" option", see Gotchas), use
 the student's own characters or the pack's (`${CLAUDE_PLUGIN_ROOT}/skills/short-podcast/avatars/short-podcast/animation/`,
 for a test). Write each into `cast` in story.json: the image and one `look` line (name, age, build, face, outfit) that
 every prompt repeats word for word, plus `keep` for what must never move (a ghutra, a shayla).
@@ -158,10 +163,10 @@ every line against the room it has, cure wording, "young" wording, every study t
 link, soft words, no invented number) and the length; writes `flow-clips.json` (one silent clip per shot, drawn from its
 cast images and, in product shots, the product photo) and `sources.md`; and prices the clips. Fix every ❌.
 
-**Frames.** Flow has refused vertical (9:16 and 3:4) images since 2026-12-11, so by default (`"frames": "references"`)
-there are no stills: each clip is drawn from its cast images, and the shot's `still` line describes its opening frame.
-If the student brings their own vertical stills, or Flow offers 9:16 images again, set `"frames": "stills"`: plan.py
-then writes `flow-stills.json` (free images) for `stories/s1/stills/<id>.jpeg`. Show the stills and wait for the OK.
+**Frames.** By default (`"frames": "references"`) there are no stills: each clip is drawn from its cast images, and
+the shot's `still` line describes its opening frame. If the student brings their own vertical stills, or wants stills
+made in Flow (free 9:16 images, with an up-to-date flow-mcp), set `"frames": "stills"`: plan.py then writes
+`flow-stills.json` for `stories/s1/stills/<id>.jpeg`. Show the stills and wait for the OK.
 
 ### 6. The voice-over → `stories/s1/vo/line-NN.mp3`
 ```bash
@@ -268,7 +273,7 @@ their verdict.
 | `references/examples/noura-three-spoons.md` | **The main reference.** «ثلاث ملاعق»: a daughter tells her father's story around one mug. Liked by Oussama |
 | `references/examples/um-saud-his-day.md` | «يومه مع السكر»: a wife tells her husband's day hour by hour, every symptom specific |
 | `references/examples/abu-mishari.md` | «أبو مشاري والأكل»: comedy, then the hard moment, told by the man himself |
-| `references/examples/zakham-story.md` | A full test run of this spec (made-up energy product) up to the credit stop, with its studies |
+| `references/examples/zakham-story.md` | A full test run of this spec (made-up energy product) with its studies, then the real run: what Omni returned shot by shot and every fix |
 
 The examples are real work for specific products, or a made-up test product. Copy the pattern, not the product's
 claims: every student's product gets its own facts, angle and proof.
@@ -290,7 +295,13 @@ claims: every student's product gets its own facts, angle and proof.
 - **The product card's pack looks small:** use a product photo cropped close, with a plain background.
 - **A sticker lands on a face:** give that text its own `"y"`.
 - **"We noticed some unusual activity":** Google's bot check. Stop, tell the student, resume later in smaller batches.
-- **"Flow has no "9:16" option for the current mode/model"** on an image: Flow's vertical-image refusal (step 4). Use
-  `"frames": "references"`.
+- **"Flow has no "9:16" option for the current mode/model"** (or "1:1") on an image: not a refusal by Flow. Flow's
+  December update (2026-12-07) moved the image shape into a menu, and a flow-mcp older than that can't pick any shape.
+  doctor.sh shows "flow-mcp … behind": update it (its fix line), then /mcp → flow → Reconnect. Until then, no Flow
+  images: `"frames": "references"` and the student's or the pack's characters.
+- **"Flow has no "10s" option"** (or "8s") on a clip: the same thing for video length. Omni 1.2 Flash's length
+  became a slider (2026-11-21) and an older flow-mcp can't set it (nothing is spent). Update flow-mcp, or make the shot
+  6 s (no `dur`); a beat that needs more becomes two 6 s shots (the zakham test split its 10 s solution shot into the
+  drink and the balloon filling).
 - **A clip "times out" but Flow made it** (and charged it): the watcher (step 8) finds it in Flow and saves it. Never
   queue a timed-out clip again before `flowq.py recover` has looked for it.

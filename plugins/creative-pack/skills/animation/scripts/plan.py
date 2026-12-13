@@ -7,9 +7,9 @@ character's own voice, each line fits before the next one, no cure wording), the
 is in "studies" with its link, in soft words, with no number the study doesn't give), the prompts (no "young/girl"
 wording) and the estimated length (35-60 s). Then it writes, next to story.json:
   flow-clips.json    one silent Omni clip per shot. By default ("frames": "references") each clip is text-to-video
-                     with the shot's cast images (and the product photo in product shots) as reference images: Flow
-                     has refused vertical (9:16, 3:4) images since 2026-12-11, so there are no vertical stills to
-                     start from. With "frames": "stills" each clip starts from stills/<id>.jpeg instead, and
+                     with the shot's cast images (and the product photo in product shots) as reference images, so
+                     there are no stills to make first. With "frames": "stills" each clip starts from
+                     stills/<id>.jpeg instead, and
   flow-stills.json   one free image per shot (the start frame) is written too
   sources.md         the studies the ad cites, with their links, for the student to check (sent with the video)
 and prints the credits. Fix every ❌ and run it again.

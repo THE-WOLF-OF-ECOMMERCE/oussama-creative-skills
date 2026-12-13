@@ -8,7 +8,7 @@ media, was the problem.
 
 ## Rules
 - **Moving clips only.** Every media clip is a Flow text-to-video clip. Stills with Ken Burns moves and hard cuts were
-  rejected ("everything came out on its own"). Flow now refuses 9:16 stills anyway (2026-12-11).
+  rejected ("everything came out on its own").
 - **One clip per beat, never the same clip twice** in a video (assemble.py refuses a repeat).
 - **Full screen, cut in over the voice.** Each cut-in dissolves in and out (0.3 s) while the avatar keeps talking, about
   2–4 s each, about 40% of the video in all. The avatar is on screen for the opening words, the recommendation and the

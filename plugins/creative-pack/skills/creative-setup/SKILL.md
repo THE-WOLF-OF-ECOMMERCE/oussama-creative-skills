@@ -144,6 +144,23 @@ The voice model the pack uses is Fish Audio's free one, so the test and the ads 
 smoke test says the model was refused, tell the student to send the message to Oussama: Fish may have renamed its
 free model.
 
+### 4b. Gemini key (optional)
+
+Fish Audio is the pack's voice source and stays the default. A Gemini key adds Google's 30 prebuilt voices as an
+option in the animation skill (the sugar stories used three of them). Ask whether the student wants them; if not, skip
+this step: the check shows `➖ GEMINI_API_KEY`, which never blocks.
+
+1. The student opens https://aistudio.google.com/apikey, signs in with Google and clicks **Create API key**, then
+   copies the whole key.
+2. In the **Terminal app** (never in the chat):
+   ```bash
+   read -s "k?Gemini key: " && echo "export GEMINI_API_KEY='$k'" >> ~/.zshrc && unset k && echo saved
+   ```
+3. They quit Claude Code (and VS Code) completely and reopen it. The check now shows `GEMINI_API_KEY  set (hidden)`.
+
+Google may limit how many lines a free key makes in a day. When Gemini says its quota is used up, wait, or pick a
+Fish voice.
+
 ### 5. Prove it works
 
 When the check shows no ❌, ask, then run the smoke test in the student's project folder:

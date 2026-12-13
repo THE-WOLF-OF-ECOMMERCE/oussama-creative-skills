@@ -1,18 +1,22 @@
-"""vo.py <story.json> [--only 3,7] [--variants 3] [--table]: the narration with Fish Audio (the library voice the
-student chose, free model), each line checked with whisper, then a timing table against the edit.
+"""vo.py <story.json> [--only 3,7] [--variants 3] [--table]: the narration in the voice the student chose (a Fish Audio
+library voice, free model, or optionally a Gemini voice), each line checked with whisper, then a timing table against
+the edit.
 
   stories/s1/vo/line-NN.mp3        one file per narration line, in story order (the end card's line last)
   --variants 3 --only 4            line-04-0/1/2.mp3 to pick from: copy the clean one over line-04.mp3
   --table                          only the timing table (nothing is generated)
 
-Key: FISH_API_KEY (environment). Voice: "narrator": {"voice": <Fish voice id>, "speed": 1.0} in story.json, the
-voice the student picked from voices.py's suggestions. There is no default: the character's voice is the student's
-choice. The report gives the voice's real pace in words a second: put it in "narrator": {"wps"} for plan.py.
+Voice: "narrator": {"voice": <Fish voice id>, "speed": 1.0} in story.json, the voice the student picked from
+voices.py's suggestions (key FISH_API_KEY). A Gemini voice instead (optional, key GEMINI_API_KEY):
+"narrator": {"voice": "gemini:Achird", "style": "in Saudi Gulf Arabic, as a funny, warm storyteller"}; the style line
+sets the dialect and the feeling. There is no default: the character's voice is the student's choice. The report gives
+the voice's real pace in words a second: put it in "narrator": {"wps"} for plan.py.
 """
 import argparse, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from anilib import compare, heard, line_path, lines, load_story, shot_len, speech_span, word_count
+from tts import is_gemini, need_key, speak
 
 D = 0.3
 
@@ -29,30 +33,23 @@ def main():
     if not L:
         raise SystemExit("no narration lines (\"say\" in the shots)")
     nar = cfg.get("narrator", {})
-    voice, speed = nar.get("voice"), float(nar.get("speed", 1.0))
+    voice, speed, style = nar.get("voice"), float(nar.get("speed", 1.0)), nar.get("style", "")
     if not voice and not a.table:
         raise SystemExit('No voice chosen: "narrator": {"voice": <id>} in story.json. Suggest 3-4 voices with voices.py, '
                          'let the student hear them and choose (SKILL.md step 3).')
     os.makedirs(os.path.dirname(line_path(cfg, 1)), exist_ok=True)
 
     if not a.table:
-        if not os.environ.get("FISH_API_KEY"):
-            raise SystemExit("FISH_API_KEY is not set. Add your Fish Audio key (see the pack README), then restart Claude Code.")
-        from fishaudio import FishAudio
-        c = FishAudio()
+        need_key(voice)
+        if is_gemini(voice) and not style:
+            print('  ⚠️  no "style" for this Gemini voice: without one it reads in no particular dialect. Give it the '
+                  'market\'s dialect and the feeling ("in Saudi Gulf Arabic, as a funny, warm storyteller").')
         todo = [int(x) for x in a.only.split(",") if x] or [n for n, *_ in L]
         for n in todo:
             text = L[n - 1][3]
             for k in range(a.variants):
                 p = line_path(cfg, n) if a.variants == 1 else line_path(cfg, n)[:-4] + f"-{k}.mp3"
-                for attempt in range(3):
-                    try:
-                        open(p, "wb").write(c.tts.convert(text=text, reference_id=voice, model="s2.1-pro-free", speed=speed))
-                        break
-                    except Exception as e:   # Fish sometimes answers 502; retry
-                        print(f"  line {n}: {type(e).__name__} {str(e)[:120]} (retrying)")
-                else:
-                    raise SystemExit(f"line {n}: Fish Audio failed three times")
+                speak(text, voice, p, speed, style)
                 h = heard(p)
                 score, missing = compare(text, h)
                 icon = "✅" if score >= 0.9 and not missing else ("⚠️" if score >= 0.8 else "❌")

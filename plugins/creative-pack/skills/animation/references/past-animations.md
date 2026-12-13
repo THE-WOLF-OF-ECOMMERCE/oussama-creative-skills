@@ -59,8 +59,8 @@ in every shot (`story.md`). 35–60 s. Clean dissolves, no gaps (assemble.py).
 - What these three had that the spec now asks for: the attempt (Noura refuses «خلطة عطار», Um Saud «ولا أبي خلطات
   عطار»), the product used on screen (the spoon in the mug at night, the drink before the meal), life after. What they
   lacked: an education beat (they named the ingredients and «بنسب مدروسة», but never explained the problem) and studies.
-  Their voices came from Gemini through flow-mcp's narrate tool, not one of the pack's voice sources; the pack uses Fish
-  Audio library voices. Their read-out disclaimer («مو بديل عن علاجه») is now in the caption, not the voice (shared
+  Their voices came from Gemini through flow-mcp's narrate tool; the pack now offers Gemini voices as an option next to
+  Fish Audio, its default (Oussama, 2026-12-13). Their read-out disclaimer («مو بديل عن علاجه») is now in the caption, not the voice (shared
   rules).
 - «يومه مع السكر»: the hour on screen in every shot, one real symptom per hour, the biggest fear (his brother's foot),
   the decision, the routine, the same hour again (14:00) changed. The same "comes back changed" idea, with time.

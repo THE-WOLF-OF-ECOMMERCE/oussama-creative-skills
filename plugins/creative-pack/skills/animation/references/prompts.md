@@ -6,8 +6,8 @@ Omni master template (2026-11-21), and the السكر الأمثل stories (2026
 
 ## Character sheet (free images, step 2)
 
-One Flow image per option, `type: "image"`, 1:1 (Flow has refused 9:16 and 3:4 images since 2026-12-11), 3–4
-options per character, the student picks one:
+One Flow image per option, `type: "image"`, 1:1, 3–4 options per character, the student picks one. Images need a
+flow-mcp that knows Flow's December image menu (SKILL.md, Gotchas):
 
 ```
 Stylized 3D animated feature-film character, full body, standing, neutral pose, plain warm beige background.
@@ -28,8 +28,8 @@ No text, no letters, no logos.
 
 ## The still (only with `"frames": "stills"`)
 
-Flow refused vertical images from 2026-12-11, so stills are off by default (SKILL.md step 4). When the student
-brings vertical stills, or Flow offers 9:16 images again:
+Stills are off by default (SKILL.md step 5): each clip is drawn from its cast images. When the student brings
+vertical stills, or asks for stills made in Flow (free 9:16 images, with an up-to-date flow-mcp):
 
 ```
 Stylized 3D animated feature-film still, vertical 9:16, {LIGHT}. {STILL} Characters: {LOOKS}. Draw every character
@@ -89,7 +89,12 @@ Why each part:
 - **Static camera**: the edit adds its own slow push; Omni's own moves change the framing between shots.
 - **Silent**: the character's voice-over tells the story. Lips that move look like a dubbing mistake.
 - **The product line**: «the black tube … stays upright with the cap at the bottom in every frame and is never turned
-  over»; the label faces the camera. Omni turns packs over and redraws labels otherwise.
+  over»; the label faces the camera. Omni turns packs over and redraws labels otherwise. Name the pack's shape as the
+  photo shows it: "stick sachet" over a photo of a wide sachet came back as a thin stick pack (zakham test).
+- **The prop's state, not a move toward it.** "A deflated balloon … sags lower" came back as a full balloon floating
+  over the desk that sank out of frame, next to a second, limp one (zakham test, 2026-12-13). Describe the state it is
+  already in and keep it still: «a balloon with almost no air left in it, soft and wrinkled, rests on the floor beside
+  his chair … lies still on the floor». The prop moves only in the shot where it changes (the drink → it fills).
 - **The title line** names the beat in a few words. Keep words that trigger refusals ("bedroom") out of it; say "the
   carved wooden door" in the scene instead.
 - **{TONE}**: "comedy short, warm and family-friendly" (default), "emotional family story, warm and tender", or for an

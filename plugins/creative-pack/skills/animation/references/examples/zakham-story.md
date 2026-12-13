@@ -1,6 +1,6 @@
 # Test run: «زخم», an animated story (made-up energy product)
 
-A run of this skill up to the credit stop, on 2026-12-13, with the same made-up product as the short-podcast test:
+A run of this skill on 2026-12-13, up to the credit stop and then with real Flow credits, with the same made-up product as the short-podcast test:
 «زخم», a sachet with magnesium, vitamin B12, ginseng and CoQ10, for people who run out of energy before the afternoon
 (Saudi market). Nothing here is a real product's claim. It was first written with a third-person documentary narrator
 and no education; this is the version rebuilt to Oussama's spec (first person, the attempt, the education, the product
@@ -64,6 +64,41 @@ first pick for a comedy.
   صباح». Then every line fits. Whisper merges «بي اثنعش» and «كيو تِن» (⚠️ spelling); «جنسن» needs a listen.
 - Left: the product photo (❌: the made-up product has none; a real student brings one) and the voice choice.
 
-## Where it stopped
-At the credit stop: 8 clips ≈ 54 credits at 360p (≈ 108 at 720p), one of them 10 s (the solution shot with the use and
-the studies line). No clip was made. `sources.md` is written next to story.json for the student.
+## The real run (2026-12-13): 360p, Fahd's voice, 66 credits
+
+Oussama chose voice 2 («سعودي» `d60abc9b…`, measured 2.16 w/s → `"wps": 2.2`) and a 70-credit cap. The product photo
+was a placeholder: a plain orange sachet drawn locally (Flow images failed, see below). Result: 56.4 s, −14.2 LUFS,
+11 lines, 18 effects, music «Monkeys Spinning Monkeys» (Kevin MacLeod, CC BY).
+
+**Credits:** 293 → 227, so 66 spent: 10 finished clips at Flow's 6 each (60) and 6 the balance shows but no job reports.
+Failed jobs cost nothing (they stop before Start generation).
+
+**What came back, shot by shot**
+
+| Shot | Result |
+|---|---|
+| s01 take 1 | ❌ "a deflated balloon … sags lower" came back as a full balloon floating over the desk that sank out of frame, plus a second limp one. Remade with the state written still (prompts.md, "The prop's state") |
+| s01 take 2 | ✅ one balloon, low beside the chair (round rather than wrinkled); face, shemagh, yawn |
+| s02 | ✅ the balloon lies on the floor; the shemagh slips back from 5.0 s, so `use` ends there |
+| s03 | ✅ the gag works: the balloon puffs up and lifts, then settles wrinkled; he slumps |
+| s04 | ✅ the sleepy lamp, the coffee bean covering it, the glow leaking; small "zz" marks by the lamp |
+| s05 | ⚠️ reads as a round steampunk workshop, not a cell, and more realistic than s04; the line and pill name the cell |
+| s06 | ✅ tears, pours, stirs, drinks; ⚠️ Omni drew a thin stick pack (the prompt said "stick sachet") where the photo shows a wide one |
+| s06b | ✅ the balloon fills and rises, he notices and smiles |
+| s07 | ✅ types, snaps the laptop, stretches, taps the balloon, thumbs-up |
+| s08 | ✅ walks out with the full balloon, champion arm, wink |
+
+**Where the run needed a hand, and what changed in the pack**
+
+- Flow images failed ("Flow has no "1:1" option"): the local flow-mcp predates Flow's December image menu. doctor.sh now
+  flags an out-of-date flow-mcp; the old "Flow refuses vertical images" note was this, and is corrected.
+- The 10 s and 8 s clips failed ("no "10s" option"): the same old flow-mcp can't set Omni 1.2 Flash's length. The
+  solution shot became two 6 s shots (s06 the drink, s06b the balloon filling) and s07 became 6 s.
+- flowq.py stopped the batch on flow-mcp's normal pause between clips ("pacing: next generation in 35s"). Fixed: pacing
+  is never a stop.
+- Flow took over 90 s to process reference uploads, 3 times on s06 and s07 (flow-mcp gives up at 90 s, upstream
+  too). Queued again later, both went through. An `asset:` reference to the finished upload failed on the old flow-mcp's
+  asset picker.
+- Three effects masked words in the final check (a power-down under «معادن», pops on the ingredient names, a cheer
+  under «لعيالي»): lowered or moved. Two stickers sat on his beard: `"y": 1100`.
+- Whisper still marks the ingredient lines ⚠️ (merged names) and «لعيالي» heard «العيال»: a listen decides.
