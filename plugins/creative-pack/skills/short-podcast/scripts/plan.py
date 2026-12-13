@@ -6,21 +6,26 @@ Reads pod.json, its script.txt, the avatar card (avatars.json) and the Omni mast
   flow-media.json    the media clips from pod.json's "media_plan" (text-to-video), ready for flow_generate
   plan.txt           the report printed below: checks, clip table, length and credit estimate
 
-Usage (from the product folder): python3 plan.py podcasts/p1/pod.json [--clip-len 6] [--rate 2.3]
+It also flags wording Flow's policy check tends to refuse (the CTA's button, form and call words) with a safer
+wording, and estimates the edit's length at EDIT_S_PER_WORD.
+
+Usage (from the product folder): python3 plan.py podcasts/p1/pod.json [--clip-len 6] [--rate 2.3] [--reword N]
   --clip-len  seconds of one Omni clip. Flow's default today is 6; if the first clips come back longer or shorter,
               run plan.py again with their real length before generating the rest.
   --rate      words per second Omni speaks, pauses included. 1.9 = measured on six Gulf Arabic podcast clips of
-              Oussama's (1.7-2.1, Nov 2026). Sets how many words fit in one clip (9 in 6 s) and the length estimate.
+              Oussama's (1.7-2.1, Nov 2026). Sets how many words fit in one clip (9 in 6 s).
+  --reword N  Flow refused line N: print safer wordings for it, to show the student before queueing it again.
 """
 import argparse, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from podlib import BEATS, MODEL, SKILL, P, load_avatar, load_pod, norm, read_script, word_count  # noqa: E402
+from podlib import BEATS, MODEL, SKILL, P, clip_path, load_avatar, load_pod, norm, read_script, word_count  # noqa: E402
 
 COST = {"360p": 6, "720p": 12}   # credits per default-length clip: 360p from the pack's runs; 720p estimated at ~2x
 CAP = {"360p": 9, "720p": 16}    # max_credits: Flow's quote is read first and a clip quoted above this is skipped
 LEAD, TAIL = 0.3, 0.7            # silence before the line / room after it inside each clip
-PAUSE = 0.22                     # pause kept between lines in the edit
+EDIT_S_PER_WORD = 0.62           # seconds per word in the finished edit, joins included: the real run (2026-12-13)
+                                 # had 13 lines, 99 words, 61.8 s; the old words/rate estimate said 55 s
 
 # Words the avatar never says (rules in references/script.md)
 CLAIMED_USE = ["جربته", "جربتها", "جرّبته", "جرّبتها", "استخدمته", "استخدمتها", "فرق معي", "فرقت معي", "أنا أستخدم",
@@ -28,6 +33,18 @@ CLAIMED_USE = ["جربته", "جربتها", "جرّبته", "جرّبتها", "
 CURE = ["يعالج", "تعالج", "يشفي", "تشفي", "شفاء", "المشكلة راحت", "راحت المشكلة", "حل نهائي", "من غير عملية",
         "مضمون", "نتيجة مضمونة", "يقضي على", "تقضي على", "العلاج متوفر"]
 DOCTOR = ["دكتور", "الدكتور", "د.", "طبيب"]
+# Wording Flow refused in the avatar's own voice, with the take that rendered clean (real run 2026-12-13), and what goes
+# on screen instead. (words, the safer wording, why)
+RISKY = [
+    (["اضغط", "اضغطي", "اضغطوا", "كليك"], "«اطلبه من الرابط تحت»",
+     "Flow refused «… اضغط الرابط تحت»; «… اطلبه من الرابط تحت» rendered clean"),
+    (["الفورم", "الاستمارة", "عبّ", "عب الفورم", "املأ", "يكلمونك", "يكلّمونك", "يتصلون", "يتواصلون"],
+     "the order button and a pill on screen; the voice keeps «اطلبه من الرابط تحت»",
+     "Flow refused «وعبّ الفورم، ويكلّمونك… والدفع عند الاستلام»"),
+    (["الدفع عند الاستلام", "ادفع عند الاستلام"], "a pill «الدفع عند الاستلام» next to the order button",
+     "refused in the same line; on screen it costs no credits and can't be refused"),
+]
+CURE_SAFE = "«يساعد على …» or «يدعم …», about what the ingredient does, never about removing the problem"
 
 
 def template(name):
@@ -39,15 +56,41 @@ def template(name):
 
 
 def has_any(text, words, whole=False):
-    """Words from the list found in the text. Inside words by default (catches «وجربته»); whole=True for short ones."""
+    """Words from the list found in the text. Inside words by default (catches «وجربته»); whole=True for short ones,
+    which still allows a joined «و» or «ف» in front («وعبّ» but never «تعبان»)."""
     t = " " + " ".join(norm(text).split()) + " "
     found, seen = [], set()
     for w in words:
         n = " ".join(norm(w).split())
-        if n and n not in seen and ((" " + n + " ") in t if whole else n in t):
+        if n and n not in seen and (re.search(r"\s[وف]?" + re.escape(n) + r"\s", t) if whole else n in t):
             found.append(w)
             seen.add(n)
     return found
+
+
+def reword(rows, n):
+    """Flow refused line n: print the line and safer wordings. The student picks before anything is queued again."""
+    if not 1 <= n <= len(rows):
+        print(f"line {n}: the script has {len(rows)} lines")
+        return 1
+    beat, t = rows[n - 1]
+    print(f" Flow refused line {n} ({beat}): «{t}»\n Nothing was spent. Safer wordings, for the student to choose:")
+    k = 0
+    for words_, safer, why in RISKY:
+        hit = has_any(t, words_, whole=True)
+        if hit:
+            k += 1
+            print(f"  {k}. «{'، '.join(hit)}» → {safer}  ({why})")
+    hit = has_any(t, CURE)
+    if hit:
+        k += 1
+        print(f"  {k}. «{'، '.join(hit)}» → {CURE_SAFE}")
+    if not k:
+        print("  1. Say the same point in fewer words: one idea, no selling verb.")
+        print("  2. Move anything about the offer, the form, a phone call or the price to the screen (a pill).")
+        print("  3. Soften health words: «يساعد», «يدعم», never a result for the viewer's body.")
+    print(" Write the new line in script.txt, run plan.py again, and queue only that clip after the student's OK.")
+    return 0
 
 
 def main():
@@ -55,11 +98,14 @@ def main():
     ap.add_argument("pod")
     ap.add_argument("--clip-len", type=float, default=6.0)
     ap.add_argument("--rate", type=float, default=1.9)
+    ap.add_argument("--reword", type=int, metavar="N", help="Flow refused line N: print safer wordings for it")
     args = ap.parse_args()
     cfg = load_pod(args.pod)
     D, rate = args.clip_len, args.rate
     max_words = int((D - LEAD - TAIL) * rate)
     rows = read_script(P(cfg["script"]))
+    if args.reword:
+        sys.exit(reword(rows, args.reword))
     name, av = load_avatar(cfg)
     q = cfg.get("quality")
     if q not in COST:
@@ -105,7 +151,11 @@ def main():
             say("❌", f"line {i}: claimed use «{'، '.join(hit)}»: the avatar never says he used it or saw results")
         hit = has_any(t, CURE)
         if hit:
-            say("❌", f"line {i}: cure or guarantee wording «{'، '.join(hit)}»")
+            say("❌", f"line {i}: cure or guarantee wording «{'، '.join(hit)}». Say instead: {CURE_SAFE}")
+        for words_, safer, why in RISKY:
+            hit = has_any(t, words_, whole=True)
+            if hit:
+                say("⚠️", f"line {i}: «{'، '.join(hit)}» in the voice: {why}. Safer: {safer}")
         if "علاج" in norm(t):
             say("⚠️", f"line {i}: mentions «علاج»: fine only as «مع علاجك» (with the treatment), never as a cure claim")
         hit = has_any(t, DOCTOR, whole=True)
@@ -113,11 +163,11 @@ def main():
             say("⚠️", f"line {i}: «{'، '.join(hit)}»: a doctor's title in the voice; keep it out and keep claims soft")
 
     # 4. clip table: every line has to fit in one clip
-    table, total = [], LEAD
+    table, total = [], 0.0
     for i, (b, t) in enumerate(rows, 1):
         n = word_count(t)
         speech = n / rate
-        total += speech + (PAUSE if i < len(rows) else 0.3)
+        total += n * EDIT_S_PER_WORD
         fit = "✅" if n <= max_words else "❌"
         if n > max_words:
             say("❌", f"line {i} has {n} words; one {D:g} s clip holds about {max_words}. Split it at a sentence end or shorten it")
@@ -125,8 +175,13 @@ def main():
             say("⚠️", f"line {i} doesn't end on . ! ؟ or …: each clip should end at the end of a sentence")
         table.append(f" {i:02d}  {b:<10} {n:>3}  {speech:4.1f} s {fit}  {t}")
     lo, hi = cfg.get("length", [40, 60])
-    if total < lo or total > hi:
-        say("⚠️", f"estimated length {total:.0f} s, outside {lo}-{hi} s: trim or add lines")
+    if total > hi:
+        cut = [str(i) for i, (b, _) in enumerate(rows, 1) if b in ("problem", "solution")]
+        say("❌", f"estimated length {total:.0f} s, over {hi} s ({sum(word_count(t) for _, t in rows)} words × "
+                  f"{EDIT_S_PER_WORD} s). Shorten or cut a problem or solution line ({', '.join(cut)}): never the "
+                  "spoken proof, never the CTA. About " + f"{(total - hi) / EDIT_S_PER_WORD + 1:.0f} words to go")
+    elif total < lo:
+        say("⚠️", f"estimated length {total:.0f} s, under {lo} s: add a line to the education")
     else:
         say("✅", f"estimated length {total:.0f} s (target {lo}-{hi} s, no speed-up)")
 
@@ -156,8 +211,12 @@ def main():
         scenes.append(sc)
     slug = cfg.get("name", "podcast")
     out_dir = cfg["_dir"]
-    json.dump({"project": f"{slug}-avatar", "scenes": scenes}, open(os.path.join(out_dir, "flow-avatar.json"), "w"),
-              ensure_ascii=False, indent=1)
+    # "outputs" and "lines" are for flowq.py (it files each finished clip and checks a recovered one); flow_generate
+    # takes only "project" and "scenes".
+    json.dump({"project": f"{slug}-avatar", "scenes": scenes,
+               "outputs": [os.path.abspath(clip_path(cfg["clips"], i)) for i in range(1, len(scenes) + 1)],
+               "lines": [t for _, t in rows]},
+              open(os.path.join(out_dir, "flow-avatar.json"), "w"), ensure_ascii=False, indent=1)
     if len(set(sc["prompt"].split("Dialogue:")[0] for sc in scenes)) == 1:
         say("✅", f"one avatar ({name}), one voice line, one delivery and one first frame in all {len(scenes)} clips")
 
@@ -190,8 +249,10 @@ def main():
         if cfg.get("download") == "upscaled":
             sc["download_quality"] = "upscaled"
         mscenes.append(sc)
-    json.dump({"project": f"{slug}-media", "scenes": mscenes}, open(os.path.join(out_dir, "flow-media.json"), "w"),
-              ensure_ascii=False, indent=1)
+    mdir = cfg.get("media_dir", os.path.join(os.path.dirname(cfg["clips"].rstrip("/")), "media"))
+    json.dump({"project": f"{slug}-media", "scenes": mscenes,
+               "outputs": [os.path.abspath(os.path.join(P(mdir), f"{m['id']}.mp4")) for m in media]},
+              open(os.path.join(out_dir, "flow-media.json"), "w"), ensure_ascii=False, indent=1)
     if media and not any(m.get("beat") == "hook" for m in media):
         say("⚠️", "no hook image: the hook needs a picture of the problem that supports the shocking fact")
 

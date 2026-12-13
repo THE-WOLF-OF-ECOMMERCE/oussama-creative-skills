@@ -86,7 +86,7 @@ def plan(clips):
         while not last and len(groups) > 1 and groups[-1][1] - groups[-1][0] < 0.25:   # a breath after the line
             print(f"  drop: clip {ci + 1} {groups[-1][0]:.2f}-{groups[-1][1]:.2f} (short sound after the line)")
             groups.pop()
-        if c["cap"] - groups[-1][1] < 0.1:
+        if c["cap"] - groups[-1][1] < 0.1 and not c["capped"]:   # a cap set on purpose (trim.py) may end right there
             print(f"  warning: clip {ci + 1}'s speech runs to its last usable frame ({groups[-1][1]:.2f} s): its last "
                   "word may be cut. Remake the clip (check_clips.py flags it too)")
         for gi, (s, e) in enumerate(groups):
@@ -170,7 +170,7 @@ def main(pod):
             raise SystemExit(f"missing clip for line {i}: {path}")
         d = dur(path)
         wav16, aud, vid = prep_clip(i, path, work, i % 2 == 1, grade)
-        clips.append(dict(path=path, dur=d, cap=min(d, caps.get(i, d)), wav16=wav16, aud=aud, vid=vid, beat=beat, line=line))
+        clips.append(dict(path=path, dur=d, cap=min(d, caps.get(i, d)), capped=i in caps, wav16=wav16, aud=aud, vid=vid, beat=beat, line=line))
     segs = plan(clips)
     talk_v, talk_a, total = build_talk(clips, segs, work)
 
@@ -446,9 +446,14 @@ def main(pod):
     print(f"\n LOUDNESS whole {whole:.1f} LUFS, lines {min(levels):.1f} to {max(levels):.1f} (spread {spread:.1f} LU"
           f"{', over 1 LU: check the loud and quiet lines' if spread > 1.0 else ''})")
     print(f" FINAL {out}  {total:.2f} s, {len(clips)} lines, {len(media)} cut-ins")
+    json.dump({"total": round(total, 2), "lines": [round(ws[0][1], 2) if ws else None for ws in out_words]},
+              open(os.path.join(work, "timeline.json"), "w"))
     lo, hi = cfg.get("length", [40, 60])
-    if not lo <= total <= hi:
-        print(f" WARNING: {total:.1f} s is outside {lo}-{hi} s. Trim or add lines; never speed the video up.")
+    if total > hi:
+        print(f" WARNING: {total:.1f} s is over {hi} s. Run trim.py {os.path.relpath(pod)}: it shortens problem and "
+              "solution lines at a pause, with the clips you have. Never cut the spoken proof or the CTA, never speed up.")
+    elif total < lo:
+        print(f" WARNING: {total:.1f} s is under {lo} s: add a line to the education.")
     if bad:
         print(" WARNING: a line lost words in the edit (❌ above). Check that stretch before sending.")
 

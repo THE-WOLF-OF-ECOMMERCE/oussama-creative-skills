@@ -27,6 +27,12 @@ Flow:
 - `flow_generate` and its `flow_wait` loop must run in the same process, because the queue dies with the process. Always pass `job_ids` to `flow_wait`; without them it returns the whole history.
 - "We noticed some unusual activity" is Google's bot check. Stop queueing, tell the student, and resume later in smaller batches. Never work around it. flow-mcp may misreport it as "tile menu has no Download item".
 - If Flow is signed out, the student runs `npm run login` in the flow-mcp folder and signs in in Flow's own Chrome window.
+- When a skill's flow json lists `outputs`, start `${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/flowq.py watch <flow json>` in
+  the background right after `flow_generate`, instead of the `flow_wait` loop. It saves each finished clip to its file,
+  retries a failed clip or upload twice, finds a clip flow-mcp lost to a time-out in Flow (no new credits), and prints
+  one line for each event. Exit 3 means flow-mcp is stuck: the student types /mcp, chooses flow, Reconnect, then you run
+  `flowq.py recover`. Never re-queue a timed-out clip before `recover` has looked for it.
+- Each video gets its own Flow project: `flow_new_project` before its first `flow_generate`.
 
 ## Language and dialect
 

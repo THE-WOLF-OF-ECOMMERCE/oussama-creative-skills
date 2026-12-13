@@ -278,6 +278,23 @@ else
   fi
 fi
 
+# 11b. The Flow queue: flow-mcp answers, and no clip is stuck "running" (flowq.py talks to flow-mcp's local API) -----
+if [ -n "$KIT" ] && [ -f "$KIT/flowq.py" ] && have python3 && [ -f "$FLOW_HOME/token" ]; then
+  q="$(with_timeout 30 python3 "$KIT/flowq.py" check 2>&1 | tail -1)"; qrc=$?
+  case "$q" in
+    "✅ "*) row ok "Flow queue" "${q#✅ }" ;;
+    *"stuck"*) row bad "Flow queue" "a clip has been running too long: flow-mcp is stuck" \
+"In Claude Code type /mcp, choose the flow server and Reconnect (or quit and reopen Claude Code).
+Then ask Claude to run flowq.py recover: Flow often finished the clip, and it is saved without new credits." ;;
+    *"doesn't answer"*|*"restarted"*) row skip "Flow queue" "flow-mcp isn't running in a Claude Code session right now" \
+"It starts with Claude Code. If Claude says Flow doesn't answer: /mcp → flow → Reconnect." ;;
+    *"signed out"*) row bad "Flow queue" "Flow is signed out" "$LOGIN" ;;
+    *) row warn "Flow queue" "$(echo "${q#❌ }" | cut -c1-70)" "Ask Claude to run flow_status." ;;
+  esac
+else
+  row skip "Flow queue" "checked once flow-mcp has run in Claude Code"
+fi
+
 # 12. Thmanyah Sans (the renderers silently fall back to the system font without it, so check the file) -----------
 fonts="$(find "$HOME/Library/Fonts" /Library/Fonts -maxdepth 2 -iname '*thmanyah*sans*' 2>/dev/null)"
 if [ -n "$fonts" ]; then

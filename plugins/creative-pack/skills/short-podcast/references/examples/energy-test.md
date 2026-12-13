@@ -117,10 +117,19 @@ verdict.
 - **The CTA:** the first takes of line 13 («… اضغط الرابط تحت») and line 14 («وعبّ الفورم، ويكلّمونك… والدفع عند
   الاستلام») were refused by Flow's policy check. Line 13 became «للي تخلص طاقته قبل العصر: اطلبه من الرابط تحت.» and
   rendered clean.
-- **Length:** 14 rows came to about 64 s. The final cut has 12: line 12, the spoken proof, was dropped and its numbers
-  stay on screen in the badge, which now pops in at «بزخم»; line 14 was dropped and «الدفع عند الاستلام» became a pill
-  beside the order button. Result: 57.3 s, −14.2 LUFS, lines within 0.6 LU, every line ✅ or spelling ⚠️. The 13-line
-  cut with the spoken proof ran 61.8 s.
+- **Length:** 14 rows came to about 64 s. Line 14 was dropped and «الدفع عند الاستلام» became a pill beside the order
+  button. The first cut (v1, 57.3 s) also dropped line 12, the spoken proof; Oussama's rule since: **the spoken proof is
+  never dropped**, so v2 shortens problem and solution lines instead, with the same clips (no new credits). trim.py
+  ended two clips earlier at a gap between words, each cut checked with whisper:
+  - line 4 «وإذا نقصه معدن أو فيتامين… تصحى تعبان، ويثقل راسك.» → «… تصحى تعبان.» (cap 4.10 s)
+  - line 9 «والكيو تِن يغذّي محطات الطاقة بالخلية.» → «… محطات الطاقة.» (cap 3.21 s)
+
+  v2: 13 lines with «وعليه أكثر من ثلاثة آلاف طلب بالسعودية» spoken under its badge, 59.0 s, −14.2 LUFS, lines within
+  1.1 LU, every line ✅ or spelling ⚠️. On the way, a hand cut at 2.96 s in line 9 fell on the closure of the «ق» in
+  «الطاقة» (a silence inside a word) and whisper heard «محطاته»: trim.py never cuts before the end of the last kept
+  word, and checks every cut.
+- **Flow on the way:** two clips "timed out" although Flow made them (the title collision, SKILL.md gotchas), and the
+  first CTA takes were refused. flowq.py and plan.py's wording check now handle both without the student reading Flow.
 - **Fixed in the scripts on the way:** breaths after a line read as speech (false "runs to the last frame" on 4 clips:
   `vad.drop_quiet`); numbers whisper writes in digits read as lost words; the cut-in overlap warning now says by how
   much.

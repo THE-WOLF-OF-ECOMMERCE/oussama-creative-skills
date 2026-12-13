@@ -22,7 +22,8 @@ folder** (where you run the scripts), not to pod.json. `~` and `$VARS` are expan
 | `show_product` | no | Default `false`. `true` only when the student asks to show the product; then only in media cut-ins from the recommendation on |
 | `product_photo` | with `show_product` | The student's product photo, the reference for product clips |
 | `media_plan` | yes | The media clips to make: `[{"id": "m01", "beat": "hook", "prompt": "…"}, …]`. Add `"product": true` to a product shot. plan.py adds the no-text ending (`references/omni-master.md`) |
-| `clips` | yes | Folder of the avatar clips, `scene-01.mp4` … one per script row, in order |
+| `clips` | yes | Folder of the avatar clips, `scene-01.mp4` … one per script row, in order. plan.py writes these paths into `flow-avatar.json` (`outputs`), and `flowq.py watch` saves each clip there |
+| `media_dir` | no | Folder of the media clips, default `media/` next to the clips folder. plan.py writes `<id>.mp4` paths into `flow-media.json` (`outputs`) |
 | `work` | no | Working folder, default `work/` next to pod.json |
 | `out` | for the edit | The finished video, e.g. `out/zakham-p1-v1.mp4`. The `.srt` goes next to it |
 
@@ -59,7 +60,7 @@ Harakat, tatweel and alef/ya/ta-marbuta spellings don't matter in anchors.
 | `cta` | `{"from": "L13", "name": "زخم", "button": "اطلب الآن", "pressed": "تم الطلب ✓"}` | The order button: appears at `from`, is "pressed" a second later. Shows a cart icon; `icon` (a cutout of the pack) is used only with `show_product` |
 | `captions` | `true` | Karaoke captions, 1–3 words at a time, from the words Whisper hears. `false` turns them off |
 | `caption` | `{"y": 0.62, "size": 58}` | Caption position (0–1 of the height) and size; also `boxColor`, `spokenColor`, `restColor` |
-| `caps` | `{"4": 5.2}` | Cut clip 4 at 5.2 s: for a clip with a sound or a glitch after the line |
+| `caps` | `{"4": 5.2}` | Cut clip 4 at 5.2 s: for a clip with a sound or a glitch after the line. `trim.py --apply` writes it to shorten a line that runs over 60 s (and the shorter line into script.txt, so the checks compare the right words) |
 | `colors` | `{"title": "#D62839"}` | Overlay colours: `title`, `title_text`, `tag`, `pill`, `badge`, `badge_text`, `source` |
 | `grade` | an ffmpeg filter | The one grade over every clip. Default: light contrast and saturation with light grain |
 

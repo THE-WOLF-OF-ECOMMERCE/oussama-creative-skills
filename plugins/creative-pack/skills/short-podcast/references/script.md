@@ -90,6 +90,8 @@ it: "lots of mistakes... I understood nothing, there's no coherence in what he s
   «… اضغط الرابط تحت.» and of «وعبّ الفورم، ويكلّمونك… والدفع عند الاستلام.» ("might violate our policies"; a refused
   take costs nothing). «للي تخلص طاقته قبل العصر: اطلبه من الرابط تحت.» rendered clean, and «الدفع عند الاستلام» went on
   screen as a pill next to the order button. If a CTA line is refused, rephrase it that way rather than retrying.
+  plan.py flags these words before any credit is spent («اضغط», the form and call words, «الدفع عند الاستلام») and
+  gives the safer wording; `plan.py --reword N` prints it again for a line Flow refused.
 - The offer exactly as the student gives it. Prices only if the student wants them said.
 
 ## Length: one row = one clip
@@ -98,7 +100,12 @@ it: "lots of mistakes... I understood nothing, there's no coherence in what he s
 - Omni speaks about **1.9 words a second**, pauses included (1.7–2.1 measured on six of Oussama's Gulf podcast clips).
   A 6 s clip holds **9 words** with room before and after. plan.py rejects a longer row.
 - Each row ends at the end of a sentence. A long sentence → split it at a comma into two rows, or shorten it.
-- 12–15 rows make 40–60 s.
+- 12–15 rows make 40–60 s. In the finished edit a word takes about **0.62 s**, joins included (real run: 99 words,
+  61.8 s); plan.py estimates the length that way.
+- **Over 60 s: the spoken proof stays** (Oussama, 2026-12-13). Never drop the proof line or the CTA to fit, and never
+  speed up. Shorten or cut a problem or solution line instead: an ingredient's second clause, a second symptom.
+  Before the clips exist, rewrite the script. After, `trim.py` ends lines earlier at a gap between words, with the
+  clips you have («… تصحى تعبان، ويثقل راسك» → «… تصحى تعبان»).
 
 ## Dialect and wording
 - The market's dialect for every line (shared rules), and the avatar's own gender in the grammar.

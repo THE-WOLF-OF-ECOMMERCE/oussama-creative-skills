@@ -157,20 +157,49 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/plan.py" podcasts/p1/pod.json
 ```
 
 It checks the script (beats in order, product named late, no claimed use, no cure words, every line fits its clip,
-estimated length), builds every prompt from the master template (`references/omni-master.md`), writes
-`flow-avatar.json` and `flow-media.json`, and prices the podcast. Fix every ❌ and run it again.
+the length of the edit), flags wording Flow tends to refuse and gives the safer wording, builds every prompt from the
+master template (`references/omni-master.md`), writes `flow-avatar.json` and `flow-media.json`, and prices the
+podcast. Fix every ❌ and run it again. Take the safer wording for every "Flow may refuse" line before spending
+credits: a refusal costs a round trip, and on the CTA it was the button and form words («اضغط… عبّ الفورم»).
 
-Then tell the student: **"N clips (A avatar + M media) ≈ X credits at 360p (≈ Y at 720p); you have Z credits left."**
-Wait for their go-ahead. Nothing is spent before it.
+**Length.** plan.py estimates the edit at ~0.62 s a word (the real run: 99 words, 61.8 s). Over 60 s, shorten or cut
+a problem or solution line. The spoken proof and the CTA are never cut, and the voice is never sped up.
+
+Then tell the student, in one message: **"N clips (A avatar + M media) ≈ X credits at 360p (≈ Y at 720p); you have Z
+credits left. If Flow loses a clip, may I move Flow's copy to Flow's Trash (restorable) once I've saved it?"** Wait for
+their go-ahead. Nothing is spent before it. Their answer to the second question is `--trash-ok` in step 5.
 
 ### 5. Make the avatar clips
-Queue **clip 1 alone first**: one `flow_generate` call with the first scene of `flow-avatar.json`, then the `flow_wait`
-loop with its `job_ids`, in the same process. Check it (step 6). If the face, the voice, the framing and the length are
-right, queue the rest in one call. If Flow returns clips of a different length than 6 s, run `plan.py --clip-len
-<seconds>` again before queueing the rest.
+**The Flow project.** Each podcast gets its own Flow project: call `flow_new_project` with the title
+`<product> <podcast>` (for example `zakham p1`) before the first `flow_generate`. If it fails, give the student one
+step: "In Flow, click New project, then tell me." Never queue into another podcast's project.
 
-Copy the downloads from `~/flow-mcp-out/<project>/` to `podcasts/p1/clips/scene-01.mp4 … scene-NN.mp4`, one per script
-row, in order.
+**Clip 1 alone first:** one `flow_generate` call with the first scene of `flow-avatar.json`. Right after it, start the
+watcher in the background (it replaces the `flow_wait` loop and the copying):
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/flowq.py" watch podcasts/p1/flow-avatar.json [--trash-ok]
+```
+
+It copies each finished clip to `podcasts/p1/clips/scene-NN.mp4` and prints one line for everything that happens:
+`✅ clip 3 saved`, `↻ clip 5 failed (…): trying again (1/2)`, `⛔ clip 13: Flow refused the wording`. A
+failed clip or upload is retried twice. On a time-out it stops the rest of the batch at once, finds the clip in Flow
+(Flow often finishes it although flow-mcp missed it), saves it with no new credits, and queues the rest again. Pass
+`--trash-ok` only if the student said yes in step 4. Relay its lines to the student as they come; its last line says
+which clips are on disk and which are missing.
+
+Check clip 1 (step 6). If the face, the voice, the framing and the length are right, queue the rest in one
+`flow_generate` call and start the watcher again. If Flow returns clips of a different length than 6 s, run `plan.py
+--clip-len <seconds>` again before queueing the rest.
+
+When the watcher stops with an exit code other than 0:
+
+| Exit | What happened | What you do |
+|---|---|---|
+| 1 | Some clips missing after the retries, or Flow refused a line | For `⛔ refused`: `plan.py podcasts/p1/pod.json --reword N` prints a safer take of line N. Show the student the old and new line and its cost, and queue it only after their OK. For other failures: tell the student the one line the watcher printed and ask before queueing again. |
+| 2 | flow-mcp isn't running or is signed out | Tell the student: "Type /mcp, choose flow, Reconnect." Signed out: `npm run login` in the flow-mcp folder. |
+| 3 | flow-mcp is stuck (a job "running" over 16 min) | Tell the student: "Type /mcp, choose flow, Reconnect (or quit and reopen Claude Code)." Then run `flowq.py recover podcasts/p1/flow-avatar.json`: it saves the clips Flow made without new credits. Requeue only what is still missing. |
+| 4 | Google's bot check | The watcher already cancelled the queue. Stop for today and tell the student. |
 
 ### 6. Check every clip
 ```bash
@@ -184,8 +213,9 @@ Remake any clip that fails (say its cost and wait for the OK): add harakat to a 
 fails twice, or shorten a line that got cut. Every clip must pass before the edit.
 
 ### 7. Make the media clips
-Queue `flow-media.json` in one call, with the `flow_wait` loop in the same process. Copy the downloads to
-`podcasts/p1/media/`. Check each clip frame by frame:
+Queue `flow-media.json` in one call (same Flow project) and start the watcher on it the same way:
+`flowq.py watch podcasts/p1/flow-media.json [--trash-ok]`. It saves them to `podcasts/p1/media/`. Check each clip
+frame by frame:
 `ffmpeg -i m01.mp4 -vf "fps=2,scale=200:-2,tile=6x2" -frames:v 1 m01-sheet.jpg`. Look for text or letters, morphing,
 anything discomforting, and the product where it isn't allowed.
 
@@ -201,6 +231,18 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/assemble.py" podcasts/p1/pod.json      # 2�
 It builds the tight dialogue edit (pauses cut, joins dissolved, sound switched in the silence), lays the cut-ins and
 overlays on top, levels each line, brings the whole to −14 LUFS, and prints the timeline. Then it whisper-checks every
 line of the final video and prints the loudness of each line.
+
+**Over 60 s?** Never speed it up and never drop the spoken proof or the CTA. Shorten problem and solution lines with
+the clips you have (no credits):
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/trim.py" podcasts/p1/pod.json             # lists whisper-checked cuts, proposes a set
+python3 "${CLAUDE_SKILL_DIR}/scripts/trim.py" podcasts/p1/pod.json --apply 4,9 # writes them, then run assemble.py again
+```
+
+It ends a line earlier at a gap between words, only where the rest stays a whole sentence («… تصحى تعبان، ويثقل راسك»
+→ «… تصحى تعبان»). If it finds no safe set, rewrite one problem or solution line shorter and remake that clip (say its
+cost first).
 
 ### 9. Check
 Read assemble.py's report: every line ✅ (a ⚠️ that is only spelling, «الصلطة» for «السلطة», is fine), loudness
@@ -273,11 +315,14 @@ claims: every student's product gets its own facts, angle and proof.
 - **A clip "times out" (720 s) but Flow made it, and charged it.** flow-mcp knows a finished video by its title, and
   Flow gives every avatar clip the same one («Man recording podcast video»). While one such clip sits in the project
   under Flow's title, flow-mcp can't tell the next one apart: every later avatar clip "times out" while it renders and
-  costs credits (real run, 2026-12-13: 2 clips lost this way). After a time-out, stop queueing. Wait until `flow_wait`
-  shows nothing running, list `flow_assets` (video): a clip under Flow's own title, not `<project>-scene-NN`, is the
-  missing one. `flow_download` it (free), whisper it to see which line it says, and copy it to its `scene-NN.mp4`.
-  Ask the student to rename it in Flow before you queue more. A job still "running" long after 12 minutes means
-  flow-mcp is stuck: tell the student to reconnect the flow server (`/mcp`) or restart Claude Code.
+  costs credits (real run, 2026-12-13: 2 clips lost this way). The watcher (step 5) handles it: it stops the batch at
+  the first time-out, finds the clip in Flow, whisper-matches it to its line and saves it, then queues the rest again.
+  Never re-queue a timed-out clip by hand before `flowq.py recover` has looked for it: the re-queue costs credits for a
+  clip you already paid for.
+- **flow-mcp stuck** (a job "running" long after 12 minutes, `doctor.sh` shows "Flow queue ❌ stuck"): tell the student
+  to type /mcp, choose flow and Reconnect (or quit and reopen Claude Code), then run `flowq.py recover`.
+- **Flow refuses a line's wording:** it was the CTA in the real run. `plan.py --reword N` prints a safer take; the
+  student approves it before it is queued.
 - **Whisper spells dialect words its own way** («الصلطة», «أهدأ»): the checks show ⚠️, not ❌. Listen to the line.
   Numbers it writes in digits («3000» for «ثلاثة آلاف», «بي 12» for «بي اثنعش») count as the same words.
 - **An anchor matches the wrong word:** assemble.py tries the exact word first, then words that start with it
