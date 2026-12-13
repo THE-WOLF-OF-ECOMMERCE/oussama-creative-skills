@@ -16,7 +16,7 @@ One plugin, **creative-pack**, with these skills:
 |---|---|
 | `creative-setup` | **Run this first.** Checks your Mac for every tool, account and key the ad skills need, installs what's missing with your OK, connects Google Flow, and ends with a short test video. |
 | `cloning` | Takes a creator's video you paid for, keeps their hook and problem, then continues in **their cloned voice** with your product's solution over product shots. |
-| `short-podcast` | *(coming next)* A short podcast-style ad: an AI host (and guest) in a studio, with educational dialogue that leads to your product. |
+| `short-podcast` | A 40–60 s podcast-style ad: one AI expert avatar (yours, AI-made or consented) teaches the viewer about their problem and the ingredients that help, then recommends your product with your real proof. Clips come from Google Flow; no Fish Audio key needed. |
 | `animation` | *(coming later)* An animated story ad: cartoon characters, a documentary-style narrator, sound effects and music, with the product's effect shown before → after. |
 
 ## 1. Install the pack, then run `/creative-pack:creative-setup`
@@ -90,7 +90,7 @@ You don't need to do this by hand: `/creative-pack:creative-setup` does it with 
 | Homebrew | Installs the tools below | brew.sh installer | Free | None |
 | ffmpeg | All video editing, mixing and loudness checks | `brew install ffmpeg` | Free | None |
 | whisper.cpp + speech model | Checks every voice line word by word | `brew install whisper-cpp` + a 574 MB download | Free | None |
-| Python + Fish Audio SDK | Voices | `python3 -m pip install --user fish-audio-sdk` | Free | None |
+| Python + Fish Audio SDK | Voices (cloning, animation) | `python3 -m pip install --user fish-audio-sdk` | Free | None |
 | [Fish Audio](https://fish.audio) | The creator's cloned voice and narrator voices | Sign up at fish.audio | The skills use the free model `s2.1-pro-free`; instant clones worked without a balance (Dec 2026) | API key in `FISH_API_KEY` |
 | Node.js 22+ | Runs Flow MCP | `brew install node` | Free | None |
 | Google Chrome | Flow MCP drives its own Chrome window | google.com/chrome | Free | None |

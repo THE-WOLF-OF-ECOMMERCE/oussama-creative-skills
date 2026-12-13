@@ -1,0 +1,38 @@
+{
+  "host-01": {
+    "image": "host-01-real.jpeg",
+    "gender": "male",
+    "look": "short black beard and moustache, dark eyes, red-and-white checkered shemagh with a black agal",
+    "outfit_and_seat": "Keep the red-and-white checkered shemagh with the black agal and the white thobe, seated at the same walnut table with the white mug and the tablet on its stand, and the black podcast microphone on its boom arm in the same place.",
+    "scene": "the same warm wood-panelled podcast studio with a brass table lamp, a framed picture, pampas grass and green plants behind him",
+    "light": "the same warm low lamp light and dark wood tones",
+    "voice": "a deep, low-pitched, warm voice of a 35-year-old Saudi man with a natural Saudi Gulf accent, calm and clear, close to the microphone; his voice stays deep and masculine in every line, even when he laughs, hurries or is surprised"
+  },
+  "guest-01-expert": {
+    "image": "guest-01-expert-real.jpeg",
+    "gender": "male",
+    "look": "salt-and-pepper beard, deep facial lines, about 50 years old, red-and-white checkered shemagh with a black agal",
+    "outfit_and_seat": "Keep the red-and-white checkered shemagh with the black agal and the white thobe with the pen in the chest pocket, seated in the same cream armchair, with the black podcast microphone on its boom arm in the same place.",
+    "scene": "the same warm wood podcast studio with a bookshelf, a floor lamp and green plants behind him",
+    "light": "the same warm low lamp light and soft wood tones",
+    "voice": "a deep, warm, slightly husky voice of a 50-year-old Saudi man with a natural Saudi Gulf accent, calm and confident, close to the microphone; his voice stays deep and masculine in every line, even when he laughs, hurries or is surprised"
+  },
+  "guest-02-woman-teal": {
+    "image": "guest-02-woman-teal-real.jpeg",
+    "gender": "female",
+    "look": "warm smile, gold round glasses, about 40 years old, teal hijab",
+    "outfit_and_seat": "Keep the teal hijab, the teal abaya and the gold round glasses, seated at the same wooden table, with the black podcast microphone on its boom arm in the same place.",
+    "scene": "the same warm wood podcast studio with a tall palm plant, a glowing paper floor lamp and a bookshelf behind her",
+    "light": "the same warm lamp light and dark wood tones",
+    "voice": "a warm, clear, mid-pitched voice of a 40-year-old Saudi woman with a natural Saudi Gulf accent, calm and friendly, close to the microphone"
+  },
+  "guest-03-woman-white": {
+    "image": "guest-03-woman-white-real.jpeg",
+    "gender": "female",
+    "look": "mature face with soft lines, about 50 years old, white hijab",
+    "outfit_and_seat": "Keep the white hijab and the brown cable-knit dress, seated in the same dark armchair, with the black podcast microphone on its boom arm in the same place.",
+    "scene": "the same dark podcast studio with a wooden bookshelf, books and a small warm lamp behind her",
+    "light": "the same dim, warm lamp light on a dark background",
+    "voice": "a warm, slightly low, mature voice of a 50-year-old Saudi woman with a natural Saudi Gulf accent, calm and reassuring, close to the microphone"
+  }
+}

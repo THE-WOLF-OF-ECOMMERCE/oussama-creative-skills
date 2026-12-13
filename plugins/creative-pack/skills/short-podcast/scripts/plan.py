@@ -1,0 +1,222 @@
+"""plan.py <pod.json>: turn the approved script into Flow scenes, check them, and price the podcast. Spends nothing.
+
+Reads pod.json, its script.txt, the avatar card (avatars.json) and the Omni master template
+(references/omni-master.md). Writes next to pod.json:
+  flow-avatar.json   one avatar clip per script row (first_frame = the avatar image), ready for flow_generate
+  flow-media.json    the media clips from pod.json's "media_plan" (text-to-video), ready for flow_generate
+  plan.txt           the report printed below: checks, clip table, length and credit estimate
+
+Usage (from the product folder): python3 plan.py podcasts/p1/pod.json [--clip-len 6] [--rate 2.3]
+  --clip-len  seconds of one Omni clip. Flow's default today is 6; if the first clips come back longer or shorter,
+              run plan.py again with their real length before generating the rest.
+  --rate      words per second Omni speaks, pauses included. 1.9 = measured on six Gulf Arabic podcast clips of
+              Oussama's (1.7-2.1, Nov 2026). Sets how many words fit in one clip (9 in 6 s) and the length estimate.
+"""
+import argparse, json, os, re, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from podlib import BEATS, MODEL, SKILL, P, load_avatar, load_pod, norm, read_script, word_count  # noqa: E402
+
+COST = {"360p": 6, "720p": 12}   # credits per default-length clip: 360p from the pack's runs; 720p estimated at ~2x
+CAP = {"360p": 9, "720p": 16}    # max_credits: Flow's quote is read first and a clip quoted above this is skipped
+LEAD, TAIL = 0.3, 0.7            # silence before the line / room after it inside each clip
+PAUSE = 0.22                     # pause kept between lines in the edit
+
+# Words the avatar never says (rules in references/script.md)
+CLAIMED_USE = ["جربته", "جربتها", "جرّبته", "جرّبتها", "استخدمته", "استخدمتها", "فرق معي", "فرقت معي", "أنا أستخدم",
+               "انا استخدم", "أنا أشرب", "انا اشرب", "من تجربتي", "استعملته", "استعملتها"]
+CURE = ["يعالج", "تعالج", "يشفي", "تشفي", "شفاء", "المشكلة راحت", "راحت المشكلة", "حل نهائي", "من غير عملية",
+        "مضمون", "نتيجة مضمونة", "يقضي على", "تقضي على", "العلاج متوفر"]
+DOCTOR = ["دكتور", "الدكتور", "د.", "طبيب"]
+
+
+def template(name):
+    md = open(os.path.join(SKILL, "references", "omni-master.md"), encoding="utf-8").read()
+    m = re.search(r"```" + name + r"\n(.*?)```", md, re.S)
+    if not m:
+        raise SystemExit(f"references/omni-master.md has no ```{name} block")
+    return m.group(1).strip()
+
+
+def has_any(text, words, whole=False):
+    """Words from the list found in the text. Inside words by default (catches «وجربته»); whole=True for short ones."""
+    t = " " + " ".join(norm(text).split()) + " "
+    found, seen = [], set()
+    for w in words:
+        n = " ".join(norm(w).split())
+        if n and n not in seen and ((" " + n + " ") in t if whole else n in t):
+            found.append(w)
+            seen.add(n)
+    return found
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("pod")
+    ap.add_argument("--clip-len", type=float, default=6.0)
+    ap.add_argument("--rate", type=float, default=1.9)
+    args = ap.parse_args()
+    cfg = load_pod(args.pod)
+    D, rate = args.clip_len, args.rate
+    max_words = int((D - LEAD - TAIL) * rate)
+    rows = read_script(P(cfg["script"]))
+    name, av = load_avatar(cfg)
+    q = cfg.get("quality")
+    if q not in COST:
+        raise SystemExit('pod.json needs "quality": "360p" or "720p". Ask the student which one before planning.')
+    male = av["gender"] == "male"
+    pr = dict(He="He", he="he", his="his", His="His") if male else dict(He="She", he="she", his="her", His="Her")
+    product = cfg.get("product_name", "").strip()
+    report, bad, warn = [], 0, 0
+
+    def say(icon, msg):
+        nonlocal bad, warn
+        bad += icon == "❌"
+        warn += icon == "⚠️"
+        report.append(f" {icon}  {msg}")
+
+    # 1. structure: every beat, in order
+    order = [BEATS.index(b) for b, _ in rows]
+    missing = [b for b in BEATS if b not in [r[0] for r in rows]]
+    if missing:
+        say("❌", f"beats missing: {', '.join(missing)} (hook → problem → solution → recommend → cta)")
+    elif order != sorted(order):
+        say("❌", "beats out of order: hook → problem → solution → recommend → cta")
+    else:
+        say("✅", "structure: hook → problem → solution → recommend → cta")
+
+    # 2. the product is named only from the recommendation on
+    first_rec = next(i for i, (b, _) in enumerate(rows) if b == "recommend") if "recommend" in [r[0] for r in rows] else None
+    if not product:
+        say("❌", 'pod.json needs "product_name", to check it is not said before the recommendation')
+    else:
+        early = [i + 1 for i, (b, t) in enumerate(rows) if b in ("hook", "problem", "solution") and norm(product).strip() in norm(t)]
+        if early:
+            say("❌", f"the product is named before the recommendation (line {', '.join(map(str, early))})")
+        elif first_rec is not None and norm(product).strip() not in norm(rows[first_rec][1]):
+            say("⚠️", f"line {first_rec + 1} starts the recommendation but doesn't name the product")
+        else:
+            say("✅", f"the product is named first in line {first_rec + 1}, the recommendation")
+
+    # 3. wording
+    for i, (b, t) in enumerate(rows, 1):
+        hit = has_any(t, CLAIMED_USE)
+        if hit:
+            say("❌", f"line {i}: claimed use «{'، '.join(hit)}»: the avatar never says he used it or saw results")
+        hit = has_any(t, CURE)
+        if hit:
+            say("❌", f"line {i}: cure or guarantee wording «{'، '.join(hit)}»")
+        if "علاج" in norm(t):
+            say("⚠️", f"line {i}: mentions «علاج»: fine only as «مع علاجك» (with the treatment), never as a cure claim")
+        hit = has_any(t, DOCTOR, whole=True)
+        if hit:
+            say("⚠️", f"line {i}: «{'، '.join(hit)}»: the avatar is never presented as a doctor")
+
+    # 4. clip table: every line has to fit in one clip
+    table, total = [], LEAD
+    for i, (b, t) in enumerate(rows, 1):
+        n = word_count(t)
+        speech = n / rate
+        total += speech + (PAUSE if i < len(rows) else 0.3)
+        fit = "✅" if n <= max_words else "❌"
+        if n > max_words:
+            say("❌", f"line {i} has {n} words; one {D:g} s clip holds about {max_words}. Split it at a sentence end or shorten it")
+        if not re.search(r"[.!؟?…]$", t):
+            say("⚠️", f"line {i} doesn't end on . ! ؟ or …: each clip should end at the end of a sentence")
+        table.append(f" {i:02d}  {b:<10} {n:>3}  {speech:4.1f} s {fit}  {t}")
+    lo, hi = cfg.get("length", [40, 60])
+    if total < lo or total > hi:
+        say("⚠️", f"estimated length {total:.0f} s, outside {lo}-{hi} s: trim or add lines")
+    else:
+        say("✅", f"estimated length {total:.0f} s (target {lo}-{hi} s, no speed-up)")
+
+    # 5. avatar scenes from the master template
+    tpl = template("omni-avatar")
+    delivery = cfg.get("delivery") or ("Calm, warm and sure of {him}self, like an expert who explains something important to one "
+                                       "person {he} respects.").format(him="him" if male else "her", he=pr["he"])
+    dialect = cfg.get("dialect")
+    if not dialect:
+        raise SystemExit('pod.json needs "dialect" (the market\'s dialect, e.g. "Saudi Gulf Arabic")')
+    scenes = []
+    for i, (b, t) in enumerate(rows, 1):
+        t1 = min(D - 0.6, LEAD + word_count(t) / rate + 0.3)
+        txt = tpl
+        fill = dict(D=f"{D:g}", LIGHT=av["light"], LOOK=av["look"], OUTFIT_AND_SEAT=av["outfit_and_seat"], SCENE=av["scene"],
+                    PERFORMANCE=delivery, VOICE=av["voice"].rstrip("."), DIALECT=dialect, LINE=t, T0=f"{LEAD:.1f}",
+                    T1=f"{t1:.1f}", NEG_MALE=" No shouting, no high-pitched voice for the man." if male else "", **pr)
+        for k, v in fill.items():
+            txt = txt.replace("{" + k + "}", v)
+        left = re.findall(r"\{[A-Za-z_0-9]+\}", txt)
+        if left:
+            raise SystemExit(f"template placeholders not filled: {left}")
+        sc = dict(type="video", prompt=txt, first_frame=av["image"], aspect_ratio="9:16", model=MODEL, resolution=q,
+                  variants=1, max_credits=CAP[q])
+        if cfg.get("download") == "upscaled":
+            sc["download_quality"] = "upscaled"
+        scenes.append(sc)
+    slug = cfg.get("name", "podcast")
+    out_dir = cfg["_dir"]
+    json.dump({"project": f"{slug}-avatar", "scenes": scenes}, open(os.path.join(out_dir, "flow-avatar.json"), "w"),
+              ensure_ascii=False, indent=1)
+    if len(set(sc["prompt"].split("Dialogue:")[0] for sc in scenes)) == 1:
+        say("✅", f"one avatar ({name}), one voice line, one delivery and one first frame in all {len(scenes)} clips")
+
+    # 6. media scenes
+    media = cfg.get("media_plan", [])
+    msuffix, psuffix = template("omni-media"), template("omni-product")
+    mscenes, ids = [], set()
+    for m in media:
+        if m["id"] in ids:
+            say("❌", f"media {m['id']} is listed twice: every beat gets its own clip")
+        ids.add(m["id"])
+        if m.get("beat") not in BEATS:
+            say("❌", f"media {m['id']}: beat must be one of {', '.join(BEATS)}")
+        p = m["prompt"].strip()
+        sc = dict(type="video", aspect_ratio="9:16", model=MODEL, resolution=q, variants=1, max_credits=CAP[q])
+        if m.get("product"):
+            if not cfg.get("show_product"):
+                say("❌", f"media {m['id']} shows the product, but the student didn't ask for it (\"show_product\": true)")
+            if m.get("beat") not in ("recommend", "cta"):
+                say("❌", f"media {m['id']} shows the product before the recommendation")
+            photo = cfg.get("product_photo")
+            if not photo or not os.path.isfile(P(photo)):
+                say("❌", f"media {m['id']} needs \"product_photo\" (the student's product photo)")
+            else:
+                sc["reference_images"] = [P(photo)]
+            p += " " + psuffix
+        elif product and norm(product).strip() in norm(p):
+            say("❌", f"media {m['id']} names the product but isn't marked \"product\": true")
+        sc["prompt"] = p + " " + msuffix
+        if cfg.get("download") == "upscaled":
+            sc["download_quality"] = "upscaled"
+        mscenes.append(sc)
+    json.dump({"project": f"{slug}-media", "scenes": mscenes}, open(os.path.join(out_dir, "flow-media.json"), "w"),
+              ensure_ascii=False, indent=1)
+    if media and not any(m.get("beat") == "hook" for m in media):
+        say("⚠️", "no hook image: the hook needs a picture of the problem that supports the shocking fact")
+
+    # 7. credits
+    na, nm = len(scenes), len(mscenes)
+    c = COST[q]
+    lines = [f" Short podcast plan: {slug}  ·  avatar {name}  ·  {q}  ·  {D:g} s clips, up to {max_words} words each", ""]
+    lines += [" Checks"] + report + ["", " Clips (avatar)", " #   beat       words  speech", *table, ""]
+    if media:
+        lines += [" Clips (media)"] + [f" {m['id']:<5} {m.get('beat', '?'):<10} {'product' if m.get('product') else ''}  "
+                                       f"{m['prompt'][:90]}…" for m in media] + [""]
+    lines += [" Credits (estimate: Flow quotes each clip before spending, and skips any clip quoted over "
+              f"{CAP[q]})",
+              f"   avatar clips  {na:>3} × ≈{c} = ≈{na * c}",
+              f"   media clips   {nm:>3} × ≈{c} = ≈{nm * c}",
+              f"   total         {na + nm:>3} clips ≈ {(na + nm) * c} credits at {q}"
+              + ("" if q == "720p" else f"   (at 720p: ≈{(na + nm) * COST['720p']})"),
+              "", f" Result: {bad} ❌  {warn} ⚠️" + ("   fix the ❌ before showing the estimate" if bad else ""),
+              f" Wrote {os.path.relpath(os.path.join(out_dir, 'flow-avatar.json'))} and "
+              f"{os.path.relpath(os.path.join(out_dir, 'flow-media.json'))}"]
+    text = "\n".join(lines)
+    open(os.path.join(out_dir, "plan.txt"), "w").write(text + "\n")
+    print(text)
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()

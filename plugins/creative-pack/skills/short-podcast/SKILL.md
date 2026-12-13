@@ -1,0 +1,269 @@
+---
+name: short-podcast
+description: Make a 40-60 s short-podcast ad. One AI expert avatar talks to the camera in a podcast set, in the market's dialect. It teaches a cold viewer first (a shocking fact, the problem explained scientifically over 3D renders, the solution as ingredients) and only then recommends the product with the student's real proof. Avatar clips and media come from Google Flow (Omni), and the edit runs locally. Use when the student asks for a "short podcast", «بودكاست», «شورت بودكاست», "dir liya short podcast", an expert or educator explaining the product, or a talking-head educational ad. Not for a creator's video (cloning) or an animated story (animation).
+---
+
+# Short podcast: one expert who teaches, then recommends
+
+One AI avatar, an expert or educator, talks straight to the camera from a podcast set. He persuades with information,
+not with selling: a fact that stops the scroll, what's really happening in the body, the ingredients that fix it. Only
+then does he name the product as the one that has exactly those ingredients, backed by the student's real proof. The
+viewer has never heard of the product, so the education does the selling.
+
+```
+HOOK        0-5 s    a shocking fact, spoken · hook title on top · an image of the problem cut in · audience named
+PROBLEM     ~10 s    what it is, the symptoms the viewer knows, why it happens · 3D renders of the problem
+SOLUTION    ~15 s    the ingredients (or doses), one by one, and why each helps · the product is NOT named
+RECOMMEND   ~12 s    only now the product: it has exactly these ingredients · «عشان كذا أنصح…» · the student's proof
+CTA         ~6 s     the link, the form, they call · the audience named again · order button
+TOTAL       40-60 s at natural pace · the avatar full screen, media cut in full screen (~40% of the time)
+```
+
+**Shared rules first:** read `${CLAUDE_PLUGIN_ROOT}/shared/creative-rules.md` before step 1. It covers tools, dialect,
+voice-over, edit standards, ad structure and compliance. This file only adds what is specific to short podcasts.
+
+## When to use
+
+- The student wants an educational talking-head ad: "a short podcast", «بودكاست», an expert who explains.
+- The student has a product with clear ingredients or doses that can be explained one by one.
+- Not for: a creator's video to remix in their cloned voice → `cloning`. An animated story → `animation`.
+
+## The rules of this format
+
+These come from Oussama's podcasts and his brief (2026-12-13); `references/past-podcasts.md` shows where each comes from.
+
+- **One person.** One avatar for the whole podcast. Its image is the first frame of every clip, and every clip uses
+  the same voice line and the same delivery, so it stays the same person with the same voice and framing.
+- **An educator, not a doctor.** No white coat, scrubs, stethoscope, clinic or «د.» title: a fake doctor praising a
+  product is deceptive, and medical settings get the ad group classified as a medical institution (shared compliance).
+- **The avatar never holds the product.** By default the product doesn't appear at all. If the student asks to show
+  it, it appears only in the media cut-ins, never in the avatar's hands or set, and never before the avatar starts
+  talking about it (the first recommendation line). This holds even if the student asks for it earlier.
+- **The recommendation:** «عشان كذا أنصح بـ…» tied to the ingredients he just explained, then the student's proof
+  word for word. The avatar never says or implies that he used the product or saw results («جربته», «استخدمته», «فرق
+  معي»). Approved by Oussama on 2026-12-13.
+- **One thread, not a list of facts.** Each line follows from the one before. A list of disconnected facts was
+  rejected as "no coherence, no link between what he says" (pod-host-cta, 2026-11-18).
+- **40–60 s at natural pace. Never speed the video up.**
+- **Full-screen avatar, with full-screen media cut in** while his voice keeps going. No split screen.
+- **No text from Omni.** Every word on screen is ours, in Thmanyah, in the market's dialect.
+
+## Required inputs
+
+Ask for what's missing before you start, in the student's language. Never guess product facts, the angle, the offer or
+proof.
+
+| Input | Needed | Notes |
+|---|---|---|
+| Product facts | Required | What it is, the **exact ingredients and doses** from the label, how to use it, who it's for |
+| Angle and audience | Required | The problem this ad speaks to and the group it names («للي…», «لمرضى…») |
+| Market and dialect | Required | Sets every spoken line and every on-screen word |
+| Avatars | 2–5, the student's own | AI-made or of people who consented. Step 1 checks them. For a test run only, the pack's examples |
+| Social proof | Ask before writing the recommendation | Orders or customers, reviews or ratings, testimonial screenshots, repeat buyers, where it's sold. Only what the student gives, word for word |
+| Offer | Required | COD, delivery, the offer, how long to use it if it needs time |
+| Landing page disclaimer | Required | Ask: "Does your landing page carry the disclaimer?" If not, it goes in the ad's caption |
+| Quality | Ask before step 4 | 360p or 720p. Show the cost of both |
+| Show the product? | Optional, default no | If yes: a clear product photo; it appears only in media cut-ins, from the recommendation on |
+| A source for the hook fact | When the hook uses a number or a study | The fact must be real. Its source goes on screen as a small line |
+
+Don't write the script until you have the product facts, the angle, the market and the avatars. Ask for the proof
+before you write the recommendation.
+
+## Process
+
+Work in the student's product folder (open Claude Code there). Layout:
+
+```
+my-product/
+  avatars/short-podcast/   the student's avatars + avatars.json (their cards)
+  podcasts/p1/             one folder per podcast: script.txt, pod.json, flow-*.json, plan.txt, clips/, media/, work/
+  out/                     finished ads
+```
+
+### 0. Check the setup
+Before anything that spends credits or time, run the pack's setup check:
+
+```bash
+bash "${CLAUDE_PLUGIN_ROOT}/skills/creative-setup/scripts/doctor.sh" --for short-podcast
+```
+
+If any line shows ❌, stop. Show the student the ❌ lines and send them to `/creative-pack:creative-setup`, which
+fixes them one at a time. Come back to this skill when the check shows no ❌. `⚠️` and `➖` lines don't block.
+(`--for short-podcast` shows the Fish Audio lines as ➖: this format uses the voice Flow makes inside each clip.)
+
+Then call `flow_status` (free) and note the plan and the credits left: you'll need them in step 4.
+
+```bash
+mkdir -p avatars/short-podcast podcasts/p1/clips podcasts/p1/media out
+```
+
+### 1. The avatars
+Ask the student for **2 to 5 avatars** of their own, so they can rotate them across podcasts. Each is one image, about
+9:16, in `avatars/short-podcast/`. Look at every image and refuse one that:
+- shows a real person who hasn't consented, or a public figure (shared rule; avatars are AI-made or consented);
+- shows medical dress or a clinic (white coat, scrubs, stethoscope, hospital);
+- has the product, a logo or any text in it;
+- shows two people, or a face too small to lip-sync (aim for chest-up to mid-shot, seated at a microphone).
+
+Write a card for each avatar in `avatars/short-podcast/avatars.json` (fields and wording:
+`references/avatars.md`): look, outfit and seat, set, light, gender, and **one fixed voice line** in the market's
+accent. That voice line is copied word for word into every clip prompt.
+
+**Pick ONE avatar for this podcast.** In a batch, rotate: the next podcast takes the next avatar.
+
+No avatars yet and the student wants to try the skill? Copy the examples (AI-made, for test runs only):
+`cp -n "${CLAUDE_SKILL_DIR}/avatars/short-podcast/"*.jpeg "${CLAUDE_SKILL_DIR}/avatars/short-podcast/avatars.json" avatars/short-podcast/`
+
+### 2. Write the script → `podcasts/p1/script.txt`
+**First ask for the social proof** (once per product). Then write one clip per row, `beat | the exact line`:
+
+```
+hook | للي تخلص طاقته قبل العصر: القهوة ما تعطيك طاقة.
+problem | من وين تجي الطاقة؟ كل خلية فيك مصنع صغير.
+...
+recommend | عشان كذا أنصح بزخم: الأربع مواد هذي بظرف واحد.
+cta | للي تخلص طاقته قبل العصر: اضغط الرابط تحت.
+```
+
+Everything about the script is in `references/script.md`: the five beats, one thread, real facts, the recommendation
+wording, the proof, compliance. Its short version:
+- Each row is one Omni clip: **at most 9 words** for a 6 s clip, ending at the end of a sentence.
+- 12–15 rows make 40–60 s.
+- The product name first appears in the first `recommend` row.
+
+Show the script to the student, line by line, and **wait for their OK** before planning. Oussama approved every
+podcast script before any clip was made.
+
+### 3. Plan the media → `media_plan` in `podcasts/p1/pod.json`
+One moving clip per beat that needs a picture: the hook image (the problem, supporting the shocking fact), 2–3 problem
+renders, one clip per ingredient. Media fill about 40% of the video; the avatar stays on screen for the opening words,
+the recommendation and the CTA. Prompts and rules are in `references/media.md`. No product unless the student asked;
+then only in `recommend` or `cta` beats.
+
+### 4. Check, price, and stop for the go-ahead
+Ask the student: **360p or 720p?** Write `pod.json` (`references/pod-config.md`), then:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/plan.py" podcasts/p1/pod.json
+```
+
+It checks the script (beats in order, product named late, no claimed use, no cure words, every line fits its clip,
+estimated length), builds every prompt from the master template (`references/omni-master.md`), writes
+`flow-avatar.json` and `flow-media.json`, and prices the podcast. Fix every ❌ and run it again.
+
+Then tell the student: **"N clips (A avatar + M media) ≈ X credits at 360p (≈ Y at 720p); you have Z credits left."**
+Wait for their go-ahead. Nothing is spent before it.
+
+### 5. Make the avatar clips
+Queue **clip 1 alone first**: one `flow_generate` call with the first scene of `flow-avatar.json`, then the `flow_wait`
+loop with its `job_ids`, in the same process. Check it (step 6). If the face, the voice, the framing and the length are
+right, queue the rest in one call. If Flow returns clips of a different length than 6 s, run `plan.py --clip-len
+<seconds>` again before queueing the rest.
+
+Copy the downloads from `~/flow-mcp-out/<project>/` to `podcasts/p1/clips/scene-01.mp4 … scene-NN.mp4`, one per script
+row, in order.
+
+### 6. Check every clip
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/check_clips.py" podcasts/p1/pod.json
+```
+It whisper-checks each clip against its line, flags a line that runs to the last frame (cut off), measures a man's
+pitch (under ~165 Hz), and writes `podcasts/p1/work/clips-sheet.jpg`: the avatar image, then three frames of every
+clip. Look at the sheet: same face, outfit, set and framing in every row; hands empty; no product, prop or text.
+
+Remake any clip that fails (say its cost and wait for the OK): add harakat to a misread word, rephrase a word that
+fails twice, or shorten a line that got cut. Every clip must pass before the edit.
+
+### 7. Make the media clips
+Queue `flow-media.json` in one call, with the `flow_wait` loop in the same process. Copy the downloads to
+`podcasts/p1/media/`. Check each clip frame by frame:
+`ffmpeg -i m01.mp4 -vf "fps=2,scale=200:-2,tile=6x2" -frames:v 1 m01-sheet.jpg`. Look for text or letters, morphing,
+anything discomforting, and the product where it isn't allowed.
+
+### 8. Edit
+Add the edit keys to `pod.json` (`references/pod-config.md`): the hook title, the audience tag, each media cut-in
+anchored to the words it illustrates, one keyword pill per beat, the proof badge on the proof line, source lines, and
+the CTA. Then:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/assemble.py" podcasts/p1/pod.json      # 2–4 min → out/<name>-v1.mp4 + .srt
+```
+
+It builds the tight dialogue edit (pauses cut, joins dissolved, sound switched in the silence), lays the cut-ins and
+overlays on top, levels each line, brings the whole to −14 LUFS, and prints the timeline. Then it whisper-checks every
+line of the final video and prints the loudness of each line.
+
+### 9. Check
+Read assemble.py's report: every line ✅ (a ⚠️ that is only spelling, «الصلطة» for «السلطة», is fine), loudness
+spread ≤ 1 LU, length 40–60 s. Then look at the picture:
+
+```bash
+OUT=out/<name>-v1.mp4
+ffmpeg -v error -i $OUT -vf "fps=1,scale=216:-2,tile=12x5" -frames:v 1 podcasts/p1/work/final-sheet.jpg
+```
+Run the quality checklist. Write the ad caption (the post text), with the disclaimer if the landing page lacks it.
+
+### 10. Approval stop
+Send the student the path, the length, a beat-by-beat summary, which avatar was used, and the caption. The first
+podcast of a batch waits for their verdict before you make the rest.
+
+## Output
+
+- **Video:** `out/<product>-p<N>-v<N>.mp4`. 1080×1920, 9:16, H.264 + AAC, −14 LUFS, `+faststart`, 40–60 s. Plus the
+  same name `.srt`.
+- **Alongside it:** the ad caption (with the disclaimer when the landing page lacks it), and `podcasts/p<N>/` with
+  `script.txt` and `pod.json` so the student can re-run it.
+- **Message to the student:** the path, the length, the avatar, what each beat shows, the credits spent, the caption.
+
+## Quality checklist
+
+Run every check before sending. Fix anything that fails, then check again.
+
+- [ ] Structure: hook → problem → solution → recommendation → CTA, one thread (each line follows from the one before)
+- [ ] The hook: a true shocking fact in the first sentence, the audience named out loud and on screen in the first 2 s, the hook title names the problem (never the product), an image of the problem cut in
+- [ ] The solution explains the ingredients (or doses) one by one, from the student's facts, without naming the product
+- [ ] The product is named first on the first recommendation line; it never appears in the avatar's hands or set, and on screen only if the student asked, only in cut-ins, only from that line on
+- [ ] The recommendation: «أنصح» with reasons and the student's proof word for word (or the student was told they have none); no claimed use, no "the ones who try it come back" without real repeat-buyer proof
+- [ ] One avatar, the same face, outfit, set and framing in every clip; the same voice from clip to clip; a man under ~165 Hz
+- [ ] Every clip whisper-checked before the edit, and every line ✅ in assemble.py's final check
+- [ ] 40–60 s at natural pace; never sped up; no dead air; no hard jump cuts
+- [ ] Media: moving clips, a different one per beat, none twice, no text in them, nothing discomforting, no doctor or clinic
+- [ ] Loudness −14 LUFS integrated; lines within ~1 LU of each other
+- [ ] All on-screen text rendered by us, in the market's dialect, proofread; clear of TikTok's buttons and bottom area
+- [ ] Compliance: no cure or treatment wording, no guarantee tied to a symptom, no medical setting; any number in the hook is real, with its source on screen
+- [ ] Disclaimer: you asked whether the student's landing page carries it. If it doesn't, the disclaimer is in the ad caption you hand over (never in the voice-over).
+
+## References
+
+| File | What it shows |
+|---|---|
+| `references/script.md` | The five beats, one thread, real facts, the recommendation and proof, compliance, line length |
+| `references/omni-master.md` | The master prompt for avatar and media clips (plan.py reads it), and why each part is there |
+| `references/media.md` | The hook image, problem renders, ingredient shots, product rules, prompt templates |
+| `references/avatars.md` | Checking a student's avatar, writing its card and its fixed voice line |
+| `references/pod-config.md` | Every `pod.json` key, for planning and for the edit |
+| `references/past-podcasts.md` | Oussama's five podcasts: layout, length, what was approved or rejected, and why |
+| `references/examples/energy-test.md` | A full test run (made-up energy product, 4 ingredients) up to the credit stop |
+| `avatars/short-podcast/` | Four AI-made example avatars with their cards, for test runs |
+
+The examples are real work for specific products, or a made-up test product. Copy the pattern, not the product's
+claims: every student's product gets its own facts, angle and proof.
+
+## Gotchas
+
+- **A line runs to the last frame** (check_clips.py: "speech runs to the last frame"): the line was too long for the
+  clip, so its last word is cut. Shorten it or split it into two rows, then remake it. The edit can't save it.
+- **The product shows up in the avatar's hand** on the recommendation line, even though the prompt never names it:
+  remake the clip. Never cover it and ship it.
+- **The energy, voice or framing changes in one clip:** check that its prompt has the same delivery, voice line and
+  first frame as the others (plan.py prints ✅ for this), then remake that clip.
+- **A man's voice goes high** on a surprised or hurried line: remake it, or make the line calmer.
+- **Flow refuses the avatar** as a possible real or prominent person: use another avatar. Never edit a real person's
+  photo to get around it.
+- **"We noticed some unusual activity":** Google's bot check. Stop, tell the student, resume later in smaller batches.
+- **Whisper spells dialect words its own way** («الصلطة», «أهدأ»): the checks show ⚠️, not ❌. Listen to the line.
+- **An anchor matches the wrong word:** assemble.py tries the exact word first, then words that start with it
+  («كل» before «كله»). Use `L3:word#2` for the second one, and check the anchors against the printed timeline.
+- **A cut-in clip shorter than its beat** is slowed up to 1.8×, then ends early. It is never frozen. Plan a second clip
+  for a long beat.
+- **A digit followed by "?"** flips in right-to-left text: no question mark right after a number in a title or pill.

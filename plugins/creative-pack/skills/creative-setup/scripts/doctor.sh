@@ -4,6 +4,10 @@
 # presence only).
 #
 #   bash "${CLAUDE_PLUGIN_ROOT}/skills/creative-setup/scripts/doctor.sh"
+#   bash "${CLAUDE_PLUGIN_ROOT}/skills/creative-setup/scripts/doctor.sh" --for short-podcast
+#
+# --for <skill> checks only what that skill needs: short-podcast uses the voice Flow makes inside each clip, so a
+# missing Fish Audio SDK or key shows ➖ instead of ❌ there.
 #
 # Exit 0 when nothing is ❌ (⚠️ and ➖ never block), 1 otherwise.
 #
@@ -21,6 +25,11 @@ FLOW_HOME="$HOME/.flow-mcp"
 MODEL="${WHISPER_MODEL:-$FLOW_HOME/models/ggml-large-v3-turbo-q5_0.bin}"
 MODEL_BYTES=574041195
 MODEL_URL="https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin"
+
+FOR=""
+[ "${1:-}" = "--for" ] && FOR="${2:-}"
+NEED_FISH=1
+[ "$FOR" = "short-podcast" ] && NEED_FISH=0
 
 n_ok=0; n_bad=0; n_warn=0
 
@@ -54,6 +63,12 @@ with_timeout() {
 }
 
 have() { command -v "$1" >/dev/null 2>&1; }
+
+# A Fish Audio row: a ❌ becomes ➖ for a skill that doesn't use Fish Audio (--for short-podcast).
+fishrow() {
+  if [ "$1" = bad ] && [ $NEED_FISH = 0 ]; then row skip "$2" "not needed for $FOR (its voices come from Flow)"
+  else row "$@"; fi
+}
 
 # A path as the student can paste it into Terminal: the home folder written as $HOME (shorter, and works in quotes).
 h() { case "$1" in "$HOME"/*) printf '$HOME%s' "${1#"$HOME"}" ;; *) printf '%s' "$1" ;; esac; }
@@ -168,15 +183,15 @@ if [ $PY_OK = 1 ]; then
   else
     managed="$(python3 -c 'import os, sysconfig; print(int(os.path.exists(os.path.join(sysconfig.get_path("stdlib"), "EXTERNALLY-MANAGED"))))' 2>/dev/null)"
     if [ "$managed" = 1 ]; then
-      row bad "Fish Audio SDK" "not installed" \
+      fishrow bad "Fish Audio SDK" "not installed" \
 "python3 -m pip install --user --break-system-packages fish-audio-sdk
 (Your python3 is Homebrew's, which refuses plain installs. --user keeps the SDK in your own folder; it doesn't touch Homebrew's packages.)"
     else
-      row bad "Fish Audio SDK" "not installed" "python3 -m pip install --user fish-audio-sdk"
+      fishrow bad "Fish Audio SDK" "not installed" "python3 -m pip install --user fish-audio-sdk"
     fi
   fi
 else
-  row bad "Fish Audio SDK" "needs Python 3 first" "python3 -m pip install --user fish-audio-sdk   (after Python 3 works)"
+  fishrow bad "Fish Audio SDK" "needs Python 3 first" "python3 -m pip install --user fish-audio-sdk   (after Python 3 works)"
 fi
 
 # 7. Node.js -----------------------------------------------------------------------------------------------------
@@ -281,10 +296,10 @@ else
     grep -qs "FISH_API_KEY" "$HOME/$f" && { saved="~/$f"; break; }
   done
   if [ -n "$saved" ]; then
-    row bad "FISH_API_KEY" "saved in $saved but not loaded in this window" \
+    fishrow bad "FISH_API_KEY" "saved in $saved but not loaded in this window" \
 "Quit Claude Code (and VS Code) completely and open it again."
   else
-    row bad "FISH_API_KEY" "not set" \
+    fishrow bad "FISH_API_KEY" "not set" \
 "1. Get a key: https://fish.audio/app/api-keys (sign in, create a key; it is shown only once).
 2. In the Terminal app (never in the chat), run this and paste the key when it asks (it stays hidden):
    read -s \"k?Fish Audio key: \" && echo \"export FISH_API_KEY='\$k'\" >> ~/.zshrc && unset k && echo saved
@@ -329,5 +344,5 @@ if [ $n_bad -gt 0 ]; then
   echo " In Claude Code, run /creative-pack:creative-setup and it walks you through them one at a time."
   exit 1
 fi
-echo " Ready: every tool the ad skills need is here."
+if [ -n "$FOR" ]; then echo " Ready: every tool $FOR needs is here."; else echo " Ready: every tool the ad skills need is here."; fi
 exit 0

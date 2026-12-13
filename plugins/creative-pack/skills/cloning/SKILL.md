@@ -27,7 +27,7 @@ voice-over, edit standards, ad structure and compliance. This file only adds wha
 - The student has a creator's video (often 1–2 min) about the problem their product solves, and wants it turned into
   an ad for their product.
 - The student asks to "clone the voice" of the person in a video.
-- Not for: a podcast-style ad with AI hosts → `short-podcast`. An animated story → `animation`.
+- Not for: a podcast-style ad with an AI expert avatar → `short-podcast`. An animated story → `animation`.
 
 ## Required inputs
 
