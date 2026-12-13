@@ -1,7 +1,6 @@
 {
   "src": "creatives/src/c10.mp4",
   "keep": [[0, 20.38]],
-  "delogo": [[10, 80, 145, 55]],
   "voice_dir": "creatives/c10",
   "out": "out/c10-fertility-v1.mp4",
   "shots": [

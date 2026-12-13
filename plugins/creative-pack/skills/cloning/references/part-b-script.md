@@ -1,20 +1,47 @@
-# Part B script: the switch, the solution, the CTA
+# Part B script: why THIS solution, with real proof
 
 Part B is spoken by the creator's cloned voice, in **their** dialect and their way of talking, addressed to the same
 person they were talking to (woman / man / plural). One line per row in `solution.txt`.
 
-**Length:** the whole ad is 30–60 s. With part A at ~20 s, part B is about 15–35 s: **4 to 6 short lines**. In real
-batches one line came out 4–8 s with Fish Audio (6 lines ≈ 40 s), so 5 lines ≈ 25–30 s.
+Part B persuades; it doesn't just describe. It answers the viewer's question: **"Why this solution, and why should I
+trust it?"** with logical, concrete reasons: why the usual fixes fail, how this one works, what makes it different,
+what the viewer will notice, and the proof that real customers already chose it (Oussama, 2026-12-13).
 
-## The lines (the order Oussama approved, 2026-11-30)
+**Length:** the whole ad is 30–60 s. With part A at ~20 s, part B is about 25–38 s: **5 to 7 short lines**. One line
+comes out 4–8 s with Fish Audio, so keep each line to one idea and check the total before you clone.
+
+## Before you write: ask for the social proof
+Every part B carries social proof. Ask the student once per product, before the first script:
+> What proof do you have for this product? For example: how many orders or customers, reviews or star ratings,
+> screenshots or videos of customers' messages, comments, repeat buyers, where it's sold (pharmacies, shops,
+> markets).
+
+- Use **only** what the student gives, the way they gave it: same number, same country, "a month" or "in total" as
+  they said it. Never invent, round up or combine numbers, reviews, testimonials or ratings.
+- If a number is unclear (a month or in total? which country?), ask instead of guessing.
+- **No proof at all:** tell the student part B is weaker without it and suggest real proof they can collect:
+  screenshots of customers' WhatsApp messages and reviews (names and numbers hidden), the order count from their store
+  or delivery company, a short video from a happy buyer. Then write part B with the logic only (no beat 5) and say
+  that the proof line can be added later by re-speaking one line.
+
+## The order (Oussama, 2026-12-13)
 
 | # | Beat | What it says | Never |
 |---|---|---|---|
-| 1 | **The switch (bridge)** | Picks up the creator's last sentence as the same thought, then turns it: a solution exists that many people don't know | a new topic, "hi", a symptom recap |
-| 2 | **How it works** | The mechanism: what happens in the body and what each ingredient does, without the product name yet ("the solution is what this blend does") | cure or treatment words, numbers you weren't given |
-| 3 | **How it works, part 2** (optional) | The next ingredient or the effect the viewer will notice | a second recap of the problem |
-| 4 | **The product** | Its name last: what it is, how to use it, and one value line from the landing page (orders a month, years on the market). Consistent use when it needs time ("at least two months") | invented proof |
-| 5 | **CTA** | "Click the link below, fill in the form, they'll call you" (COD) | prices, disclaimers (they go on the landing page or in the caption) |
+| 1 | **Bridge from the problem** | Picks up the creator's last sentence as the same thought and keeps the pain alive | a new topic, "hi", a symptom recap |
+| 2 | **Why the usual fixes fail** | What the viewer already tried (cutting foods, random herbs, quick fixes) and the reason it doesn't last: it eases the moment, not the cause | saying a medicine or a doctor's treatment doesn't work; telling anyone to stop a treatment (the product goes *with* it: «مع علاجك ونظامك», c7) |
+| 3 | **Why this works** (1–2 lines) | What's different: it works on the cause. The mechanism ingredient by ingredient, what each one does, without the product name yet | cure or treatment words, numbers you weren't given |
+| 4 | **The product + what you'll notice** | Its name (first time it's said), what it is, how to use it. What the viewer will notice, said the approved soft way («الفرق يبان مع الاستمرار», c6 «بتلاحظي الفرق بدورتك…») | a promise that a symptom goes away («المشكلة راحت» was rejected) |
+| 5 | **Social proof** | The student's proof, exactly as given («أكثر من ألفين طلب بالإمارات»). On screen: one badge with the same proof, popping in once | invented or rounded numbers, a review the student didn't give, "I tried it" |
+| 6 | **Offer** | COD, delivery, the offer the student gave. Consistent use when it needs time («شهرين على الأقل» only if the student gave the time) | prices in the voice, disclaimers (landing page or caption) |
+| 7 | **CTA** | "Click the link below, fill in the form, they'll call you" (COD) | |
+
+Beats 6 and 7 can share one line when part B runs long. Each beat gets its own keyword pill; the proof gets the badge.
+
+**"Why I recommend it" in the creator's voice.** The reasons above *are* the recommendation. A creator speaking as an
+expert giving advice may say «وهنا أنصح…» (c7). A creator telling their **own story** (part A is "I've suffered for
+years…") never recommends from experience: no «أنصح», «جربته», «فرق معي». The customers' proof carries it (c9 pattern
+below).
 
 ## The switch must not feel forced
 The viewer should not hear where the original ends. What made it work:
@@ -32,12 +59,13 @@ The viewer should not hear where the original ends. What made it work:
 ## Personal testimonies (a creator telling her own story with another product): c9 pattern
 - Keep her struggle (symptoms, what she was told) and cut every sign of her result and of the other product (their
   name, pack, "I'm in my seventh month", belly shots, captions).
-- Her cloned voice **never** says she used the student's product or got a result with it. Consent to the clone doesn't
-  make the story true.
+- Her cloned voice **never** says she used the student's product or got a result with it. Permission to clone her voice
+  doesn't make the story true.
 - She gives general advice first («ولأي بنت عم تمرّ باللي مرّيت فيه… ما تفقدي الأمل…»), then presents the product
   informatively: what it is, how it works, how to use it, the link. No «أنا جربته», no «أنصح» from her own experience.
 - Her first part B shot stays neutral (not the product in use), so it doesn't read as her using it.
-- Best of all: a real customer's own testimony (ask the student for one).
+- Her part B leans on the customers' proof the student gave. Best of all: a real customer's own testimony (ask the
+  student for one).
 
 ## Voice slips
 - Check every line with whisper (clone_lines.py prints wanted vs heard). A slip → 3 variants of that line, keep the
@@ -48,6 +76,9 @@ The viewer should not hear where the original ends. What made it work:
 - A dialect sound is fine (Gulf «القوجي» for الغوجي, «يغضّون» for يغذّون); a different word is not.
 
 ## Real scripts to copy the pattern from
+`examples/part-b-proof.md` follows the full order above, with every beat labelled. The scripts below are real, approved
+work from before 2026-12-13: they have no "why the usual fixes fail" beat, and their proof line is one value line. Copy
+their dialect and their switch, and add the missing beats.
 `examples/c7/solution.txt` (Gulf, fertility), `examples/c10/solution.txt` (Egyptian), `examples/c6/solution.txt`
 (Levantine, PCOS), `examples/c9/solution.txt` (a personal testimony), and the product notes in `products/`. They are
 real products: copy the structure, never their claims.

@@ -10,8 +10,6 @@ Tools every skill in the pack can use. Skills call them through `${CLAUDE_PLUGIN
 | `cta.swift` | The two CTA pill PNGs: the button, then the same button pressed with a tap ring. |
 | `lift.swift` | Cuts the main subject (for example the product) out of its background into a transparent PNG, with Apple Vision. |
 | `seg.swift` | Person masks for a folder of frames, with Apple Vision. |
-| `track.swift` | Follows one object (a sign, a logo) through a clip with Vision's object tracker; prints its box on every frame as JSON. The cloning skill's `track` cards use it. |
-| `scantext.swift` | Reads every text Vision can see in a video (Arabic and Latin), grouped by place and time, as JSON. The cloning skill's sign and logo scan uses it. |
 | `lp2.swift` | Layered overlay renderer: pills, badges and the order card as transparent PNGs, Arabic laid out right to left in Thmanyah. The cloning skill's `remix.py` uses it. |
 | `build.sh` | Compiles the Swift tools into `~/.cache/creative-pack/bin` (or `$CREATIVE_PACK_BIN`) and prints that folder. |
 

@@ -35,9 +35,8 @@ older `maral-broll-vid/` 01-02 blood, 03 pills, 04 herbs, 05 tube + smoke, 09 st
 this batch Oussama's soft-words rule was given for our script; m7's short «وتفيدك بالانتصاب» tail was cut, while
 m5/m6/m8 hooks are built on «الانتصاب/العضو» and m2/m3/m4/m9 say «جنسي» - kept as the speaker said it and flagged
 to Oussama (their answer goes here). Our own pills and lines never use «الجنسية» (m9 L1 → «قوة الرجل»).
-Hide podcast/channel logos in part A with a `frost` card when the speaker's head moves under them (delogo smears
-the head: m2 «أعماق السكون»). Title graphics that wrap around the speaker (m7 «أهم ٣ أكلات») → an `a_shots`
-cutaway over those seconds.
+Podcast and channel logos (m2 «أعماق السكون») and title graphics (m7 «أهم ٣ أكلات») in part A stay as they are: since
+2026-12-13 part A keeps the creator's footage untouched (no frost cards, no delogo).
 
 ## v2 (2026-12-11) - THIS is the wording now
 The v1 rules above are not enough: use v2. v2 (outputs `mN-maral-v2.mp4`,

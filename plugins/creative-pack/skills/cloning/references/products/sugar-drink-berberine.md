@@ -45,9 +45,8 @@ Sources `creatives/src/b1..b5.mp4`, work dirs `creatives/bN/` (remix.json, solut
   **the step people don't know: berberine**.
 - b5 Gulf man in a car, China stem-cell news (cure claim in his hook - risky as a paid ad) → **that's years away; start
   today with something natural**.
-Text hiding used: crop when the text sits in one band (b1 top banner, b2/b3/b4 bottom subtitles; crop to 9:16 and keep
-the face); a two-line hook pill (`"...\n..."` in a_pills) over a short title the crop can't remove (b2); our own photo
-card over a news picture (b5, preprocessed `src/b5v.mp4`) + frost under two-line pills for moving subtitles.
+This batch hid the creators' burned-in text (crop, frost). Since 2026-12-13 part A keeps their footage as it is; what
+still applies: a two-line hook pill (`"...\n..."` in a_pills, b2) and our own photo card over b5's news picture (`cover`).
 Digits next to "?" flip in RTL pills («من 6 إلى ?7») - no question mark after a number.
 Berberine stills/clips: `broll/sokkar-berberine/` bb01 barberry branch + cut yellow root, bb02 yellow powder in
 an olive-wood spoon + gum + cup, bb03 man stirring a cup (no face), bb04 majlis tray with cup + barberry, bb05 lunch table

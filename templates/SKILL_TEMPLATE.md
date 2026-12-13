@@ -23,7 +23,7 @@ HOW TO USE THIS TEMPLATE (delete this comment in the real skill)
 5. Safety scan before committing: no API keys, tokens, passwords, personal paths (/Users/<name>), customer
    data, watermarked or unlicensed assets, or video/audio files.
 6. Scope: paid ad creatives only. Build from ad sources (ad scripts, ad prompts, ad notes, approved or rejected
-   ads), never from tutorial videos. Voices: the remixed creator's clone (with consent), a Fish Audio library voice,
+   ads), never from tutorial videos. Voices: the remixed creator's clone, a Fish Audio library voice,
    or Flow's in-clip voice. No other cloned voice.
 -->
 
@@ -56,8 +56,8 @@ Ask for what's missing before you start, in the student's language. Never guess 
 | Market and dialect | Required | Sets the language of every line and every on-screen word |
 | Offer | <Required / optional> | Price, packs, delivery, returns, COD |
 | Landing page disclaimer | Required | Ask: "Does your landing page carry the disclaimer?" If not, it goes in the ad's caption |
-| Real proof | Optional | Real reviews and order numbers only; never invented |
-| <Format-specific input> | <...> | <e.g. creator consent, reference video, avatar> |
+| Social proof | Ask before writing the script | Orders or customers, reviews or ratings, testimonial screenshots or videos, comments, repeat buyers, pharmacy or market presence. Only what the student gives; never invented |
+| <Format-specific input> | <...> | <e.g. reference video, avatar> |
 
 Don't start generating until you have: <the minimum set>.
 

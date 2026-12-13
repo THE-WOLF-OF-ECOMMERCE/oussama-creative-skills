@@ -1,6 +1,6 @@
 ---
 name: cloning
-description: Turn a paid creator's video into a 30-60 s ad for any product. Keep the creator's strongest ~20 s (hook and problem), then continue in their cloned voice (Fish Audio) with the solution over product-only shots and an order button, in the creator's own dialect. Use when the student sends a creator, UGC, doctor or influencer video ("creative", «كرياتيف», a TikTok) and asks to clone it, remix it, "make it for my product", or to clone the speaker's voice. Needs the creator's consent to voice cloning. Not for podcast or animated ads.
+description: Turn a paid creator's video into a 30-60 s ad for any product. Keep the creator's strongest ~20 s (hook and problem), then continue in their cloned voice (Fish Audio) with the solution over product-only shots and an order button, in the creator's own dialect. Use when the student sends a creator, UGC, doctor or influencer video ("creative", «كرياتيف», a TikTok) and asks to clone it, remix it, "make it for my product", or to clone the speaker's voice. Not for podcast or animated ads.
 ---
 
 # Cloning: a creator's video → an ad in their cloned voice
@@ -12,7 +12,8 @@ own words; then the same voice, cloned, sells the student's product while the sc
 PART A   ~20 s   the creator's strongest moments, from anywhere in their video (their voice, their face)
                  strongest moment first · optional text hook on screen · never a new spoken hook
          ── the switch: same voice, same thought, 0.3 s dissolve ──
-PART B   15-35 s the creator's CLONED voice: bridge → how it works → product name + value → CTA
+PART B   25-38 s the creator's CLONED voice: bridge → why the usual fixes fail → why this works →
+                 product + real social proof → offer → CTA
                  on screen: ONLY the product (used, drunk, applied, prepared), its effect, or a body render of
                  how it works · order button at the end
 TOTAL    30-60 s
@@ -36,18 +37,21 @@ proof.
 | Input | Needed | Notes |
 |---|---|---|
 | Creator video | Required | The original file, not a screen recording. Goes in `creatives/src/` |
-| **Consent** | **Required: hard stop** | The student confirms the creator was **paid and agreed to voice cloning**. Without a clear yes, don't clone. A new batch with no word on consent → ask once |
 | Product photo | Required | A real photo, clear, label readable, on a plain background that contrasts with the pack (the cutout drops any part that matches the background). Used as the Flow reference and for the order button |
 | Product facts | Required | What it does, ingredients and what each one does, how to use it, who it's for |
 | Angle | Required | The problem and audience this ad speaks to (it must match what the creator talks about) |
 | Market | Required | Where it's sold. The voice keeps the **creator's** dialect; pills use the same dialect |
-| Offer and value line | Required | COD, delivery, one line from the landing page (e.g. orders a month). No prices in the voice |
+| Offer | Required | COD, delivery, the offer, and how long to use it if it needs time. No prices in the voice |
 | Landing page disclaimer | Required | Ask: "Does your landing page carry the disclaimer?" If not, it goes in the ad's caption |
-| Real proof | Optional | Real reviews and order numbers only; never invented |
+| **Social proof** | **Ask before part B** | Number of orders or customers, reviews or star ratings, testimonial screenshots or videos, comments, repeat buyers, pharmacy or market presence. Only what the student gives, exactly as given; never invented. None → tell them, suggest real proof to collect, and write part B on logic only (`references/part-b-script.md`) |
 | Competitor footage | Optional | Clips the student wants in part B. Warn them first (step 7) |
 | Pack colours | Optional | For the pills and the button; otherwise take them from the photo |
 
-Don't start generating until you have: the video, consent, the product photo, product facts and the angle.
+Don't start generating until you have: the video, the product photo, product facts and the angle. Ask for the social
+proof before you write part B (step 5).
+
+**Voice permission:** the student is responsible for having the creator's permission to clone their voice (the README
+and LICENSE say so). Don't ask about it and don't hold the work for it.
 
 ## Process
 
@@ -87,7 +91,8 @@ Result on disk: `pack-cutout.png`, the empty folders.
 python3 "${CLAUDE_SKILL_DIR}/scripts/transcribe.py" creatives/src/c1.mp4        # timed lines + creatives/tx/c1w.json
 ffmpeg -v error -i creatives/src/c1.mp4 -vf "fps=1/3,scale=200:-2,tile=8x3" -frames:v 1 creatives/c1-sheet.jpg
 ```
-Read the transcript and look at the sheet: burned-in subtitles, titles, logos, the other product's shots.
+Read the transcript and look at the sheet: where the other product shows, and where the creator's own captions sit
+(our pills go clear of them).
 
 Result on disk: `creatives/tx/c1.txt`, `creatives/tx/c1w.json`, `creatives/c1-sheet.jpg`.
 
@@ -95,6 +100,10 @@ Result on disk: `creatives/tx/c1.txt`, `creatives/tx/c1w.json`, `creatives/c1-sh
 Pick the hook plus the lines that build the biggest need or pain, **from anywhere in the video**. Stop before the
 creator's own solution, product, link or "follow me". Cut the other product, their own result claims, cure wording and
 explicit words. Details: `references/part-a.md`.
+
+**Keep the creator's picture exactly as it is.** Their captions, titles, logos and the signs around them stay: no blur,
+no frosted cards, no delogo. This overrides the shared rule on hiding text in reused footage. Only the other product
+goes: leave it out of `keep`, or `cover` it with one of our clips.
 
 Check every join: `python3 "${CLAUDE_SKILL_DIR}/scripts/rms_around.py" creatives/src/c1.mp4 <t1> <t2> ...` and cut in
 the quiet dip. Whisper's word times run ~0.1–0.15 s early, so a piece cut on them can open on the tail of the word
@@ -120,16 +129,27 @@ One clean speaker only: no music under them, no second voice.
 Result on disk: `creatives/c1/ref.mp3`, `ref.txt`, `a_text.json`.
 
 ### 5. Write part B → `creatives/c1/solution.txt`
-4–6 lines, one per row, in the creator's dialect and addressed like they address the viewer (see
-`references/part-b-script.md`):
-1. **The switch:** continue the creator's last sentence as the same thought → a solution exists that many don't know.
-2–3. **How it works:** what each ingredient does, without the product name yet.
-4. **The product:** its name, what it is, how to use it, one value line. Consistent use if it needs time.
-5. **CTA:** click the link, fill in the form, they'll call you.
+**First ask for the social proof** (once per product): "What proof do you have? Orders or customers, reviews or star
+ratings, screenshots or videos of customers' messages, comments, repeat buyers, where it's sold?" Use only what the
+student gives, exactly as given. If they have none, tell them, suggest real proof they can collect (screenshots of
+customers' messages, the order count from their store), and write part B on logic only.
+
+Part B persuades: it answers **"why THIS solution, and why should I trust it?"** with concrete reasons. 5–7 short lines,
+one per row, in the creator's dialect and addressed like they address the viewer (`references/part-b-script.md`,
+example: `references/examples/part-b-proof.md`):
+1. **Bridge:** continue the creator's last sentence as the same thought, keeping the pain alive.
+2. **Why the usual fixes fail:** what the viewer already tried and why it doesn't last. Never say a medicine or a
+   doctor's treatment doesn't work.
+3. **Why this works:** what's different, then the mechanism ingredient by ingredient, without the product name yet.
+4. **The product:** its name, what it is, how to use it, and what the viewer will notice (soft wording, no promise).
+5. **Social proof:** the student's proof, word for word. On screen: one `badges` item with the same proof.
+6. **Offer:** COD, delivery, the offer; consistent use if it needs time.
+7. **CTA:** click the link, fill in the form, they'll call you. (6 and 7 can share a line.)
 
 Read part A's last sentence and line 1 together: they must sound like one person's one thought. Check the lines against
-the compliance rules. Personal testimony (the creator telling her own result with another product)? Her voice never
-claims she used this product: follow the c9 pattern in `references/part-b-script.md`.
+the compliance rules. Personal testimony (the creator telling their own story)? Their voice never claims they used this
+product and never recommends it from experience: the reasons and the customers' proof carry it (c9 pattern in
+`references/part-b-script.md`). Add up the line lengths: the whole ad stays under 60 s.
 
 ### 6. Speak and check every line
 ```bash
@@ -163,14 +183,9 @@ product looks right, exactly two hands, no face to the camera, no text.
 
 ### 8. Edit
 Write `creatives/c1/remix.json` (every option: `references/remix-config.md`; real configs in `references/examples/`):
-`src`, `keep`, `voice_dir`, `out`, `shots` anchored to the words they illustrate, one `pills` keyword per beat, the
-`cta` from the CTA line, part A cutaways (`a_shots`, product-free) over its jump cuts, and `frost` / `delogo` / `blur`
-over the original's burned-in text and logos. No word subtitles (the default).
-
-**Sign and logo scan.** Before the render, run `python3 "${CLAUDE_SKILL_DIR}/scripts/scan_signs.py" creatives/c1/remix.json`.
-It lists every text in the kept pieces (clinic and shop signs, logos with letters, channel names, captions) and
-suggests a `frost` box for text that stays put or a `track` card for text that moves with the camera (a static box
-slides off a moving sign). Hide every sign, brand and clinic name, or move the cut. Details: `references/part-a.md`.
+`src`, `keep`, `voice_dir`, `out`, `shots` anchored to the words they illustrate, one `pills` keyword per beat, one
+`badges` item with the social proof on the proof line, the `cta` from the CTA line, and part A cutaways (`a_shots`,
+product-free) over its jump cuts. No word subtitles (the default). Nothing over the creator's footage itself.
 
 **Audience tag: off by default** for cloning (this overrides the shared rule). When the student wants one, add
 `"audience_tag": "<group callout>"`: one tag over the whole video, part A and part B, in the pill style. It names a
@@ -197,10 +212,6 @@ ffmpeg -v error -y -ss $A -i $OUT -ar 16000 -ac 1 creatives/c1/b.wav && whisper-
 Whisper sometimes skips a whole stretch of a longer file. If a line seems missing, whisper that stretch alone
 (`-ss <t> -t 8`) before you re-render anything.
 
-Prove no sign or logo is left in part A (it must print "nothing readable"; anything else: hide it and render again):
-```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/scan_signs.py" creatives/c1/remix.json --final
-```
 Then run the quality checklist.
 Write the ad caption (the post text), with the disclaimer if the landing page lacks it.
 
@@ -219,19 +230,20 @@ their verdict before you make the rest.
 
 Run every check before sending. Fix anything that fails, then check again.
 
-- [ ] Consent: the student confirmed the creator was paid and agreed to voice cloning
 - [ ] Total 30–60 s; part A about 20 s, picked from anywhere, strongest moment first
-- [ ] Part A is only the creator's real words: no new spoken hook, no other product, no result claims, no burned-in text
-- [ ] Sign and logo scan: `scan_signs.py --final` reads nothing in part A, and the contact sheet shows no logo without letters, no clinic interior, no scrubs; every card follows its sign and never covers the speaker's face
+- [ ] Part A is only the creator's real words: no new spoken hook, no other product, no result claims
+- [ ] Part A's picture is untouched: no blur, frosted cards or delogo over their captions, logos or signs
 - [ ] The switch sounds like one person's one thought; part A opens on a clean first word; part A and part B within 1 LU (remix.py's `LOUDNESS` line)
 - [ ] One voice: part B is the creator's clone, every line whisper-checked, no slips
-- [ ] Part B: problem → how it works → product name last → CTA, with no symptom recap and no false testimony
+- [ ] Part B follows the order: bridge → why the usual fixes fail → why this works → product → social proof → offer → CTA, with no symptom recap and no false testimony
+- [ ] Part B answers "why THIS solution?" with concrete reasons (what's different, how it works, what the viewer will notice), not just a description
+- [ ] The social proof is real and from the student, word for word (or the student was told they have none, and part B runs on logic only)
 - [ ] Part B shows only the product, its effect or a body render; nobody talks to the camera; no clip twice; no frozen frames
 - [ ] Body renders show how the product works: no guaranteed cure, no medical before/after, nothing discomforting
 - [ ] Audience tag: off unless the student asked for it; when on, it names a group and runs over the whole video
 - [ ] Order button with the pack cutout on the CTA line
 - [ ] All on-screen text rendered by us, in the creator's dialect, proofread; no AI-generated text in clips
-- [ ] Compliance: no cure/treatment claims, no discomforting close-ups, no competitor branding left
+- [ ] Compliance: no cure/treatment claims, no "medicine doesn't work", no discomforting close-ups, the other product never shown or named
 - [ ] Competitor footage (if any): the student was warned, the shots are transformed and their branding is hidden
 - [ ] Disclaimer: you asked whether the student's landing page carries it. If it doesn't, the disclaimer is in the ad caption you hand over (never in the voice-over).
 
@@ -239,17 +251,18 @@ Run every check before sending. Fix anything that fails, then check again.
 
 | File | What it shows |
 |---|---|
-| `references/part-a.md` | Choosing the ~20 s, moving the hook, clean joins, hiding burned-in text and logos |
-| `references/part-b-script.md` | The 5 lines, how to make the switch natural, personal testimonies, voice slips |
+| `references/part-a.md` | Choosing the ~20 s, moving the hook, clean joins, covering the other product |
+| `references/part-b-script.md` | Asking for social proof, the part B order, a natural switch, personal testimonies, voice slips |
+| `references/examples/part-b-proof.md` | A full part B in the new order, every beat labelled (test product, test proof) |
 | `references/broll-prompts.md` | Product-only shots: Flow settings and prompts, competitor footage rules |
 | `references/remix-config.md` | Every remix.json option |
 | `references/examples/c7/` | The first approved remix (fertility tea, Gulf doctor): config and script |
-| `references/examples/c6, c9, c10, c11/` | Levantine PCOS (and a short cut; its order number is made up), a personal testimony, a hidden logo, scattered sentences |
+| `references/examples/c6, c9, c10, c11/` | Levantine PCOS (and a short cut; its order number is made up), a personal testimony, a cut on the creator's question, scattered sentences |
 | `references/products/*.md` | Oussama's real product notes: fertility tea, moringa tea (weight and colon angles), varicocele cream, Maral Gel (men), a diabetes drink. Approved wording, never-lists, rejections, shot libraries |
 
-The examples are real work for specific products, made before some newer rules (now: ~20 s part A, product-only part B,
-no word subtitles). Copy the pattern, not the product's claims: every student's product gets its own facts, angle and
-proof.
+The examples are real work for specific products, made before some newer rules (now: ~20 s part A, product-only part
+B, no word subtitles, part B in the persuasion order with social proof, the creator's footage untouched). Copy the
+pattern, not the product's claims: every student's product gets its own facts, angle and proof.
 
 ## Gotchas
 

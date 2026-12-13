@@ -57,10 +57,10 @@ Write every ad for a cold viewer who has never heard of the product.
 
 ## Voice-over
 
-- **Where the voice comes from.** An ad's voice is one of these: the remixed creator's cloned voice (with consent), a Fish Audio library voice, or the voice Flow generates inside the clip. Use no other cloned voice.
+- **Where the voice comes from.** An ad's voice is one of these: the remixed creator's cloned voice, a Fish Audio library voice, or the voice Flow generates inside the clip. Use no other cloned voice.
 - **One voice per video.** When a real speaker opens the video, the rest is in that same speaker's cloned voice. Never add a second "expert" voice, even if it would sound more credible.
-- **Consent.** Clone a real person's voice only when the student says the creator was paid and agreed. If a new batch comes with no word on consent, ask once.
-- **No false testimonials.** A cloned voice never claims a result the person didn't get with this product. Consent to the clone doesn't make the story true.
+- **Permission to clone.** The student is responsible for having the creator's permission (README and LICENSE say so). Don't ask about it during a session and don't hold the work for it.
+- **No false testimonials.** A cloned voice never claims a result the person didn't get with this product. Permission to clone the voice doesn't make the story true.
 - **Story and animation ads:** a deep documentary narrator in the third person, sound effects on every beat, and a music bed. Never deliver an animation with a voice but no music; a first-person voice with no music was rejected as weak.
 - **Men in AI clips:** describe the voice as "deep, low-pitched … stays deep and masculine in every line, even when he laughs, hurries or is surprised". Add "No shouting, no high-pitched voice for the man" to the negatives. Check the pitch afterwards: men should be under about 165 Hz.
 - **Check every generated line with whisper,** wanted against heard. Fix slips before editing: make 3 variants of the bad line and keep the clean one.
@@ -80,7 +80,7 @@ Write every ad for a cold viewer who has never heard of the product.
 - Use moving b-roll. Still images with Ken Burns moves and hard cuts were rejected ("everything came out on its own").
 - Fade overlays in and out. Use one keyword pill per beat. For social proof, use one simple badge that pops in once, with no stacked notifications, counters or sound effects.
 - Keep text clear of TikTok's on-screen buttons and bottom captions area.
-- Hide every competitor's text, logo or product in footage you reuse: blur, delogo, a frosted card, or a cutaway.
+- Hide every competitor's text, logo or product in footage you reuse: blur, delogo, a frosted card, or a cutaway. (Cloning overrides this for the creator's own footage: it stays untouched, and only the other product is cut or covered.)
 - Duck the music bed under the voice.
 - Subtitles depend on the format. Follow the skill.
 

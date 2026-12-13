@@ -36,7 +36,7 @@ Pills: «المورينغا ← شبع أطول + حرق أحسن» · «بطن 
 
 ## Never
 - A creator's own «بلا ولا منتج» / result claims next to our product: cut them (w6 hook, w4 «ضعفت 15 كيلو», w6 «75 → 20 كيلو»).
-- Competitor sponsor overlays (w2 «برعاية CALO»): `cover` with a delogo'd copy of that span.
+- A competitor sponsor overlay (w2 «برعاية CALO») names another product: leave that span out of `keep`, or `cover` it.
 - Leading with the colon, constipation or laxatives (the old LP angle).
 - A kg number, or a time frame, that the student's guarantee doesn't give.
 - Invented proof (orders a month, years, percentages) - Oussama gave none for this product.

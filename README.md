@@ -116,7 +116,7 @@ No skill in this pack needs Remotion. If you use it on your own: as of December 
 
 ## Ground rules
 
-- **Voice cloning:** only for creators you paid and who agreed to it.
+- **Voice cloning:** You must have the creator's permission before cloning their voice. You are responsible for this.
 - **No fake results:** a cloned voice never says someone used your product or got a result with it when they didn't.
 - **Health and body products:** no cure, treatment or "pain gone" claims, and no uncomfortable close-ups. TikTok rejects these.
 - **Real proof only:** reviews and order numbers must be real.
