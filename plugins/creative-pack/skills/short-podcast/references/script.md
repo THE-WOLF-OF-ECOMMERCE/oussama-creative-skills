@@ -106,7 +106,8 @@ it: "lots of mistakes... I understood nothing, there's no coherence in what he s
 ## Compliance (shared rules, applied here)
 - No cure, treatment or guarantee words: «يعالج», «يشفي», «المشكلة راحت», «حل نهائي», «مضمون». Use «يساعد», «تحس
   بالفرق مع الاستمرار».
-- The avatar is never a doctor and never in a medical setting. He doesn't say «د.» or "as a doctor".
+- A medical-looking avatar is allowed, with the warning shown when it's picked: keep every claim soft. The voice
+  doesn't give him a doctor's title («د.», "as a doctor").
 - On-screen text names a group («للي…», «لمرضى…»), never the viewer's own condition («عندك سكر؟»).
 - No discomforting images, even when the line talks about a complication: pod-host-cta illustrated «كل ثلاثين ثانية
   أحد يفقد رجله» with a clock and an hourglass, with no leg and no wound.

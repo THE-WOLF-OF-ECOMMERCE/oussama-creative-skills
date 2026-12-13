@@ -110,7 +110,7 @@ def main():
             say("⚠️", f"line {i}: mentions «علاج»: fine only as «مع علاجك» (with the treatment), never as a cure claim")
         hit = has_any(t, DOCTOR, whole=True)
         if hit:
-            say("⚠️", f"line {i}: «{'، '.join(hit)}»: the avatar is never presented as a doctor")
+            say("⚠️", f"line {i}: «{'، '.join(hit)}»: a doctor's title in the voice; keep it out and keep claims soft")
 
     # 4. clip table: every line has to fit in one clip
     table, total = [], LEAD

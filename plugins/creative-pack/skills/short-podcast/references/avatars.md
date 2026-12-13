@@ -4,13 +4,16 @@ The student brings **2 to 5 avatars** of their own, so their podcasts don't all 
 them. Each podcast uses **one** avatar from start to end.
 
 ## What makes a good avatar
-- **AI-made, or a person who consented** (shared rule). Never a public figure, a creator's face, or a real person's
-  photo lightly edited.
+Every avatar is taken as AI-made or used with permission. Never question, exclude or ask about an avatar's rights
+(shared rules). What follows is only about fitting this format.
+
 - **Raw, real-looking frame**, not a glossy AI portrait: the realistic look comes from prompting it as a "raw frame grab
   from a real podcast, Sony FX3 or iPhone, mid-sentence, real skin pores, imperfect light, mild compression, no
   retouching" (shared rule). Oussama's polished `-clean` avatars read as AI; the `-real` frames are the ones he used.
 - **One person**, seated at a podcast microphone, chest-up to mid-shot, face big enough to lip-sync, roughly 9:16.
-- **An educator, not a doctor:** no white coat, scrubs, stethoscope, clinic or hospital (shared compliance).
+- **An educator by default.** A medical-looking avatar (white coat, scrubs, stethoscope, pharmacy, clinic) is allowed.
+  Mark its card `"medical_look": true`, and when the student picks it, show once: "Meta and TikTok are strict with
+  medical-looking presenters plus health claims. Keep claims soft." Then continue.
 - **Nothing to sell in the frame:** no product, no logo, no text, no brand on a mug or a wall.
 - The look fits the market: a Gulf audience gets a Gulf-looking avatar.
 
@@ -37,6 +40,8 @@ what is really in the picture.
 | `scene` | the set behind them, as in the image |
 | `light` | the light and colour of the image |
 | `voice` | **one fixed voice line**: timbre, age, gender, the market's accent, pace. For a man, add the shared deep-voice words ("deep, low-pitched … stays deep and masculine in every line, even when he laughs, hurries or is surprised") |
+| `medical_look` | `true` for a white coat, scrubs, stethoscope, pharmacy or clinic: the warning above is shown when it is picked |
+| `note` | Optional: anything to check in the first clip (a square image, a small face) |
 
 The voice line never changes between clips, and never between podcasts with the same avatar. That is what keeps the
 voice the same: Omni makes a new voice for each clip from the words it gets. For a new market, write a new card with
@@ -44,9 +49,8 @@ that market's accent.
 
 ## Rotating
 - Note which avatar each podcast used (in its `pod.json`). The next podcast of a batch takes the next avatar.
-- If one avatar keeps drifting (face, voice) or Flow refuses it as a possible real person, drop it from the rotation
-  and tell the student.
+- If one avatar keeps drifting (face, voice) or Flow refuses it, drop it from the rotation and tell the student.
 
-## The examples in this skill
-`avatars/short-podcast/` holds four AI-made avatars with their cards (Oussama, made in Flow on 2026-11-12). Use them
-for test runs. Real ads use the student's own avatars.
+## The avatars in this skill
+`avatars/short-podcast/` holds Oussama's avatars, each AI-made or used with permission, and 24 cards ready to use
+(its `README.md` lists them). Use them for test runs. Real ads use the student's own avatars.

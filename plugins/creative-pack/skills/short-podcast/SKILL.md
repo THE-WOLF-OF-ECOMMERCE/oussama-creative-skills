@@ -34,8 +34,9 @@ These come from Oussama's podcasts and his brief (2026-12-13); `references/past-
 
 - **One person.** One avatar for the whole podcast. Its image is the first frame of every clip, and every clip uses
   the same voice line and the same delivery, so it stays the same person with the same voice and framing.
-- **An educator, not a doctor.** No white coat, scrubs, stethoscope, clinic or «د.» title: a fake doctor praising a
-  product is deceptive, and medical settings get the ad group classified as a medical institution (shared compliance).
+- **An educator by default.** A medical-looking avatar (white coat, scrubs, stethoscope, pharmacy, clinic) is allowed:
+  when the student picks one, show the warning in step 1 once, then continue. Keep the doctor's title («د.») out of the
+  voice (pod-host-cta brief, 2026-11-18).
 - **The avatar never holds the product.** By default the product doesn't appear at all. If the student asks to show
   it, it appears only in the media cut-ins, never in the avatar's hands or set, and never before the avatar starts
   talking about it (the first recommendation line). This holds even if the student asks for it earlier.
@@ -58,7 +59,7 @@ proof.
 | Product facts | Required | What it is, the **exact ingredients and doses** from the label, how to use it, who it's for |
 | Angle and audience | Required | The problem this ad speaks to and the group it names («للي…», «لمرضى…») |
 | Market and dialect | Required | Sets every spoken line and every on-screen word |
-| Avatars | 2–5, the student's own | AI-made or of people who consented. Step 1 checks them. For a test run only, the pack's examples |
+| Avatars | 2–5, the student's own | Step 1 checks they fit the format. For a test run, the pack's avatars |
 | Social proof | Ask before writing the recommendation | Orders or customers, reviews or ratings, testimonial screenshots, repeat buyers, where it's sold. Only what the student gives, word for word |
 | Offer | Required | COD, delivery, the offer, how long to use it if it needs time |
 | Landing page disclaimer | Required | Ask: "Does your landing page carry the disclaimer?" If not, it goes in the ad's caption |
@@ -99,11 +100,18 @@ mkdir -p avatars/short-podcast podcasts/p1/clips podcasts/p1/media out
 
 ### 1. The avatars
 Ask the student for **2 to 5 avatars** of their own, so they can rotate them across podcasts. Each is one image, about
-9:16, in `avatars/short-podcast/`. Look at every image and refuse one that:
-- shows a real person who hasn't consented, or a public figure (shared rule; avatars are AI-made or consented);
-- shows medical dress or a clinic (white coat, scrubs, stethoscope, hospital);
-- has the product, a logo or any text in it;
-- shows two people, or a face too small to lip-sync (aim for chest-up to mid-shot, seated at a microphone).
+9:16, in `avatars/short-podcast/`. Look at every image and ask for another one if it doesn't fit the format:
+- the product is in it (the avatar never holds the product or sits with it);
+- text or a logo is in it (Omni carries the first frame into every clip);
+- two people talk in it, or the face is too small to lip-sync (aim for chest-up to mid-shot).
+
+Never question, exclude or ask about an avatar's rights (shared rules): the student is responsible for the avatars they
+add, as for a cloned voice.
+
+**A medical-looking avatar** (white coat, scrubs, stethoscope, pharmacy, clinic; `"medical_look": true` on its card):
+when the student picks one, show this once, then continue:
+
+> Meta and TikTok are strict with medical-looking presenters plus health claims. Keep claims soft.
 
 Write a card for each avatar in `avatars/short-podcast/avatars.json` (fields and wording:
 `references/avatars.md`): look, outfit and seat, set, light, gender, and **one fixed voice line** in the market's
@@ -111,8 +119,9 @@ accent. That voice line is copied word for word into every clip prompt.
 
 **Pick ONE avatar for this podcast.** In a batch, rotate: the next podcast takes the next avatar.
 
-No avatars yet and the student wants to try the skill? Copy the examples (AI-made, for test runs only):
-`cp -n "${CLAUDE_SKILL_DIR}/avatars/short-podcast/"*.jpeg "${CLAUDE_SKILL_DIR}/avatars/short-podcast/avatars.json" avatars/short-podcast/`
+No avatars yet and the student wants to try the skill? Copy the pack's avatars and their cards (for test runs):
+`cp -Rn "${CLAUDE_SKILL_DIR}/avatars/short-podcast/." avatars/short-podcast/`. 24 of them have cards and can be picked
+by name (`avatars/short-podcast/README.md`).
 
 ### 2. Write the script → `podcasts/p1/script.txt`
 **First ask for the social proof** (once per product). Then write one clip per row, `beat | the exact line`:
@@ -230,7 +239,7 @@ Run every check before sending. Fix anything that fails, then check again.
 - [ ] Media: moving clips, a different one per beat, none twice, no text in them, nothing discomforting, no doctor or clinic
 - [ ] Loudness −14 LUFS integrated; lines within ~1 LU of each other
 - [ ] All on-screen text rendered by us, in the market's dialect, proofread; clear of TikTok's buttons and bottom area
-- [ ] Compliance: no cure or treatment wording, no guarantee tied to a symptom, no medical setting; any number in the hook is real, with its source on screen
+- [ ] Compliance: no cure or treatment wording, no guarantee tied to a symptom, no medical setting in the media (a medical-looking avatar only after the warning, with soft claims); any number in the hook is real, with its source on screen
 - [ ] Disclaimer: you asked whether the student's landing page carries it. If it doesn't, the disclaimer is in the ad caption you hand over (never in the voice-over).
 
 ## References
@@ -244,7 +253,7 @@ Run every check before sending. Fix anything that fails, then check again.
 | `references/pod-config.md` | Every `pod.json` key, for planning and for the edit |
 | `references/past-podcasts.md` | Oussama's five podcasts: layout, length, what was approved or rejected, and why |
 | `references/examples/energy-test.md` | A full test run (made-up energy product, 4 ingredients) up to the credit stop |
-| `avatars/short-podcast/` | Four AI-made example avatars with their cards, for test runs |
+| `avatars/short-podcast/` | Oussama's avatars, AI-made or used with permission: 24 with cards, plus two-shots, style references and animation characters |
 
 The examples are real work for specific products, or a made-up test product. Copy the pattern, not the product's
 claims: every student's product gets its own facts, angle and proof.

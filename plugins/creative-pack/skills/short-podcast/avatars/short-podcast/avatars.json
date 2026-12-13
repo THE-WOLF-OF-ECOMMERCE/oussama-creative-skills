@@ -34,5 +34,198 @@
     "scene": "the same dark podcast studio with a wooden bookshelf, books and a small warm lamp behind her",
     "light": "the same dim, warm lamp light on a dark background",
     "voice": "a warm, slightly low, mature voice of a 50-year-old Saudi woman with a natural Saudi Gulf accent, calm and reassuring, close to the microphone"
+  },
+  "host-01-clean": {
+    "image": "host-01-clean.jpeg",
+    "gender": "male",
+    "look": "short black beard and moustache, dark eyes, red-and-white checkered shemagh with a black agal",
+    "outfit_and_seat": "Keep the red-and-white checkered shemagh with the black agal and the white thobe, seated at the same walnut table with the white mug and the tablet on its stand, and the black podcast microphone on its boom arm in the same place.",
+    "scene": "the same warm wood-panelled podcast studio with a brass table lamp, a framed picture, pampas grass and green plants behind him",
+    "light": "the same warm low lamp light and dark wood tones",
+    "voice": "a deep, low-pitched, warm voice of a 35-year-old Saudi man with a natural Saudi Gulf accent, calm and clear, close to the microphone; his voice stays deep and masculine in every line, even when he laughs, hurries or is surprised"
+  },
+  "guest-01-expert-clean": {
+    "image": "guest-01-expert-clean.jpeg",
+    "gender": "male",
+    "look": "salt-and-pepper beard, deep facial lines, about 50 years old, red-and-white checkered shemagh with a black agal",
+    "outfit_and_seat": "Keep the red-and-white checkered shemagh with the black agal and the white thobe with the pen in the chest pocket, seated in the same cream armchair, with the black podcast microphone on its boom arm in the same place.",
+    "scene": "the same warm wood podcast studio with a bookshelf, a floor lamp and green plants behind him",
+    "light": "the same warm low lamp light and soft wood tones",
+    "voice": "a deep, warm, slightly husky voice of a 50-year-old Saudi man with a natural Saudi Gulf accent, calm and confident, close to the microphone; his voice stays deep and masculine in every line, even when he laughs, hurries or is surprised"
+  },
+  "guest-02-woman-teal-clean": {
+    "image": "guest-02-woman-teal-clean.jpeg",
+    "gender": "female",
+    "look": "warm smile, gold round glasses, about 40 years old, teal hijab",
+    "outfit_and_seat": "Keep the teal hijab, the teal abaya and the gold round glasses, seated at the same wooden table, with the black podcast microphone on its boom arm in the same place.",
+    "scene": "the same warm wood podcast studio with a tall palm plant, a glowing paper floor lamp and a bookshelf behind her",
+    "light": "the same warm lamp light and dark wood tones",
+    "voice": "a warm, clear, mid-pitched voice of a 40-year-old Saudi woman with a natural Saudi Gulf accent, calm and friendly, close to the microphone"
+  },
+  "guest-03-woman-white-clean": {
+    "image": "guest-03-woman-white-clean.jpeg",
+    "gender": "female",
+    "look": "mature face with soft lines, about 50 years old, white hijab",
+    "outfit_and_seat": "Keep the white hijab and the brown cable-knit dress, seated in the same dark armchair, with the black podcast microphone on its boom arm in the same place.",
+    "scene": "the same dark podcast studio with a wooden bookshelf, books and a small warm lamp behind her",
+    "light": "the same dim, warm lamp light on a dark background",
+    "voice": "a warm, slightly low, mature voice of a 50-year-old Saudi woman with a natural Saudi Gulf accent, calm and reassuring, close to the microphone"
+  },
+  "expert-01-scrubs": {
+    "image": "expert/expert-01-scrubs-glasses-hospital.png",
+    "gender": "male",
+    "medical_look": true,
+    "look": "bald head, thin round glasses, full grey-and-black beard, about 45 years old",
+    "outfit_and_seat": "Keep the navy-blue scrubs, standing in the same hospital corridor, framed from the chest up as in the reference.",
+    "scene": "the same bright, softly blurred hospital corridor with ceiling lights behind him",
+    "light": "the same cool, bright overhead light",
+    "voice": "a deep, low-pitched, measured voice of a 45-year-old Saudi man with a natural Saudi Gulf accent, calm and sure of himself, close to the microphone; his voice stays deep and masculine in every line, even when he laughs, hurries or is surprised"
+  },
+  "expert-02-pharmacist": {
+    "image": "expert/expert-02-pharmacist.webp",
+    "gender": "male",
+    "medical_look": true,
+    "look": "short black beard, short dark hair, about 30 years old",
+    "outfit_and_seat": "Keep the white coat over the light-blue shirt with the ID badge on the pocket, standing in front of the same pharmacy shelves, framed from the waist up as in the reference.",
+    "scene": "the same bright pharmacy with white shelves full of boxes behind him",
+    "light": "the same bright, even shop light",
+    "voice": "a deep, warm voice of a 30-year-old Saudi man with a natural Saudi Gulf accent, friendly and clear, close to the microphone; his voice stays deep and masculine in every line, even when he laughs, hurries or is surprised"
+  },
+  "expert-03-carer": {
+    "image": "expert/expert-03-saudi-shemagh-care.webp",
+    "gender": "male",
+    "medical_look": true,
+    "look": "short black beard, about 30 years old, red-and-white checkered shemagh with a black agal",
+    "outfit_and_seat": "Keep the red-and-white checkered shemagh with the black agal and the white thobe with the pen in the chest pocket, crouching beside the same elderly person in a wheelchair, his hand on their shoulder, as in the reference.",
+    "scene": "the same bright care room with frosted-glass panels",
+    "light": "the same soft, bright daylight",
+    "voice": "a deep, warm voice of a 30-year-old Saudi man with a natural Saudi Gulf accent, gentle and caring, close to the microphone; his voice stays deep and masculine in every line, even when he laughs, hurries or is surprised",
+    "note": "An elderly person in a wheelchair, seen from behind, is in the frame, and he looks at them, not at the lens."
+  },
+  "expert-04-doctor-desk": {
+    "image": "expert/expert-04-doctor-desk-blue.png",
+    "gender": "male",
+    "medical_look": true,
+    "look": "warm smile, short dark hair, dark goatee, about 40 years old",
+    "outfit_and_seat": "Keep the white coat over the blue scrubs with the stethoscope around his neck, seated at the same white desk with the laptop, the tablet and the notebook in front of him.",
+    "scene": "the same bright office with a deep-blue wall, a black office chair and a shelf with books and a small plant behind him",
+    "light": "the same bright, clean daylight",
+    "voice": "a deep, warm voice of a 40-year-old Saudi man with a natural Saudi Gulf accent, confident and friendly, close to the microphone; his voice stays deep and masculine in every line, even when he laughs, hurries or is surprised",
+    "note": "Mid-shot at a desk: the face is smaller than in the podcast avatars. Check the lip sync in the first clip."
+  },
+  "expert-05-doctor-stethoscope": {
+    "image": "expert/expert-05-doctor-glasses-stethoscope.png",
+    "gender": "male",
+    "medical_look": true,
+    "look": "short grey hair, round black glasses, short grey beard, warm smile, about 55 years old",
+    "outfit_and_seat": "Keep the white coat with the stethoscope around his neck and the wristwatch, seated at the same desk with his hands folded, the black office chair behind him.",
+    "scene": "the same bright office with a printer, shelves and white walls behind him",
+    "light": "the same bright, even office light",
+    "voice": "a deep, calm, mature voice of a 55-year-old Saudi man with a natural Saudi Gulf accent, reassuring and clear, close to the microphone; his voice stays deep and masculine in every line, even when he laughs, hurries or is surprised",
+    "note": "Square image (640×640): Flow fills or crops it to 9:16. Check the framing of the first clip."
+  },
+  "expert-05-surgeon": {
+    "image": "expert/expert-05-surgeon-or-frame-v4.jpeg",
+    "gender": "male",
+    "medical_look": true,
+    "look": "about 60 years old, round black glasses, short grey stubble, serious tired face, teal surgical cap",
+    "outfit_and_seat": "Keep the teal surgical cap, the teal scrubs and the blue surgical mask pulled down under his chin, standing in the same operating room.",
+    "scene": "the same operating room with round surgical lights, monitors and an operating table behind him",
+    "light": "the same cool, greenish operating-room light",
+    "voice": "a deep, low, tired but steady voice of a 60-year-old Saudi man with a natural Saudi Gulf accent, serious and calm, close to the microphone; his voice stays deep and masculine in every line, even when he laughs, hurries or is surprised"
+  },
+  "expert-guest-red-shemagh": {
+    "image": "expert/expert-guest-red-shemagh.jpeg",
+    "gender": "male",
+    "look": "salt-and-pepper beard, about 50 years old, red-and-white checkered shemagh with a black agal",
+    "outfit_and_seat": "Keep the red-and-white checkered shemagh with the black agal and the white thobe, seated in the same wooden armchair, with the black podcast microphone on its boom arm in the same place.",
+    "scene": "the same dark-blue podcast studio with black shelves of books and small objects behind him",
+    "light": "the same soft, cool studio light on deep-blue walls",
+    "voice": "a deep, warm, slightly husky voice of a 50-year-old Saudi man with a natural Saudi Gulf accent, calm and confident, close to the microphone; his voice stays deep and masculine in every line, even when he laughs, hurries or is surprised"
+  },
+  "expert-host-abu-fahd": {
+    "image": "expert/expert-host-abu-fahd.jpeg",
+    "gender": "male",
+    "look": "short black beard, dark rectangular glasses, about 35 years old, white ghutra with a black agal",
+    "outfit_and_seat": "Keep the white ghutra with the black agal, the glasses and the white thobe, seated in the same wooden armchair, with the black podcast microphone on its boom arm in the same place.",
+    "scene": "the same dark-blue podcast studio with black shelves of books and small objects behind him",
+    "light": "the same soft, cool studio light on deep-blue walls",
+    "voice": "a deep, clear voice of a 35-year-old Saudi man with a natural Saudi Gulf accent, warm and articulate, close to the microphone; his voice stays deep and masculine in every line, even when he laughs, hurries or is surprised"
+  },
+  "founder-01": {
+    "image": "founder/founder-01-grey-thobe-arms-crossed.webp",
+    "gender": "male",
+    "look": "broad smile, short black beard, about 35 years old, red-and-white checkered shemagh with a black agal",
+    "outfit_and_seat": "Keep the red-and-white checkered shemagh with the black agal, the dark-grey thobe and the wristwatch, standing with his arms crossed as in the reference.",
+    "scene": "the same plain grey studio background",
+    "light": "the same soft, even studio light",
+    "voice": "a deep, warm voice of a 35-year-old Saudi man with a natural Saudi Gulf accent, confident and friendly, close to the microphone; his voice stays deep and masculine in every line, even when he laughs, hurries or is surprised"
+  },
+  "founder-02": {
+    "image": "founder/founder-02-white-thobe-full-body.webp",
+    "gender": "male",
+    "look": "short black beard, about 30 years old, red-and-white checkered shemagh with a black agal",
+    "outfit_and_seat": "Keep the white thobe, the red-and-white checkered shemagh with the black agal and the black shoes, standing full length as in the reference.",
+    "scene": "the same plain beige studio background",
+    "light": "the same soft, even studio light",
+    "voice": "a deep, warm voice of a 30-year-old Saudi man with a natural Saudi Gulf accent, calm and clear, close to the microphone; his voice stays deep and masculine in every line, even when he laughs, hurries or is surprised",
+    "note": "Full-length frame: the face is small for lip sync. Check the first clip."
+  },
+  "founder-03": {
+    "image": "founder/founder-03-white-thobe-wall.webp",
+    "gender": "male",
+    "look": "short dark beard, about 30 years old, red-and-white checkered shemagh with a black agal",
+    "outfit_and_seat": "Keep the white thobe and the red-and-white checkered shemagh with the black agal, standing as in the reference.",
+    "scene": "the same plain light-grey wall",
+    "light": "the same soft, diffuse daylight",
+    "voice": "a deep, calm voice of a 30-year-old Saudi man with a natural Saudi Gulf accent, calm and clear, close to the microphone; his voice stays deep and masculine in every line, even when he laughs, hurries or is surprised",
+    "note": "He looks to one side in the reference. Omni turns him to the lens."
+  },
+  "founder-05": {
+    "image": "founder/founder-05-white-shirt-studio.png",
+    "gender": "male",
+    "look": "dark skin, short black beard, about 28 years old, red-and-white checkered shemagh with a black agal",
+    "outfit_and_seat": "Keep the red-and-white checkered shemagh with the black agal and the white collared thobe, framed from the chest up as in the reference.",
+    "scene": "the same plain grey studio background",
+    "light": "the same soft, even studio light",
+    "voice": "a deep, clear voice of a 28-year-old Saudi man with a natural Saudi Gulf accent, calm and sure of himself, close to the microphone; his voice stays deep and masculine in every line, even when he laughs, hurries or is surprised",
+    "note": "Square image: Flow fills or crops it to 9:16. Check the framing of the first clip."
+  },
+  "founder": {
+    "image": "founder/founder.png",
+    "gender": "male",
+    "look": "short grey beard and moustache, about 55 years old, white ghutra with a black agal",
+    "outfit_and_seat": "Keep the white ghutra with the black agal and the beige thobe with the tassel, seated on the same chair as in the reference.",
+    "scene": "the same plain warm-beige studio background",
+    "light": "the same soft, warm studio light",
+    "voice": "a deep, warm, mature voice of a 55-year-old Saudi man with a natural Saudi Gulf accent, calm and sure of himself, close to the microphone; his voice stays deep and masculine in every line, even when he laughs, hurries or is surprised"
+  },
+  "ugc-abu-saad": {
+    "image": "ugc/ugc-abu-saad.jpeg",
+    "gender": "male",
+    "look": "grey beard and moustache, warm face, about 58 years old, red-and-white checkered shemagh with a black agal",
+    "outfit_and_seat": "Keep the red-and-white checkered shemagh with the black agal and the white thobe, framed as in the reference.",
+    "scene": "the same light wall and soft daylight behind him",
+    "light": "the same soft, warm daylight",
+    "voice": "a deep, warm, mature voice of a 58-year-old Saudi man with a natural Saudi Gulf accent, friendly and sincere, close to the microphone; his voice stays deep and masculine in every line, even when he laughs, hurries or is surprised"
+  },
+  "ugc-man-glasses-home": {
+    "image": "ugc/ugc-man-glasses-home.jpg",
+    "gender": "male",
+    "look": "dark rectangular glasses, grey moustache and short grey stubble, about 55 years old, red-and-white checkered shemagh with a black agal",
+    "outfit_and_seat": "Keep the red-and-white checkered shemagh with the black agal, the glasses and the white thobe, framed close as in the reference.",
+    "scene": "the same living room with a light curtain, a gold-framed mirror and a pale-blue sofa behind him",
+    "light": "the same soft window daylight",
+    "voice": "a deep, mature voice of a 55-year-old Saudi man with a natural Saudi Gulf accent, plain and sincere, close to the microphone; his voice stays deep and masculine in every line, even when he laughs, hurries or is surprised",
+    "note": "A selfie-style frame from a phone at arm's length."
+  },
+  "ugc-warehouse-man": {
+    "image": "ugc/ugc-warehouse-man.webp",
+    "gender": "male",
+    "look": "long full black beard, dark rectangular glasses, about 40 years old, red-and-white checkered shemagh with a black agal",
+    "outfit_and_seat": "Keep the red-and-white checkered shemagh with the black agal, the glasses and the cream thobe, seated behind the same black microphone as in the reference.",
+    "scene": "the same dark studio with a deep-green curtain behind him",
+    "light": "the same warm key light on a dark background",
+    "voice": "a deep, low voice of a 40-year-old Saudi man with a natural Saudi Gulf accent, calm and clear, close to the microphone; his voice stays deep and masculine in every line, even when he laughs, hurries or is surprised"
   }
 }
