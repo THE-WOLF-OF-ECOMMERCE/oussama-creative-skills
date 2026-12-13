@@ -1,0 +1,250 @@
+---
+name: cloning
+description: Turn a paid creator's video into a 30-60 s ad for any product. Keep the creator's strongest ~20 s (hook and problem), then continue in their cloned voice (Fish Audio) with the solution over product-only shots and an order button, in the creator's own dialect. Use when the student sends a creator, UGC, doctor or influencer video ("creative", «كرياتيف», a TikTok) and asks to clone it, remix it, "make it for my product", or to clone the speaker's voice. Needs the creator's consent to voice cloning. Not for podcast or animated ads.
+---
+
+# Cloning: a creator's video → an ad in their cloned voice
+
+The student paid a creator for a video and for permission to clone their voice. The creator builds the problem in their
+own words; then the same voice, cloned, sells the student's product while the screen shows only the product.
+
+```
+PART A   ~20 s   the creator's strongest moments, from anywhere in their video (their voice, their face)
+                 strongest moment first · optional text hook on screen · never a new spoken hook
+         ── the switch: same voice, same thought, 0.3 s dissolve ──
+PART B   15-35 s the creator's CLONED voice: bridge → how it works → product name + value → CTA
+                 on screen: ONLY the product (used, drunk, applied, prepared), its effect, or a body render of
+                 how it works · order button at the end
+TOTAL    30-60 s
+```
+
+**Shared rules first:** read `${CLAUDE_PLUGIN_ROOT}/shared/creative-rules.md` before step 1. It covers tools, dialect,
+voice-over, edit standards, ad structure and compliance. This file only adds what is specific to cloning.
+
+## When to use
+
+- The student has a creator's video (often 1–2 min) about the problem their product solves, and wants it turned into
+  an ad for their product.
+- The student asks to "clone the voice" of the person in a video.
+- Not for: a podcast-style ad with AI hosts → `short-podcast`. An animated story → `animation`.
+
+## Required inputs
+
+Ask for what's missing before you start, in the student's language. Never guess product facts, the angle, the offer or
+proof.
+
+| Input | Needed | Notes |
+|---|---|---|
+| Creator video | Required | The original file, not a screen recording. Goes in `creatives/src/` |
+| **Consent** | **Required: hard stop** | The student confirms the creator was **paid and agreed to voice cloning**. Without a clear yes, don't clone. A new batch with no word on consent → ask once |
+| Product photo | Required | A real photo, clear, label readable, on a plain background that contrasts with the pack (the cutout drops any part that matches the background). Used as the Flow reference and for the order button |
+| Product facts | Required | What it does, ingredients and what each one does, how to use it, who it's for |
+| Angle | Required | The problem and audience this ad speaks to (it must match what the creator talks about) |
+| Market | Required | Where it's sold. The voice keeps the **creator's** dialect; pills use the same dialect |
+| Offer and value line | Required | COD, delivery, one line from the landing page (e.g. orders a month). No prices in the voice |
+| Landing page disclaimer | Required | Ask: "Does your landing page carry the disclaimer?" If not, it goes in the ad's caption |
+| Real proof | Optional | Real reviews and order numbers only; never invented |
+| Competitor footage | Optional | Clips the student wants in part B. Warn them first (step 7) |
+| Pack colours | Optional | For the pills and the button; otherwise take them from the photo |
+
+Don't start generating until you have: the video, consent, the product photo, product facts and the angle.
+
+## Process
+
+Work in the student's product folder (open Claude Code there). Layout:
+
+```
+my-product/
+  product.jpg              the student's photo
+  pack-cutout.png          made in step 0
+  creatives/src/c1.mp4     creator videos
+  creatives/tx/            transcripts (step 1)
+  creatives/c1/            one work folder per video: ref, solution.txt, sol-N.mp3, remix.json
+  broll/<set>/             part B clips
+  out/                     finished ads
+```
+
+### 0. Set up (once per product)
+```bash
+test -n "$FISH_API_KEY" && echo "Fish key OK" || echo "FISH_API_KEY missing: see the pack README"
+BIN="$(bash "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/build.sh")"      # compiles the renderers the first time (~1 min)
+"$BIN/lift" product.jpg pack-cutout.png                              # the pack cut out, for the order button
+mkdir -p creatives/src creatives/tx broll out
+```
+Open `pack-cutout.png` and check the cutout is clean. If the photo has a busy background, ask for a better one.
+
+Result on disk: `pack-cutout.png`, the empty folders.
+
+### 1. Transcribe and look
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/transcribe.py" creatives/src/c1.mp4        # timed lines + creatives/tx/c1w.json
+ffmpeg -v error -i creatives/src/c1.mp4 -vf "fps=1/3,scale=200:-2,tile=8x3" -frames:v 1 creatives/c1-sheet.jpg
+```
+Read the transcript and look at the sheet: burned-in subtitles, titles, logos, the other product's shots.
+
+Result on disk: `creatives/tx/c1.txt`, `creatives/tx/c1w.json`, `creatives/c1-sheet.jpg`.
+
+### 2. Cut part A: the strongest ~20 s
+Pick the hook plus the lines that build the biggest need or pain, **from anywhere in the video**. Stop before the
+creator's own solution, product, link or "follow me". Cut the other product, their own result claims, cure wording and
+explicit words. Details: `references/part-a.md`.
+
+Check every join: `python3 "${CLAUDE_SKILL_DIR}/scripts/rms_around.py" creatives/src/c1.mp4 <t1> <t2> ...` and cut in
+the quiet dip. Whisper's word times run ~0.1–0.15 s early, so a piece cut on them can open on the tail of the word
+before. Find each piece's clean start with `python3 "${CLAUDE_SKILL_DIR}/scripts/try_starts.py" creatives/src/c1.mp4 <from> <to>`
+and keep the earliest start whose first word is right.
+
+### 3. The hook
+If the strongest moment isn't at the start, put that piece **first** in `keep` (pieces are joined in the order you list
+them). **Never write a new spoken hook.** Part A is only what the creator really said. You may add a text hook on screen
+(an `a_pills` item from 0) that names the problem or the audience.
+
+State your part A in one line: the pieces, their order, the total length and why (e.g. "48–52 s hook first, then 3–12 s
+and 20–27 s: 20.3 s").
+
+### 4. Clone the voice from part A
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/prep_part_a.py" creatives/src/c1.mp4 creatives/c1 '[[48.2,51.9],[3.1,12.4],[20.5,27.0]]'
+```
+It writes `ref.mp3` (the voice, from the part A pieces), `ref.txt` (its words: fix whisper's obvious mistakes) and
+`a_text.json`. Under 10 s of reference clones poorly: add other clean spans of the same speaker as a 4th argument.
+One clean speaker only: no music under them, no second voice.
+
+Result on disk: `creatives/c1/ref.mp3`, `ref.txt`, `a_text.json`.
+
+### 5. Write part B → `creatives/c1/solution.txt`
+4–6 lines, one per row, in the creator's dialect and addressed like they address the viewer (see
+`references/part-b-script.md`):
+1. **The switch:** continue the creator's last sentence as the same thought → a solution exists that many don't know.
+2–3. **How it works:** what each ingredient does, without the product name yet.
+4. **The product:** its name, what it is, how to use it, one value line. Consistent use if it needs time.
+5. **CTA:** click the link, fill in the form, they'll call you.
+
+Read part A's last sentence and line 1 together: they must sound like one person's one thought. Check the lines against
+the compliance rules. Personal testimony (the creator telling her own result with another product)? Her voice never
+claims she used this product: follow the c9 pattern in `references/part-b-script.md`.
+
+### 6. Speak and check every line
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/clone_lines.py" creatives/c1                        # sol-1..N.mp3, wanted vs heard
+python3 "${CLAUDE_SKILL_DIR}/scripts/clone_lines.py" creatives/c1 --only 4 --variants 3  # a line with a slip
+cp creatives/c1/sol-4-1.mp3 creatives/c1/sol-4.mp3                                         # keep the clean take
+```
+Fix every slip before editing: variants, harakat, or rephrase (`references/part-b-script.md`).
+
+Result on disk: `creatives/c1/sol-1.mp3 … sol-N.mp3`, all clean.
+
+### 7. Part B shots: the product only
+Plan one shot per beat, about one every 3–4 s, never the same clip twice in a video. For a batch, make a product
+library once and reuse it across the videos (as in `references/products/*-broll.md`): it saves most of the credits.
+Every shot shows **the product** (used, drunk, applied, prepared, its ingredients), **its effect**, or a **body render**
+of how it works. Never the creator or an avatar talking to the camera, never an AI person looking into the lens.
+Prompts and rules: `references/broll-prompts.md`.
+
+**Body renders** (what happens inside the body: an organ, blood flow, cells) are always allowed in part B, with or
+without the product in frame. Compliance: a render shows how the product works, never a guaranteed cure or a medical
+before/after, and never a discomforting image (swollen veins, genital anatomy, fluids).
+
+- **AI (Flow):** text-to-video, Omni 1.2 Flash, 9:16, 360p, the product photo in `reference_images`, ~6 credits a clip.
+  Say "N clips ≈ M credits" and **wait for the student's go-ahead** before queueing. Copy the downloads into `broll/<set>/`.
+- **Competitor footage:** warn the student first: it's someone else's footage (copyright) and reused ad footage gets
+  rejected. Recommend recreating the shot with Flow. If they still want it: only generic action shots with the other
+  product and branding hidden, transformed (crop, speed, grade, never mirrored). Command in `references/broll-prompts.md`.
+
+Check every clip frame by frame (`ffmpeg -i clip.mp4 -vf "fps=2,scale=200:-2,tile=8x2" -frames:v 1 sheet.jpg`): the
+product looks right, exactly two hands, no face to the camera, no text.
+
+### 8. Edit
+Write `creatives/c1/remix.json` (every option: `references/remix-config.md`; real configs in `references/examples/`):
+`src`, `keep`, `voice_dir`, `out`, `shots` anchored to the words they illustrate, one `pills` keyword per beat, the
+`cta` from the CTA line, part A cutaways (`a_shots`, product-free) over its jump cuts, and `frost` / `delogo` / `blur`
+over the original's burned-in text and logos. No word subtitles (the default).
+
+**Audience tag: off by default** for cloning (this overrides the shared rule). When the student wants one, add
+`"audience_tag": "<group callout>"`: one tag over the whole video, part A and part B, in the pill style. It names a
+group («للي يعانون من القولون»), never the viewer's own condition. Sound needs no setting: remix.py matches part A to
+part B automatically (gap ≤ 1 LU), brings the whole to −14 LUFS and prints a `LOUDNESS` line.
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/remix.py" creatives/c1/remix.json       # ~2 min → out/c1-<product>-v1.mp4
+```
+
+### 9. Check
+```bash
+OUT=out/c1-<product>-v1.mp4; A=<the "original" seconds remix.py printed>
+ffprobe -v error -show_entries format=duration -of csv=p=0 $OUT                                   # 30-60 s
+ffmpeg -v error -ss $A -i $OUT -vf "fps=1/2.5,scale=200:-2,tile=8x2" -frames:v 1 creatives/c1/sheet-b.jpg
+ffmpeg -t $A -i $OUT -af loudnorm=print_format=summary -f null - 2>&1 | grep "Input Integrated"     # part A  } confirms remix.py's
+ffmpeg -ss $A -i $OUT -af loudnorm=print_format=summary -f null - 2>&1 | grep "Input Integrated"    # part B  } match: ≤ 1 LU
+```
+Whisper part A (is the first word clean, did a join clip a word?) and part B (compare with `solution.txt`):
+```bash
+M="${WHISPER_MODEL:-$HOME/.flow-mcp/models/ggml-large-v3-turbo-q5_0.bin}"
+ffmpeg -v error -y -t $A -i $OUT -ar 16000 -ac 1 creatives/c1/a.wav && whisper-cli -m "$M" -l ar -f creatives/c1/a.wav -np
+ffmpeg -v error -y -ss $A -i $OUT -ar 16000 -ac 1 creatives/c1/b.wav && whisper-cli -m "$M" -l ar -f creatives/c1/b.wav -np
+```
+Whisper sometimes skips a whole stretch of a longer file. If a line seems missing, whisper that stretch alone
+(`-ss <t> -t 8`) before you re-render anything.
+Then run the quality checklist.
+Write the ad caption (the post text), with the disclaimer if the landing page lacks it.
+
+### 10. Approval stop
+Send the student the path, the length, a beat-by-beat summary and the caption. The first video of a batch waits for
+their verdict before you make the rest.
+
+## Output
+
+- **Video:** `out/<cN>-<product>-v<N>.mp4`. 1080×1920, 9:16, H.264 + AAC, −14 LUFS, `+faststart`, 30–60 s.
+- **Alongside it:** the ad caption, and `creatives/<cN>/` with `solution.txt` and `remix.json` so the student can re-run
+  it.
+- **Message to the student:** the path, the length (part A + part B), what each beat shows, and the caption.
+
+## Quality checklist
+
+Run every check before sending. Fix anything that fails, then check again.
+
+- [ ] Consent: the student confirmed the creator was paid and agreed to voice cloning
+- [ ] Total 30–60 s; part A about 20 s, picked from anywhere, strongest moment first
+- [ ] Part A is only the creator's real words: no new spoken hook, no other product, no result claims, no burned-in text
+- [ ] The switch sounds like one person's one thought; part A opens on a clean first word; part A and part B within 1 LU (remix.py's `LOUDNESS` line)
+- [ ] One voice: part B is the creator's clone, every line whisper-checked, no slips
+- [ ] Part B: problem → how it works → product name last → CTA, with no symptom recap and no false testimony
+- [ ] Part B shows only the product, its effect or a body render; nobody talks to the camera; no clip twice; no frozen frames
+- [ ] Body renders show how the product works: no guaranteed cure, no medical before/after, nothing discomforting
+- [ ] Audience tag: off unless the student asked for it; when on, it names a group and runs over the whole video
+- [ ] Order button with the pack cutout on the CTA line
+- [ ] All on-screen text rendered by us, in the creator's dialect, proofread; no AI-generated text in clips
+- [ ] Compliance: no cure/treatment claims, no discomforting close-ups, no competitor branding left
+- [ ] Competitor footage (if any): the student was warned, the shots are transformed and their branding is hidden
+- [ ] Disclaimer: you asked whether the student's landing page carries it. If it doesn't, the disclaimer is in the ad caption you hand over (never in the voice-over).
+
+## References
+
+| File | What it shows |
+|---|---|
+| `references/part-a.md` | Choosing the ~20 s, moving the hook, clean joins, hiding burned-in text and logos |
+| `references/part-b-script.md` | The 5 lines, how to make the switch natural, personal testimonies, voice slips |
+| `references/broll-prompts.md` | Product-only shots: Flow settings and prompts, competitor footage rules |
+| `references/remix-config.md` | Every remix.json option |
+| `references/examples/c7/` | The first approved remix (fertility tea, Gulf doctor): config and script |
+| `references/examples/c6, c9, c10, c11/` | Levantine PCOS (and a short cut; its order number is made up), a personal testimony, a hidden logo, scattered sentences |
+| `references/products/*.md` | Oussama's real product notes: fertility tea, moringa tea (weight and colon angles), varicocele cream, Maral Gel (men), a diabetes drink. Approved wording, never-lists, rejections, shot libraries |
+
+The examples are real work for specific products, made before some newer rules (now: ~20 s part A, product-only part B,
+no word subtitles). Copy the pattern, not the product's claims: every student's product gets its own facts, angle and
+proof.
+
+## Gotchas
+
+- **Flow finishes a clip but hangs on its download:** `node "${CLAUDE_SKILL_DIR}/scripts/flow_grab.js" "<tile title>" broll/<set>/scene-NN.mp4`
+  (reads the open Flow project in flow-mcp's Chrome; set `FLOW_MCP_DIR` if flow-mcp isn't in `~/flow-mcp`).
+- **Flow signed out or "no project open":** the student signs in in Flow's own Chrome (`npm run login` in the flow-mcp
+  folder), then `flow_new_project` and `flow_retry`.
+- **"We noticed some unusual activity":** Google's bot check. Stop, tell the student, resume later in smaller batches.
+- **A part B clip shorter than its beat** is slowed down up to 1.8×; beyond that, plan a second shot for the beat.
+- **A shot anchored less than ~0.55 s before the next one** is dropped by remix.py: anchor it earlier.
+- **Different voices and takes have different levels:** remix.py normalises each line and matches part A to part B by
+  itself. If its `LOUDNESS` line ever shows a gap over 1 LU, tell Oussama: it's a bug, not a setting.
+- **Whisper mishears the first word of a very short clip:** with `try_starts.py`, read the pattern across several starts,
+  then confirm on the render (part A's whisper must open on the right word).
+- **Files to send from a phone:** make a 720p copy under 30 MB if the student needs to upload from their phone.
+- **A digit followed by "?"** flips in right-to-left pills («من 6 إلى ?7»): no question mark after a number.

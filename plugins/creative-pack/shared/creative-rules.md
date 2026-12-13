@@ -1,0 +1,109 @@
+# Creative pack: shared rules
+
+These rules apply to every skill in this pack. They come from real paid ads made with these exact tools, both the ones that were approved and the ones that were rejected. Each skill adds the rules for its own format; where a skill and this file disagree, the skill wins for that format.
+
+This pack makes short paid ads only. An educational ad is a short ad that explains a problem and leads to a product. It is not a tutorial video.
+
+## Working with the student
+
+- Before you start, get the product facts, the angle, the offer and real proof from the student. Never guess them.
+- Make one video at a time. The first video of a batch goes to the student for approval before you make the rest.
+- Don't open Flow, Chrome or Finder unless the student asks for it in the current request. Work locally and give file paths in text.
+- Before queueing video clips, say how many clips there are and the total credit cost.
+- For a new editing style, wait for the student's reference for that format (podcast, UGC, animation). One reference never fits every format.
+
+## Tools
+
+| Job | Tool | Defaults |
+|---|---|---|
+| AI images and video clips | Google Flow through the `flow` MCP server (flow-mcp) | Images are free. Video: model "Omni 1.2 Flash", 9:16, 360p, 1 variant, no `duration` (Flow uses its default length), about 6 credits per clip. Model labels change: check the exact name in Flow instead of silently falling back. |
+| Voices | Fish Audio, Python SDK `fish-audio-sdk`, key in `FISH_API_KEY` | Free model `s2.1-pro-free`. Instant clones from 20–40 s of one clean speaker. Library voices for narrators. |
+| Word timings, voice-line checks | whisper.cpp `whisper-cli`, model `ggml-large-v3-turbo-q5_0` (path in `WHISPER_MODEL`), through `${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/words.py` | `-l ar` for Arabic |
+| Editing, mixing, checks | ffmpeg / ffprobe | 9:16, final −14 LUFS, `+faststart` |
+| Arabic text overlays, cutouts | The Swift renderers in `${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/` (macOS: AppKit, Vision). Build them once with its `build.sh`. | Thmanyah Sans, right to left, exact text |
+| Sound effects, music | Openverse (Creative Commons), HyperFrames `media-use` | Check each licence before use |
+
+Flow:
+- `flow_generate` and its `flow_wait` loop must run in the same process, because the queue dies with the process. Always pass `job_ids` to `flow_wait`; without them it returns the whole history.
+- "We noticed some unusual activity" is Google's bot check. Stop queueing, tell the student, and resume later in smaller batches. Never work around it. flow-mcp may misreport it as "tile menu has no Download item".
+- If Flow is signed out, the student runs `npm run login` in the flow-mcp folder and signs in in Flow's own Chrome window.
+
+## Language and dialect
+
+- Everything the viewer hears or reads is in the dialect of the student's market; if you don't know the market, ask.
+  - Gulf / Saudi market: Saudi Gulf Arabic.
+  - A remixed creator: that speaker's own dialect.
+  - A documentary narrator (animation): Standard Arabic.
+- Address the buyer in the right gender (اطلبي for a women's product).
+- Add harakat where the voice mispronounces a word (وابدَئي). If a word fails in a voice every time, rephrase it (تيأسي → ما تفقدي الأمل) instead of retrying.
+- A dialect sound is fine (Gulf «القوجي» for الغوجي); a different word is not.
+- On-screen text about health names a group («لمرضى السكر»). It never asserts the viewer's own condition («عندك سكر؟»), because Meta's personal-attributes policy rejects that.
+
+## Ad structure: problem → education → product → CTA
+
+Write every ad for a cold viewer who has never heard of the product.
+
+1. **Hook and callout (first 1–2 s).** Open on the viewer's problem. Name the audience out loud and on screen («هذا الكلام لمرضى السكر وأهاليهم»), and keep an audience tag on screen for the whole video.
+2. **Problem.** The pain, kept short.
+3. **Education.** What happens in the body and why. Sell the mechanism, not the product: "the solution is what this blend does", ingredient by ingredient.
+4. **Product.** Name it last: what it is, how to use it, and one value line from the landing page (for example orders per month). The product appears on screen only when it's mentioned, never in hand from the first frame.
+5. **CTA.** "Click the link below, fill in the form, they'll call you" (COD). Repeat the audience callout. When the product needs time to work, sell consistent use (for example "at least two months").
+
+- Titles name the problem, never the product. A title that assumes the viewer knows the product (rejected: «العطار ولا السكر الأمثل؟») loses a cold viewer.
+- Don't recap symptoms in the solution part, and don't read disclaimers in the voice: both make the ad longer.
+- The disclaimer belongs on the landing page. Ask the student whether their landing page has it. If it doesn't, write it into the ad's caption (the post text under the video) and give that caption to the student with the video.
+- Show the effect itself. Build story ads around a prop or gesture that comes back changed (before → after), with clear gestures such as thumbs down → thumbs up.
+- Use only real proof: reviews and order numbers the student gives you. Never invent them.
+
+## Voice-over
+
+- **Where the voice comes from.** An ad's voice is one of these: the remixed creator's cloned voice (with consent), a Fish Audio library voice, or the voice Flow generates inside the clip. Use no other cloned voice.
+- **One voice per video.** When a real speaker opens the video, the rest is in that same speaker's cloned voice. Never add a second "expert" voice, even if it would sound more credible.
+- **Consent.** Clone a real person's voice only when the student says the creator was paid and agreed. If a new batch comes with no word on consent, ask once.
+- **No false testimonials.** A cloned voice never claims a result the person didn't get with this product. Consent to the clone doesn't make the story true.
+- **Story and animation ads:** a deep documentary narrator in the third person, sound effects on every beat, and a music bed. Never deliver an animation with a voice but no music; a first-person voice with no music was rejected as weak.
+- **Men in AI clips:** describe the voice as "deep, low-pitched … stays deep and masculine in every line, even when he laughs, hurries or is surprised". Add "No shouting, no high-pitched voice for the man" to the negatives. Check the pitch afterwards: men should be under about 165 Hz.
+- **Check every generated line with whisper,** wanted against heard. Fix slips before editing: make 3 variants of the bad line and keep the clean one.
+- **Loudness:** normalise each line before joining. Parts match within about 1 LU, and the final is −14 LUFS integrated.
+
+## Edit standards
+
+- 9:16, at 1080×1920 unless the skill says otherwise. Keep one look from start to end: one grade (with light grain) over the whole video, and the same overlay style in every part.
+- No hard jump cuts. Use 0.3 s dissolves between clips. Inside a clip, cut pauses down to about 0.2 s with a dissolve of about 0.16 s.
+- **Dialogue from AI clips:**
+  - Leave no dead air.
+  - Switch the audio at a silent point inside each dissolve so lip sync holds.
+  - Leave about 0.3 s before the first word.
+  - Whisper-check the result so no word is lost.
+- Give every shot a slow push-in or push-out, alternating, so the scale matches at each join. Never freeze a frame: slow a short clip down (up to 1.8× slower) instead.
+- Use a different clip for each beat, and never the same clip twice in a video. Make extra b-roll rather than repeat one.
+- Use moving b-roll. Still images with Ken Burns moves and hard cuts were rejected ("everything came out on its own").
+- Fade overlays in and out. Use one keyword pill per beat. For social proof, use one simple badge that pops in once, with no stacked notifications, counters or sound effects.
+- Keep text clear of TikTok's on-screen buttons and bottom captions area.
+- Hide every competitor's text, logo or product in footage you reuse: blur, delogo, a frosted card, or a cutaway.
+- Duck the music bed under the voice.
+- Subtitles depend on the format. Follow the skill.
+
+## AI visuals (Flow)
+
+- **Real-looking people:** prompt them as a "raw frame grab from a real podcast/phone video, Sony FX3 or iPhone, mid-sentence, real skin pores, imperfect light, mild compression, no retouching, no glossy AI look". Never get realism by editing a real person's photo.
+- **Face lock:** every prompt with a recurring person says to keep exactly the same face as the reference (features, beard, skin tone, age, eyes, proportions). After generation, compare face crops against the reference before editing.
+- **Omni prompts** follow the master template sections: Quality/Fidelity lock, Reference, Scene, Camera, Performance, Voice, Dialogue, Timing, Audio, Style, Negative constraints.
+- **No text in generated clips** ("No text overlays. No captions. No subtitles. No logos."). We render all on-screen text ourselves, in Thmanyah, and proofread it.
+- In romantic or intimate-product stories, draw adults as unmistakably adult (mature faces, adult proportions). Avoid "young" and "girl" in prompts; Flow refuses otherwise.
+- References showing real people (podcast screenshots, creators' videos) are for set, framing and caption style only, never their faces, logos or channel names. Avatars are AI-made, or used with the person's consent.
+- Never use watermarked stock or any asset without a licence.
+
+## Compliance: TikTok and Meta, health and body products
+
+Real rejections behind these rules: "Health Misinformation", "Discomforting Content", "General Hospital – Restricted".
+
+- No cure, treatment or pain-removal wording in voice or text («العلاج متوفر», «المشكلة راحت», «حل من غير عملية»). No guarantee tied to a symptom.
+- No discomforting images: body parts in pain, swollen veins, genital anatomy, fluids, cream on a fingertip, microscope or sperm shots.
+- Doctors in scrubs, operating rooms and clinics can get the ad group classified as a medical institution. A doctor's medical talk followed by the product was rejected.
+- Don't try to trick the review system (scrambled or misspelled words). Rebuild the ad so it complies; tricks put the ad account at risk.
+
+## Files and keys
+
+- Never hardcode a home path. Skills call their scripts as `${CLAUDE_SKILL_DIR}/scripts/...` and shared files as `${CLAUDE_PLUGIN_ROOT}/...`. Work files go in the student's project folder, and finished videos go in `out/`.
+- API keys come only from environment variables (`FISH_API_KEY`). Never write a key into a file, a script or a chat.

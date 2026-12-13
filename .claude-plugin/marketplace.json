@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "oussama-creative-skills",
+  "description": "Video-ad skills for e-commerce (COD) sellers: clone a winning creative for your product, short podcast ads and animated story ads, in your market's dialect.",
+  "owner": {
+    "name": "Oussama"
+  },
+  "plugins": [
+    {
+      "name": "creative-pack",
+      "source": "./plugins/creative-pack",
+      "description": "Make short video ads for TikTok and Meta with Google Flow, Fish Audio voices and ffmpeg: creative cloning, short podcast ads, animated story ads.",
+      "category": "productivity",
+      "tags": ["ads", "video", "ugc", "tiktok", "ecommerce", "arabic"]
+    }
+  ]
+}

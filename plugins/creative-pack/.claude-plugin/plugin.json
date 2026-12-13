@@ -1,0 +1,18 @@
+{
+  "name": "creative-pack",
+  "version": "0.1.0",
+  "description": "Make short video ads for TikTok and Meta: clone a winning creative for your product, short podcast ads, animated story ads. Outputs in your market's dialect.",
+  "author": {
+    "name": "Oussama"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "ads",
+    "video",
+    "ugc",
+    "tiktok",
+    "ecommerce",
+    "arabic",
+    "voice-cloning"
+  ]
+}

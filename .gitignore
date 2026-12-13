@@ -1,0 +1,61 @@
+# --- Secrets: never commit ---
+.env
+.env.*
+*.key
+*.pem
+*-key
+*-key.txt
+.fish-audio-key
+secrets/
+credentials*.json
+token*.json
+
+# --- Work folders and outputs ---
+out/
+outputs/
+output/
+work/
+check/
+renders/
+flow-mcp-out/
+.media/
+
+# --- Large media: videos and audio stay out of git ---
+# (Reference images a skill needs, such as avatars, are allowed. If a skill needs a small
+#  sound file, add an exception like: !plugins/creative-pack/skills/<skill>/assets/sfx/*.mp3)
+*.mp4
+*.mov
+*.m4v
+*.webm
+*.mkv
+*.avi
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.flac
+*.ogg
+# Exception: the two tiny ffmpeg-made sound effects the cloning skill's remix.py needs (approved)
+!plugins/creative-pack/skills/cloning/assets/sfx/*.wav
+
+# --- Models and archives ---
+*.bin
+*.gguf
+*.onnx
+*.zip
+*.skill
+
+# --- Build and system junk ---
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.log
+.DS_Store
+
+# --- Maintainer-only notes (personal paths and note names): never commit ---
+.maintainer/
+
+# --- Local review copies of test videos: never commit ---
+review/
