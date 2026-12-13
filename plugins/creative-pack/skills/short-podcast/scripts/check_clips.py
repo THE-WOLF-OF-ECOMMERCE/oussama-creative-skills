@@ -9,7 +9,7 @@ clip. Look at it for a changed face, outfit or set, a different framing, a produ
 
 Usage (from the product folder): python3 check_clips.py podcasts/p1/pod.json
 """
-import os, subprocess, sys
+import os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from podlib import KIT, P, clip_path, compare, dur, load_avatar, load_pod, read_script, run  # noqa: E402
@@ -39,7 +39,11 @@ def main(pod):
         d = dur(clip)
         wav = os.path.join(work, f"c{i:02d}.wav")
         run(["ffmpeg", "-v", "error", "-y", "-i", clip, "-ar", "16000", "-ac", "1", wav])
-        sp = vad.spans(wav)
+        sp = vad.drop_quiet(wav, vad.spans(wav), head=True)    # breaths and clicks at either end are not speech
+        extra = None
+        if len(sp) > 1 and sp[-1][0] - sp[-2][1] >= 0.8 and sp[-1][1] - sp[-1][0] < 0.25:
+            # a short sound long after the line (a click, a lip noise): not a cut-off line, and the edit drops it
+            extra, sp = sp[-1], sp[:-1]
         heard = " ".join(w for w, _, _ in words.whisper_words(wav))
         score, missing = compare(line, heard)
         notes, icon = [], "✅"
@@ -59,6 +63,8 @@ def main(pod):
                 notes.append(f"speech runs to the last frame ({s1:.2f} of {d:.2f} s): the line may be cut off")
             if s0 > 1.2:
                 notes.append(f"starts late ({s0:.2f} s)")
+            if extra:
+                notes.append(f"a short sound at {extra[0]:.2f} s, after the line (the edit drops it)")
             if male:
                 f0 = median_f0(wav, s0, s1)
                 if f0 and f0 > 165:

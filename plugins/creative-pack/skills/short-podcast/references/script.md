@@ -85,7 +85,11 @@ it: "lots of mistakes... I understood nothing, there's no coherence in what he s
 ## The CTA
 - «اضغط الرابط تحت، وعبّ الفورم، ويكلّمونك» (Gulf), with COD: «والدفع عند الاستلام». In the Gulf cloning test
   «ويتصلون فيكم» slipped in every take and «ويكلّمونكم» came out clean.
-- Name the audience again: «للي تخلص طاقته قبل العصر: اضغط الرابط تحت.»
+- Name the audience again: «للي تخلص طاقته قبل العصر: اطلبه من الرابط تحت.»
+- **In the avatar's own voice, keep it short.** In the real run (2026-12-13) Flow refused the first take of
+  «… اضغط الرابط تحت.» and of «وعبّ الفورم، ويكلّمونك… والدفع عند الاستلام.» ("might violate our policies"; a refused
+  take costs nothing). «للي تخلص طاقته قبل العصر: اطلبه من الرابط تحت.» rendered clean, and «الدفع عند الاستلام» went on
+  screen as a pill next to the order button. If a CTA line is refused, rephrase it that way rather than retrying.
 - The offer exactly as the student gives it. Prices only if the student wants them said.
 
 ## Length: one row = one clip

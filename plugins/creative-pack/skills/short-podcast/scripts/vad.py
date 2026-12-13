@@ -55,6 +55,23 @@ def spans(path, rise=10.0, merge=0.14, min_len=0.04, pad=0.03):
     return [(round(max(0.0, a - pad), 2), round(min(end, b + pad), 2)) for a, b in merged if b - a >= min_len]
 
 
+def drop_quiet(path, sp, margin=20.0, head=False):
+    """Drop spans at the end (and with head=True at the start) whose peak is more than `margin` dB under the loudest
+    span: breaths, lip noise and clicks. Omni's rooms are so quiet that these pass the noise-floor threshold. A word
+    cut off at the clip's end is as loud as the voice, so it stays."""
+    if len(sp) < 2:
+        return sp
+    fr = db_frames(bandpassed(path))
+    top = lambda a, b: max(fr[int(a / HOP):max(int(a / HOP) + 1, int(b / HOP))] or [-120.0])
+    voice = max(top(a, b) for a, b in sp)
+    sp = list(sp)
+    while len(sp) > 1 and top(*sp[-1]) < voice - margin:
+        sp.pop()
+    while head and len(sp) > 1 and top(*sp[0]) < voice - margin:
+        sp.pop(0)
+    return sp
+
+
 if __name__ == "__main__":
     for p in sys.argv[1:]:
         sp = spans(p)

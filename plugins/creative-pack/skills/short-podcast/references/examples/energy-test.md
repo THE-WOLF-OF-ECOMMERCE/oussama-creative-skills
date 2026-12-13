@@ -35,7 +35,7 @@ student's own facts and proof.
 | 10 | recommend | عشان كذا أنصح بزخم: الأربع مواد هذي بظرف واحد. | That's why I recommend Zakham: these four in one sachet. |
 | 11 | recommend | ظرف بكوب ماي مع فطورك، أربع أسابيع على الأقل. | One sachet in a glass of water with breakfast, at least four weeks. |
 | 12 | recommend | وعليه أكثر من ثلاثة آلاف طلب بالسعودية. | And it has more than three thousand orders in Saudi Arabia. |
-| 13 | cta | للي تخلص طاقته قبل العصر: اضغط الرابط تحت. | If your energy runs out before the afternoon: click the link below. |
+| 13 | cta | للي تخلص طاقته قبل العصر: اضغط الرابط تحت. | If your energy runs out before the afternoon: click the link below. (Refused by Flow in the real run: see below) |
 | 14 | cta | وعبّ الفورم، ويكلّمونك… والدفع عند الاستلام. | Fill in the form, they'll call you… and you pay on delivery. |
 
 What to notice:
@@ -103,3 +103,24 @@ The edit (`assemble.py`) could not run on this test without clips. It was tested
 (Oussama's, 2026-11-18) with five media clips: 34.2 s, 1080×1920, −14.1 LUFS, lines within 0.9 LU. Whisper found
 every line in the final video except one word: line 1 lost «أكلك» because the source clip itself ends mid-word.
 check_clips.py now flags such a clip before the edit, and it flagged this one.
+
+## The real run (2026-12-13): host-01, 360p, real credits
+The same product, script and media plan, made end to end in Flow and edited with assemble.py. Waiting for Oussama's
+verdict.
+
+- **Clips:** 13 avatar clips (Omni 1.2 Flash, 6 s, first frame host-01) and 7 media clips. Every avatar clip kept the
+  same face, outfit, set and framing, hands empty, no text; the voice stayed deep (108–125 Hz). Whisper's ⚠️ were
+  spelling only («تيجي», «الجنسينج», «الكيوتين»). The media had no text and nothing discomforting; two drifted a
+  little from the prompt (m01's Arabic coffee cup came out a Western teacup; m03's "dim" cell still glows).
+- **Credits:** 381 → 293, 88 in all: 22 renders at 4 credits each, although Flow quotes 6. 20 were used; 2 were lost to
+  flow-mcp's time-out (SKILL.md gotchas). Refused takes and failed uploads cost nothing.
+- **The CTA:** the first takes of line 13 («… اضغط الرابط تحت») and line 14 («وعبّ الفورم، ويكلّمونك… والدفع عند
+  الاستلام») were refused by Flow's policy check. Line 13 became «للي تخلص طاقته قبل العصر: اطلبه من الرابط تحت.» and
+  rendered clean.
+- **Length:** 14 rows came to about 64 s. The final cut has 12: line 12, the spoken proof, was dropped and its numbers
+  stay on screen in the badge, which now pops in at «بزخم»; line 14 was dropped and «الدفع عند الاستلام» became a pill
+  beside the order button. Result: 57.3 s, −14.2 LUFS, lines within 0.6 LU, every line ✅ or spelling ⚠️. The 13-line
+  cut with the spoken proof ran 61.8 s.
+- **Fixed in the scripts on the way:** breaths after a line read as speech (false "runs to the last frame" on 4 clips:
+  `vad.drop_quiet`); numbers whisper writes in digits read as lost words; the cut-in overlap warning now says by how
+  much.

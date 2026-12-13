@@ -131,7 +131,7 @@ hook | للي تخلص طاقته قبل العصر: القهوة ما تعطي�
 problem | من وين تجي الطاقة؟ كل خلية فيك مصنع صغير.
 ...
 recommend | عشان كذا أنصح بزخم: الأربع مواد هذي بظرف واحد.
-cta | للي تخلص طاقته قبل العصر: اضغط الرابط تحت.
+cta | للي تخلص طاقته قبل العصر: اطلبه من الرابط تحت.
 ```
 
 Everything about the script is in `references/script.md`: the five beats, one thread, real facts, the recommendation
@@ -252,7 +252,7 @@ Run every check before sending. Fix anything that fails, then check again.
 | `references/avatars.md` | Checking a student's avatar, writing its card and its fixed voice line |
 | `references/pod-config.md` | Every `pod.json` key, for planning and for the edit |
 | `references/past-podcasts.md` | Oussama's five podcasts: layout, length, what was approved or rejected, and why |
-| `references/examples/energy-test.md` | A full test run (made-up energy product, 4 ingredients) up to the credit stop |
+| `references/examples/energy-test.md` | A made-up energy product, 4 ingredients: the plan, then the real run in Flow (credits, drift, the CTA, the length) |
 | `avatars/short-podcast/` | Oussama's avatars, AI-made or used with permission: 24 with cards, plus two-shots, style references and animation characters |
 
 The examples are real work for specific products, or a made-up test product. Copy the pattern, not the product's
@@ -270,7 +270,16 @@ claims: every student's product gets its own facts, angle and proof.
 - **Flow refuses the avatar** as a possible real or prominent person: use another avatar. Never edit a real person's
   photo to get around it.
 - **"We noticed some unusual activity":** Google's bot check. Stop, tell the student, resume later in smaller batches.
+- **A clip "times out" (720 s) but Flow made it, and charged it.** flow-mcp knows a finished video by its title, and
+  Flow gives every avatar clip the same one («Man recording podcast video»). While one such clip sits in the project
+  under Flow's title, flow-mcp can't tell the next one apart: every later avatar clip "times out" while it renders and
+  costs credits (real run, 2026-12-13: 2 clips lost this way). After a time-out, stop queueing. Wait until `flow_wait`
+  shows nothing running, list `flow_assets` (video): a clip under Flow's own title, not `<project>-scene-NN`, is the
+  missing one. `flow_download` it (free), whisper it to see which line it says, and copy it to its `scene-NN.mp4`.
+  Ask the student to rename it in Flow before you queue more. A job still "running" long after 12 minutes means
+  flow-mcp is stuck: tell the student to reconnect the flow server (`/mcp`) or restart Claude Code.
 - **Whisper spells dialect words its own way** («الصلطة», «أهدأ»): the checks show ⚠️, not ❌. Listen to the line.
+  Numbers it writes in digits («3000» for «ثلاثة آلاف», «بي 12» for «بي اثنعش») count as the same words.
 - **An anchor matches the wrong word:** assemble.py tries the exact word first, then words that start with it
   («كل» before «كله»). Use `L3:word#2` for the second one, and check the anchors against the printed timeline.
 - **A cut-in clip shorter than its beat** is slowed up to 1.8×, then ends early. It is never frozen. Plan a second clip

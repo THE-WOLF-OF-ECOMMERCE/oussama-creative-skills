@@ -68,3 +68,65 @@ def align(path, line, max_t=None, min_t=None):
         acc += len(w)
         res.append((w, s, at(acc / stot)))
     return res
+
+
+# --- numbers -------------------------------------------------------------------------------------------------------
+# Whisper writes «3000» or «بي 12» where the script says «ثلاثة آلاف» or «بي اثنعش». A checker that compares words
+# then reports words lost that were said. number_tokens() turns every number, in digits or in words (Standard or
+# Gulf), into one token «#<value>»: «3000», «3,000» and «ثلاثه الاف» all become «#3000», and «4000» stays different.
+_TENS = {"عشر": 20, "ثلاث": 30, "اربع": 40, "خمس": 50, "ست": 60, "سبع": 70, "ثمان": 80, "تسع": 90}
+_NUMS = {"صفر": 0, "واحد": 1, "وحده": 1, "اثنين": 2, "اثنان": 2, "اثنا": 2, "ثنين": 2, "ثلاث": 3, "ثلاثه": 3,
+         "اربع": 4, "اربعه": 4, "خمس": 5, "خمسه": 5, "ست": 6, "سته": 6, "سبع": 7, "سبعه": 7, "ثمان": 8, "ثماني": 8,
+         "ثمانيه": 8, "ثمنيه": 8, "تسع": 9, "تسعه": 9, "عشر": 10, "عشره": 10,
+         "احدعش": 11, "اثنعش": 12, "اطنعش": 12, "ثلطعش": 13, "ثلاثطعش": 13, "اربعطعش": 14, "خمسطعش": 15,
+         "ستطعش": 16, "سطعش": 16, "سبعطعش": 17, "ثمنطعش": 18, "ثمانطعش": 18, "تسعطعش": 19,
+         "ميه": 100, "مايه": 100, "مائه": 100, "مئه": 100, "ميتين": 200, "مئتين": 200, "مائتين": 200, "مئتان": 200}
+_NUMS.update({b + end: v for b, v in _TENS.items() for end in ("ين", "ون")})
+_NUMS.update({u + h: _NUMS[u] * 100 for u in ("ثلاث", "اربع", "خمس", "ست", "سبع", "ثمان", "تسع")
+              for h in ("ميه", "مايه", "مائه", "مئه")})
+_MULT = {"الف": 1000, "الاف": 1000, "الفين": 2000, "الفان": 2000, "مليون": 10 ** 6, "ملايين": 10 ** 6}
+
+
+def _number_value(run):
+    total, cur = 0, 0
+    for w in run:
+        if isinstance(w, int):
+            cur += w
+        elif w in ("الفين", "الفان"):
+            total += 2000
+        elif w in _MULT:
+            total += (cur or 1) * _MULT[w]
+            cur = 0
+        elif _NUMS[w] == 100 and 0 < cur < 10:   # «ثلاث ميه»
+            cur *= 100
+        else:
+            cur += _NUMS[w]
+    return total + cur
+
+
+def number_tokens(tokens):
+    """Normalised tokens (no harakat, ا for أإآ, ه for ة) with each number turned into one «#<value>» token."""
+    out, run, prev_digits = [], [], False
+
+    def flush():
+        if run:
+            out.append(f"#{_number_value(run)}")
+            run.clear()
+
+    for t in tokens:
+        bare = t[1:] if t.startswith("و") and (t[1:] in _NUMS or t[1:] in _MULT) else t   # «وعشرين»
+        if t.isdigit():
+            if prev_digits and len(t) == 3 and isinstance(run[-1], int):   # «3,000» split by the normaliser
+                run[-1] = run[-1] * 1000 + int(t)
+            else:
+                run.append(int(t))
+            prev_digits = True
+            continue
+        prev_digits = False
+        if bare in _NUMS or bare in _MULT:   # «ثلاثه وعشرين» stays one number
+            run.append(bare)
+        else:
+            flush()
+            out.append(t)
+    flush()
+    return out

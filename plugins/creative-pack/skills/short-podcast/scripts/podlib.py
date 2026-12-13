@@ -97,7 +97,10 @@ def norm_words(text):
 
 def compare(wanted, heard):
     """(score 0-1, wanted words whisper didn't hear). The score compares letters, so dialect spellings cost little."""
-    a, b = norm_words(wanted), norm_words(heard)
+    if KIT not in sys.path:
+        sys.path.insert(0, KIT)
+    from words import number_tokens   # «3000» heard for «ثلاثة آلاف» is the same number, not a lost word
+    a, b = number_tokens(norm_words(wanted)), number_tokens(norm_words(heard))
     score = difflib.SequenceMatcher(None, "".join(a), "".join(b)).ratio()
     sm = difflib.SequenceMatcher(None, a, b)
     missing = [w for tag, i1, i2, _, _ in sm.get_opcodes() if tag in ("delete", "replace") for w in a[i1:i2]]

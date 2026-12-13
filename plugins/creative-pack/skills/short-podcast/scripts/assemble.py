@@ -68,6 +68,10 @@ def plan(clips):
     segs = []
     for ci, c in enumerate(clips):
         sp = [x for x in vad.spans(c["wav16"]) if x[0] < c["cap"] - 0.12]
+        kept = vad.drop_quiet(c["wav16"], sp)          # a breath or lip noise after the line, far under the voice
+        for a, b in sp[len(kept):]:
+            print(f"  drop: clip {ci + 1} {a:.2f}-{b:.2f} (quiet sound after the line)")
+        sp = kept
         if not sp:
             raise SystemExit(f"clip {ci + 1}: no speech found in {c['path']}")
         groups = [[sp[0][0], sp[0][1]]]
@@ -371,8 +375,10 @@ def main(pod):
         media.append((seg, max(0.0, s - F / 2), L, m))
     media.sort(key=lambda x: x[1])
     for (a, s1, L1, m1), (b, s2, _, m2) in zip(media, media[1:]):
-        if s2 < s1 + L1 - 0.05:
-            print(f"  warning: cut-ins {m1['clip']} and {m2['clip']} overlap")
+        over = s1 + L1 - F - s2       # back-to-back cut-ins share their dissolve; more than that is an overlap
+        if over > 0.05:
+            print(f"  warning: cut-ins {m1['clip']} and {m2['clip']} overlap by {over:.2f} s (the second covers the "
+                  "end of the first): move one anchor if that end matters")
 
     # 6. picture: talk → cut-ins → overlays → captions ---------------------------------------------------------------
     ins, fc, last, n = ["-i", talk_v], [], "0:v", 1

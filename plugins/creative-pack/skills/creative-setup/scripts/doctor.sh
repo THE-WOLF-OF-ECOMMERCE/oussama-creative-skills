@@ -5,9 +5,10 @@
 #
 #   bash "${CLAUDE_PLUGIN_ROOT}/skills/creative-setup/scripts/doctor.sh"
 #   bash "${CLAUDE_PLUGIN_ROOT}/skills/creative-setup/scripts/doctor.sh" --for short-podcast
+#   bash "${CLAUDE_PLUGIN_ROOT}/skills/creative-setup/scripts/doctor.sh" --for animation
 #
 # --for <skill> checks only what that skill needs: short-podcast uses the voice Flow makes inside each clip, so a
-# missing Fish Audio SDK or key shows ➖ instead of ❌ there.
+# missing Fish Audio SDK or key shows ➖ instead of ❌ there. animation needs everything (its narrator is Fish Audio).
 #
 # Exit 0 when nothing is ❌ (⚠️ and ➖ never block), 1 otherwise.
 #
@@ -331,9 +332,9 @@ else
   row warn "GitHub (gh)" "not installed: needed to download pack updates" "$BI gh   then   gh auth login   then   gh auth setup-git"
 fi
 if [ -f "$HOME/.claude/skills/hyperframes/SKILL.md" ]; then
-  row ok "HyperFrames" "installed (for animation ads, coming later)"
+  row ok "HyperFrames" "installed (optional: media-use can find sounds for animation ads)"
 else
-  row skip "HyperFrames" "not needed yet (animation ads, coming later)"
+  row skip "HyperFrames" "optional (animation ads find their sounds with their own sounds.py)"
 fi
 
 # Summary --------------------------------------------------------------------------------------------------------------
