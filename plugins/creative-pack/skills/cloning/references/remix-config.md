@@ -38,6 +38,7 @@ to the product folder. Times are seconds.
 | `a_shots` | `[[clip, offset, from, to], ...]`: 2–3 product-free cutaways over the creator's voice, one over each jump cut |
 | `a_grade` | `true` to grade part A even with no pills or cutaways |
 | `blur`, `frost`, `delogo` | `[[x, y, w, h(, from, to)], ...]` in source pixels: hide burned-in text and logos (see `part-a.md`) |
+| `track` | `[{"box": [x, y, w, h], "at": t, "from": a, "to": b}, ...]`: a frosted card that follows a sign or logo moving with the camera. `box` = where it is at source time `at`; Vision tracks it forwards to `to` and backwards to `from`. Optional: `"look": "blur"`, `"pad": 0.2` (margin), `"keep_person": false` (the card stays on top of the speaker; default: the speaker passes in front). Run `scan_signs.py` to find the boxes and `scan_signs.py --final` to prove nothing is left |
 | `cover` | `[[from, to, clip, offset], ...]` in source seconds: our clip over their picture, their voice kept |
 
 ## What it does

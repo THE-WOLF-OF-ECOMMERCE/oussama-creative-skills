@@ -20,13 +20,19 @@ Paths in the config are relative to the product folder (where you run it), or ab
   "colors": {"pill": "#C9545B", "button": "#F4C77A", "button_text": "#4A1424"},
   "badges": [["متوفر فقط في الإمارات", "L1", "END", 500]],  # optional: fixed text badge [text, from, to, y]
   "blur": [[96, 690, 400, 110], [136, 480, 304, 136, 0, 3.2]],  # optional: blur the original's captions (source px, [from,to] s)
+  "frost": [[36, 136, 504, 72, 0, 4.85]],             # optional: same boxes, a neutral frosted card (for text that doesn't move)
+  "track": [{"box": [425, 600, 130, 120], "at": 47.0, "from": 42.55, "to": 52.25}],
+            # optional: a sign or logo that MOVES with the camera. "box" = where it is at time "at" (source px/s);
+            # Vision follows it forwards to "to" and backwards to "from", and a frosted card follows it.
+            # Extra keys: "look": "frost" (default) or "blur"; "pad": margin around the box (default 0.2 = 20 %);
+            # "keep_person": the speaker stays in front of the card (default true; Vision person masks)
   "captions": true,                                   # optional: word captions (default false: no word subtitles)
   "audience_tag": "للي يعانون من القولون",             # optional, off by default: one audience tag over the WHOLE video
                                                       # (part A and B, same style); or {"text": "...", "y": 500}
   "caption_y": 1530, "gap": 0.12
 }
 """
-import json, os, re, subprocess, sys
+import json, os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIT = os.path.normpath(os.path.join(HERE, "..", "..", "..", "shared", "edit-kit"))  # the plugin's shared edit kit
@@ -35,6 +41,8 @@ import words  # noqa: E402
 
 SFX = os.path.normpath(os.path.join(HERE, "..", "assets", "sfx"))
 LP2 = None  # set by ensure_lp2(): the compiled renderer from the shared kit
+TRACK = None  # set by ensure_lp2(): the Vision object tracker from the shared kit
+SEG = None  # set by ensure_lp2(): Vision person masks, so a tracked card passes behind the speaker
 FPS = 30
 P = lambda p: os.path.expanduser(p)
 
@@ -56,9 +64,52 @@ def lufs(p, ss=None, t=None):
 
 def ensure_lp2():
     """Compile the shared Swift renderers if needed (build.sh skips what is up to date) and return lp2's path."""
-    global LP2
+    global LP2, TRACK, SEG
     bin_dir = subprocess.check_output(["bash", os.path.join(KIT, "build.sh")]).decode().strip().splitlines()[-1]
     LP2 = os.path.join(bin_dir, "lp2")
+    TRACK = os.path.join(bin_dir, "track")
+    SEG = os.path.join(bin_dir, "seg")
+
+
+def track_path(src, tb, work, k):
+    """Follow a moving sign: Vision's tracker from tb["at"] forwards to tb["to"] and backwards to tb["from"] (on a
+    reversed copy). Returns [(t, cx, cy)] in source seconds/pixels: the box centre, smoothed over ~7 frames."""
+    x, y, w, h = tb["box"]
+    at, a, b = float(tb.get("at", tb["from"])), float(tb["from"]), float(tb["to"])
+    pts = []
+    for way, (s, e) in (("fwd", (at, b)), ("bwd", (a, at))):
+        if e - s < 0.05:
+            continue
+        clip = os.path.join(work, f"track{k}-{way}.mp4")
+        run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s:.3f}", "-to", f"{e:.3f}", "-i", src, "-an",
+             *(["-vf", "reverse"] if way == "bwd" else []), "-c:v", "libx264", "-crf", "12", "-preset", "fast", clip])
+        rows = json.loads(subprocess.check_output([TRACK, clip, str(x), str(y), str(w), str(h)]))
+        pts += [((at + r[0]) if way == "fwd" else (at - r[0]), r[1] + r[3] / 2, r[2] + r[4] / 2) for r in rows]
+    pts.sort()
+    sm = []
+    for i, (t, _, _) in enumerate(pts):
+        win = pts[max(0, i - 3):i + 4]
+        sm.append((t, sum(p[1] for p in win) / len(win), sum(p[2] for p in win) / len(win)))
+    json.dump(sm, open(os.path.join(work, f"track{k}.json"), "w"))
+    return sm
+
+
+def person_mask_clip(src, a, b, work, j):
+    """A grey mask clip (white = the speaker) for source seconds [a, b], one frame per output frame, so the speaker
+    can be laid back on top of a tracked card: signs are behind the person, the card must be too."""
+    fr, mk = os.path.join(work, f"pm{j}-frames"), os.path.join(work, f"pm{j}-masks")
+    for d in (fr, mk):
+        shutil.rmtree(d, ignore_errors=True)
+        os.makedirs(d)
+    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-to", f"{b:.3f}", "-i", src, "-an", "-vf", f"fps={FPS}",
+         os.path.join(fr, "%05d.png")])
+    run([SEG, fr, mk])
+    clip = os.path.join(work, f"pm{j}.mkv")
+    run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(mk, "%05d.png"),
+         "-c:v", "ffv1", "-pix_fmt", "gray", clip])
+    shutil.rmtree(fr, ignore_errors=True)
+    shutil.rmtree(mk, ignore_errors=True)
+    return clip
 
 
 def main(cfg_path):
@@ -238,18 +289,66 @@ def main(cfg_path):
     src = P(cfg["src"])
     # "frost": same boxes as "blur" but a neutral frosted-glass card (blurred, desaturated, lighter) - hides burned-in
     # text without a coloured patch; put a part A pill on it (pill y as 4th item of "a_pills") so it reads as a lower-third
-    if cfg.get("blur") or cfg.get("frost"):
+    # "track": a frosted card that follows a moving sign (see the docstring). Each card has its own sendcmd right in front
+    # of it, which moves its crop and overlay together every frame. Order matters:
+    #   1. cards with "keep_person" (default)  2. the speaker laid back on top (Vision person mask, full frame, matched
+    #   to the frame by timestamp), so those cards pass behind them  3. cards with "keep_person": false  4. the "blur" /
+    #   "frost" boxes. 3 and 4 stay on top of the speaker: burned-in captions over the person must stay hidden, and a
+    #   white sign touching white clothes can be read as "person" (then set "keep_person": false for that stretch).
+    if cfg.get("blur") or cfg.get("frost") or cfg.get("track"):
         end = max(b for a, b in keep) + 0.5
-        fb, last_b = [], "0:v"
-        boxes = [(bx, "gblur=sigma=40") for bx in cfg.get("blur", [])] + \
-                [(bx, "gblur=sigma=45,eq=saturation=0.12:brightness=0.08:contrast=0.85") for bx in cfg.get("frost", [])]
-        for i, (bx, flt) in enumerate(boxes):
+        looks = {"blur": "gblur=sigma=40", "frost": "gblur=sigma=45,eq=saturation=0.12:brightness=0.08:contrast=0.85"}
+        tracks, mask_in, fb, last_b = cfg.get("track", []), [], [], "src0"
+        keepers = [k for k, tb in enumerate(tracks) if tb.get("keep_person", True)]
+        if tracks:
+            iw, ih = map(int, subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                                       "stream=width,height", "-of", "csv=p=0", P(cfg["src"])]).decode().split(",")[:2])
+            cmddir = tempfile.mkdtemp()  # paths with no spaces or quotes, for the filtergraph
+
+        def card(k):
+            nonlocal last_b
+            tb = tracks[k]
+            path = track_path(P(cfg["src"]), tb, W, k)
+            pad = float(tb.get("pad", 0.2))
+            bw = min(iw, int(tb["box"][2] * (1 + 2 * pad)) // 2 * 2)
+            bh = min(ih, int(tb["box"][3] * (1 + 2 * pad)) // 2 * 2)
+            xy = [(t, int(min(max(cx - bw / 2, 0), iw - bw)), int(min(max(cy - bh / 2, 0), ih - bh))) for t, cx, cy in path]
+            cmdfile = os.path.join(cmddir, f"card{k}.cmd")
+            with open(cmdfile, "w") as f:
+                f.writelines(f"{t:.3f} crop@tc{k} x {X}, crop@tc{k} y {Y}, overlay@to{k} x {X}, overlay@to{k} y {Y};\n" for t, X, Y in xy)
+            X0, Y0 = xy[0][1], xy[0][2]
+            fb.append(f"[{last_b}]sendcmd=f={cmdfile},split[mt{k}][ct{k}];"
+                      f"[ct{k}]crop@tc{k}=w={bw}:h={bh}:x={X0}:y={Y0},{looks[tb.get('look', 'frost')]}[gt{k}];"
+                      f"[mt{k}][gt{k}]overlay@to{k}=x={X0}:y={Y0}:enable='between(t,{tb['from']},{tb['to']})'[bt{k}]")
+            last_b = f"bt{k}"
+
+        for k in keepers:                                             # 1
+            card(k)
+        wins = []                                                     # 2: one person-mask clip per stretch of keepers
+        for a, b in sorted((float(tracks[k]["from"]), float(tracks[k]["to"])) for k in keepers):
+            if wins and a <= wins[-1][1]:
+                wins[-1][1] = max(wins[-1][1], b)
+            else:
+                wins.append([a, b])
+        for j, (a, b) in enumerate(wins):
+            mask_in += ["-i", person_mask_clip(P(cfg["src"]), a, b, W, j)]
+            # settb + setpts first: the clip's millisecond timestamps would make tpad's padding drift (33 ms frames)
+            fb.append(f"[{j + 1}:v]format=gray,settb=1/{FPS},setpts=N,"
+                      f"tpad=start_duration={a:.3f}:stop_mode=add:stop_duration={end:.3f}:color=black[pmk{j}];"
+                      f"[orig{j}]format=yuv420p[po{j}];[po{j}][pmk{j}]alphamerge[pa{j}];[{last_b}][pa{j}]overlay=eof_action=pass[pm{j}]")
+            last_b = f"pm{j}"
+        for k in range(len(tracks)):                                  # 3
+            if k not in keepers:
+                card(k)
+        boxes = [(bx, looks["blur"]) for bx in cfg.get("blur", [])] + [(bx, looks["frost"]) for bx in cfg.get("frost", [])]
+        for i, (bx, flt) in enumerate(boxes):                         # 4
             x, y, w, h = bx[:4]
             en = f":enable='between(t,{bx[4]},{bx[5]})'" if len(bx) > 5 else ""
             fb.append(f"[{last_b}]split[m{i}][c{i}];[c{i}]crop={w}:{h}:{x}:{y},{flt}[g{i}];[m{i}][g{i}]overlay={x}:{y}{en}[b{i}]")
             last_b = f"b{i}"
+        fb.insert(0, f"[0:v]split={len(wins) + 1}[src0]" + "".join(f"[orig{j}]" for j in range(len(wins))))
         src = os.path.join(W, "src_blur.mp4")
-        run(["ffmpeg", "-v", "error", "-y", "-t", f"{end:.3f}", "-i", P(cfg["src"]), "-filter_complex", ";".join(fb),
+        run(["ffmpeg", "-v", "error", "-y", "-t", f"{end:.3f}", "-i", P(cfg["src"]), *mask_in, "-filter_complex", ";".join(fb),
              "-map", f"[{last_b}]", "-map", "0:a", "-c:v", "libx264", "-crf", "16", "-preset", "fast", "-c:a", "copy", src])
     # "delogo": [[x, y, w, h(, from, to)]] source px/s: fills a logo or burned-in text from the pixels around it (blends
     # better than "blur", which leaves a coloured patch); keep >=1 px from the frame edge
@@ -281,8 +380,10 @@ def main(cfg_path):
     if cfg.get("a_text") or cfg.get("a_shots") or cfg.get("a_pills") or cfg.get("a_grade"):
         ins, fcs = ["-i", parta], [f"[0:v]{grade},format=yuv420p[g0]"]
         last, n_in = "g0", 1
+        opaque = []  # part A seconds where a cutaway fully hides the creator's picture (read by scan_signs.py --final)
         for k, (clip, off, a, b) in enumerate(cfg.get("a_shots", [])):
             s, e = atA(a), atA(b)
+            opaque.append([round(s + F / 2, 3), round(e - F / 2, 3)])
             L = (e - s) + F
             avail = max(0.5, dur(P(clip)) - float(off))
             sp = min(1.8, max(1.0, L / avail))
@@ -298,6 +399,7 @@ def main(cfg_path):
             fcs.append(f"[{n_in}:v]format=yuva420p,fade=t=in:st=0:d={F}:alpha=1,fade=t=out:st={L - F:.3f}:d={F}:alpha=1,"
                        f"setpts=PTS-STARTPTS+{s - F / 2:.3f}/TB[as{k}];[{last}][as{k}]overlay=eof_action=pass[ax{k}]")
             last, n_in = f"ax{k}", n_in + 1
+        json.dump(opaque, open(os.path.join(W, "a_cutaways.json"), "w"))
         for j, (p, a, b, fd) in enumerate(ovsA):
             d = max(0.1, b - a)
             ins += ["-loop", "1", "-framerate", str(FPS), "-t", f"{d:.3f}", "-i", p]

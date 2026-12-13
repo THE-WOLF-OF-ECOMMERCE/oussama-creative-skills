@@ -63,6 +63,16 @@ Don't start generating until you have: <the minimum set>.
 
 ## Process
 
+### 0. Check the setup
+Before anything that spends credits or time, run the pack's setup check:
+
+```bash
+bash "${CLAUDE_PLUGIN_ROOT}/skills/creative-setup/scripts/doctor.sh"
+```
+
+If any line shows ❌, stop. Show the student the ❌ lines and send them to `/creative-pack:creative-setup`, which
+fixes them one at a time. Come back to this skill when the check shows no ❌. `⚠️` and `➖` lines don't block.
+
 ### 1. <Step name>
 <What to do and why, in a few lines.>
 

@@ -12,86 +12,40 @@ You describe what you want in your own words ("clone this creative for my produc
 
 One plugin, **creative-pack**, with these skills:
 
-| Skill | What it makes |
+| Skill | What it does |
 |---|---|
+| `creative-setup` | **Run this first.** Checks your Mac for every tool, account and key the ad skills need, installs what's missing with your OK, connects Google Flow, and ends with a short test video. |
 | `cloning` | Takes a creator's video you paid for, keeps their hook and problem, then continues in **their cloned voice** with your product's solution over product shots. |
-| `short-podcast` | A short podcast-style ad: an AI host (and guest) in a studio, with educational dialogue that leads to your product. |
-| `animation` | An animated story ad: cartoon characters, a documentary-style narrator, sound effects and music, with the product's effect shown before → after. |
+| `short-podcast` | *(coming next)* A short podcast-style ad: an AI host (and guest) in a studio, with educational dialogue that leads to your product. |
+| `animation` | *(coming later)* An animated story ad: cartoon characters, a documentary-style narrator, sound effects and music, with the product's effect shown before → after. |
 
-## 1. Before you install
+## 1. Install the pack, then run `/creative-pack:creative-setup`
 
-### A Mac
-The skills draw Arabic text and cut out products with tools built into macOS (AppKit and Vision), so **v1 needs a Mac**. Windows and Linux aren't supported yet.
+Four short steps. After step d, Claude does the rest of the setup with you.
 
-### Claude Code
-Install it and sign in: https://claude.com/claude-code
+**a. Claude Code.** Install it and sign in (it needs a paid Claude plan): https://claude.com/claude-code
 
-### Command-line tools
-Open **Terminal** and paste these lines one at a time. If you don't have Homebrew yet, install it first from https://brew.sh.
+**b. Let your Mac download this private pack.** Accept the GitHub invitation to this repo (check your email). Then open the **Terminal** app and run these one at a time:
 
 ```bash
 xcode-select --install
-brew install ffmpeg whisper-cpp node git gh
-python3 -m pip install --user fish-audio-sdk
 ```
 
-What each one is for: Apple's developer tools (they include Python and build the text renderers), ffmpeg (all video editing), whisper.cpp (checks every voice line word by word), and the Fish Audio library (voices).
-
-### Flow MCP (connects Claude to Google Flow)
-Flow makes the AI images and video clips. Install Flow MCP by following its guide: https://github.com/GTAI-1/flow-mcp (open `GETTING-STARTED.md` and paste the setup prompt into Claude Code). At the end, you sign in to Google in the Chrome window it opens.
-
-### The Arabic speech model
-The voice checks need this model file (574 MB, downloaded once):
+A window opens: click **Install** and wait until it's done (5–15 minutes). Then install Homebrew. It asks for your Mac password, which only you type:
 
 ```bash
-mkdir -p ~/.flow-mcp/models
-curl -L -o ~/.flow-mcp/models/ggml-large-v3-turbo-q5_0.bin \
-  https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
 
-If you keep it somewhere else, set `WHISPER_MODEL` to its full path (same way as the API key below).
-
-### The Thmanyah Sans font
-All Arabic text in the videos uses Thmanyah Sans. Download it from Thmanyah's official site, then double-click the `.otf` file and click **Install**.
-
-### Optional: HyperFrames skills
-The `animation` skill uses HyperFrames' `media-use` skill to find sound effects and music. Install it with:
+At the end Homebrew prints **Next steps** with two lines to copy: run them. Then:
 
 ```bash
-npx hyperframes skills update
-```
-
-## 2. Accounts and API keys (your own)
-
-Use your own accounts. Never share keys with anyone, and never paste them into a chat, a skill file or this repo.
-
-| Service | What it's for | Cost | How Claude gets access |
-|---|---|---|---|
-| [Fish Audio](https://fish.audio) | Voice clones and narrator voices | The skills use the free model `s2.1-pro-free`; instant clones worked without a balance (Dec 2026) | API key in `FISH_API_KEY` |
-| [Google Flow](https://labs.google/flow) | AI images (free) and video clips (about 6 credits per clip at 360p) | A Google AI plan that includes Flow credits | No key: you sign in once in Flow MCP's own Chrome window |
-| GitHub | Access to this private repo | Free | `gh auth login` (step 3) |
-
-**Save your Fish Audio key** (fish.audio → API keys → create one). In Terminal:
-
-```bash
-echo 'export FISH_API_KEY="paste-your-key-here"' >> ~/.zshrc
-source ~/.zshrc
-```
-
-Then restart Claude Code so it sees the key.
-
-## 3. Install the skills
-
-**a. Accept the GitHub invitation** to this repo (check your email).
-
-**b. Let git use your GitHub login** (once):
-
-```bash
+brew install gh
 gh auth login
 gh auth setup-git
 ```
 
-**c. In Claude Code**, type:
+**c. Install the pack.** In Claude Code, type:
 
 ```
 /plugin marketplace add oussamagargar/oussama-creative-skills
@@ -99,24 +53,17 @@ gh auth setup-git
 /reload-plugins
 ```
 
-Or from Terminal:
-
-```bash
-claude plugin marketplace add oussamagargar/oussama-creative-skills
-claude plugin install creative-pack@oussama-creative-skills
-```
-
-**d. Check it worked:** type `/plugin`, open **Installed**, and you should see `creative-pack`. Or ask Claude: *"What can the creative-pack skills do?"*
-
-## 4. Get updates
+**d. Run the setup.** In Claude Code, type:
 
 ```
-/plugin marketplace update oussama-creative-skills
+/creative-pack:creative-setup
 ```
 
-Then, in `/plugin` → **Installed** → `creative-pack`, choose **Update now**. Background updates work too, once step 3b is done.
+It prints a ✅ / ❌ list of everything the ads need, then fixes each ❌ with you, one at a time: it shows you the exact command and asks before running it. It also connects Google Flow, helps you save your Fish Audio key without ever pasting it into the chat, and ends with a 4-second test video. Some steps ask you to quit and reopen Claude Code: do it, then type `/creative-pack:creative-setup` again and it continues where it stopped.
 
-## 5. Make your first ad
+Every ad skill starts with the same check. If something breaks later (Flow signed out, a tool missing after a macOS update), the skill stops and sends you back to `/creative-pack:creative-setup`.
+
+## 2. Make your first ad
 
 1. Make a folder for your product (for example `~/ads/my-product`) and put a clear product photo in it.
 2. Open Claude Code in that folder.
@@ -124,6 +71,48 @@ Then, in `/plugin` → **Installed** → `creative-pack`, choose **Update now**.
 4. Answer Claude's questions (product facts, market, offer). Finished videos go to `out/`.
 
 The first video of a batch comes to you for approval before Claude makes the rest.
+
+## 3. Get updates
+
+```
+/plugin marketplace update oussama-creative-skills
+```
+
+Then, in `/plugin` → **Installed** → `creative-pack`, choose **Update now**. Background updates work too, once `gh auth setup-git` is done (step 1b).
+
+## What the setup installs
+
+You don't need to do this by hand: `/creative-pack:creative-setup` does it with you. This is the list for reference.
+
+| Tool | What it's for | How it's installed | Cost | Account or key |
+|---|---|---|---|---|
+| Xcode Command Line Tools | Builds the Arabic text and cutout renderers; includes git and Python | `xcode-select --install` | Free | None |
+| Homebrew | Installs the tools below | brew.sh installer | Free | None |
+| ffmpeg | All video editing, mixing and loudness checks | `brew install ffmpeg` | Free | None |
+| whisper.cpp + speech model | Checks every voice line word by word | `brew install whisper-cpp` + a 574 MB download | Free | None |
+| Python + Fish Audio SDK | Voices | `python3 -m pip install --user fish-audio-sdk` | Free | None |
+| [Fish Audio](https://fish.audio) | The creator's cloned voice and narrator voices | Sign up at fish.audio | The skills use the free model `s2.1-pro-free`; instant clones worked without a balance (Dec 2026) | API key in `FISH_API_KEY` |
+| Node.js 22+ | Runs Flow MCP | `brew install node` | Free | None |
+| Google Chrome | Flow MCP drives its own Chrome window | google.com/chrome | Free | None |
+| [Flow MCP](https://github.com/GTAI-1/flow-mcp) | Connects Claude to Google Flow | `git clone` into `~/flow-mcp`, `npm install`, `npm run build`, `claude mcp add`, `npm run login` | Free | Your Google sign-in, once |
+| [Google Flow](https://labs.google/flow) | AI images and video clips | Nothing to install | 50 free credits a day; a Google AI plan adds more (Pro: 1,000 a month). Images are free; a clip at 360p costs about 6 credits | A Google account. You must be 18+ and in a supported country (Morocco and the Gulf countries are) |
+| [Thmanyah Sans](https://font.thmanyah.com/) | All Arabic text in the videos | Download, double-click each `.otf`, **Install** | Free, commercial use allowed by its licence | None |
+| GitHub CLI | Downloads the pack and its updates | `brew install gh` | Free | Your GitHub account |
+| HyperFrames *(optional)* | Sound effects and music for the `animation` skill (coming later) | `npx hyperframes skills update` | Free | None |
+
+**Your Fish Audio key** never goes into a chat, a file you share, or this repo. The setup has you save it from the Terminal app, where the key stays hidden as you paste it:
+
+```bash
+read -s "k?Fish Audio key: " && echo "export FISH_API_KEY='$k'" >> ~/.zshrc && unset k && echo saved
+```
+
+Then quit and reopen Claude Code (and VS Code) so it sees the key.
+
+**Checking your setup at any time:** in Claude Code, ask *"run the creative setup check"*, or type `/creative-pack:creative-setup`.
+
+### Not used by this pack: Remotion
+
+No skill in this pack needs Remotion. If you use it on your own: as of December 2026, [Remotion's licence](https://www.remotion.dev/license) makes it free for individuals and for companies of up to 3 people, commercial work included (for example ads for your own store). Bigger for-profit companies need a paid Company License ($25 a month per person who makes videos with it, or $0.01 per render with a $100 monthly minimum for automated rendering). Check the page for the current terms.
 
 ## Ground rules
 
@@ -138,10 +127,12 @@ The first video of a batch comes to you for approval before Claude makes the res
 
 | Problem | Fix |
 |---|---|
+| A skill stops with ❌ lines | Type `/creative-pack:creative-setup` and fix them with Claude. |
 | Flow says "We noticed some unusual activity" | That's Google's bot check. Stop, take a break, then continue later with smaller batches. Don't try to get around it: it can block your account. |
-| Flow is signed out | In Terminal, go to your flow-mcp folder and run `npm run login`, then sign in in the Chrome window. |
+| Flow is signed out | Type `/creative-pack:creative-setup`: it signs you in again (`npm run login` in your flow-mcp folder, then sign in in the Chrome window). |
+| Flow says it isn't available | Flow works only in Google's supported countries, and a VPN doesn't change that. Send the message to Oussama. |
 | `/plugin marketplace add` fails | Run `gh auth login` and `gh auth setup-git` again, and check that you accepted the GitHub invitation. |
-| "FISH_API_KEY not set" | Do the key step in section 2 again, then restart Claude Code. |
+| "FISH_API_KEY not set" right after saving it | Quit Claude Code (and VS Code) completely and open it again. |
 | You're on Windows or Linux | Not supported in v1. See [ROADMAP.md](ROADMAP.md). |
 
 ## Licence

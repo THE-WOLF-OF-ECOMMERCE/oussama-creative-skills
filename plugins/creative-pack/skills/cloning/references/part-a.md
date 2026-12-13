@@ -12,8 +12,9 @@ video goes.
   claims («ضعفت 15 كيلو», «أنا هلا بالشهر السابع»), cure or treatment wording, explicit words, religious closings, and
   "follow me" endings.
 - Look at the picture too, not only the words. Hospital beds, clinic entrances, doctors' name signs and scrubs can get
-  the ad classified as a medical institution (shared compliance rules). Leave those seconds out, or cover them with an
-  `a_shots` cutaway. A `frost` box stays where you put it, so on a moving camera the sign slides out from under it.
+  the ad classified as a medical institution (shared compliance rules). Leave those seconds out, cover them with an
+  `a_shots` cutaway, or hide the sign with a `track` card that follows it. A `frost` box stays where you put it, so on a
+  moving camera the sign slides out from under it (that is what happened in the Digesta test: «DMC» showed).
 - Educational or not: a doctor explaining, a woman telling her story, a man complaining. All work if the pain is strong.
 
 ## The hook
@@ -42,12 +43,34 @@ video goes.
 | Text over the chest or body | `"frost": [[x, y, w, h(, from, to)]]`: a neutral frosted card; put that part's `a_pills` on it (4th item = y) |
 | Text or a watermark on a still background | `"delogo": [[x, y, w, h(, from, to)]]` (streaks over moving hands) |
 | A logo where the head moves under it | `frost`, not `delogo` (delogo smears the head) |
+| A sign, logo or shop name in the scene that moves with the camera | `"track": [{"box": [x, y, w, h], "at": t, "from": a, "to": b}]`: a frosted card that follows it (Vision tracker). Give the box where the sign is fully visible; it tracks forwards and backwards from there |
+| That sign right beside the speaker | nothing extra: a `track` card passes behind the speaker (person mask). If the sign is white and touches white clothes, the mask can count it as the person: set `"keep_person": false` for that stretch (split the track in two at the moment it touches) |
 | Their product shot in the middle of a sentence you keep | `"cover": [[from, to, clip, offset]]`: our clip over it, their voice kept |
 | A product shot in the first or last ~0.3 s of a piece | cover it with a still of their face: `ffmpeg -ss <t> -i src -frames:v 1 hold.png`, then `"cover": [[a, b, "hold.png", 0]]` |
 | Title graphics that wrap around the speaker | an `a_shots` cutaway over those seconds |
 
 Measure boxes in source pixels: grab a frame, zoom in with a grid. Example: c10's logo was `[10, 80, 145, 55]` on a
-576×1024 video.
+576×1024 video. The sign scan below gives you the boxes and times for text.
+
+## Sign and logo scan (every part A)
+Before the render, list every text Vision can read in the kept pieces: shop and clinic signs, logos with letters,
+channel names, burned-in captions, competitor names.
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/scan_signs.py" creatives/c1/remix.json
+```
+Each line says whether the config already hides it, and suggests a `frost` box (text that stays put) or a `track`
+entry (text that moves). After the render, prove it:
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/scan_signs.py" creatives/c1/remix.json --final
+```
+It reads the creator's part A as rendered (`work/partA.mp4`, before our pills and cutaways) every 0.1 s and must print
+"nothing readable". The scan can't see a logo without letters, a product pack, scrubs or a hospital bed: check those on
+the contact sheet.
+
+Digesta test (a creator outside a clinic, camera moving): with static `frost` boxes the finished part A still showed
+«DMC», «أسنان - جلدية», «Entrance» and a «… Complex» sign (`--final` listed them). With `track` cards for the doctor's
+name sign, the DMC kiosk (split at 47 s, `keep_person: false` while the white kiosk touched his white thobe), the
+«المدخل» and «Entrance» signs and the left-edge sign, `--final` read nothing, and the cards passed behind his head.
 
 ## Real examples
 `examples/c10/remix.json` (logo hidden, cut on the creator's question), `examples/c11/remix.json` (scattered sentences

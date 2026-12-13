@@ -64,9 +64,16 @@ my-product/
   out/                     finished ads
 ```
 
-### 0. Set up (once per product)
+### 0. Check the setup, then prepare the product folder
+Before anything that spends credits or time, run the pack's setup check:
 ```bash
-test -n "$FISH_API_KEY" && echo "Fish key OK" || echo "FISH_API_KEY missing: see the pack README"
+bash "${CLAUDE_PLUGIN_ROOT}/skills/creative-setup/scripts/doctor.sh"
+```
+If any line shows ❌, stop. Show the student the ❌ lines and send them to `/creative-pack:creative-setup`, which
+fixes them one at a time; come back here when the check shows no ❌. `⚠️` and `➖` lines don't block.
+
+Then, once per product:
+```bash
 BIN="$(bash "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/build.sh")"      # compiles the renderers the first time (~1 min)
 "$BIN/lift" product.jpg pack-cutout.png                              # the pack cut out, for the order button
 mkdir -p creatives/src creatives/tx broll out
@@ -160,6 +167,11 @@ Write `creatives/c1/remix.json` (every option: `references/remix-config.md`; rea
 `cta` from the CTA line, part A cutaways (`a_shots`, product-free) over its jump cuts, and `frost` / `delogo` / `blur`
 over the original's burned-in text and logos. No word subtitles (the default).
 
+**Sign and logo scan.** Before the render, run `python3 "${CLAUDE_SKILL_DIR}/scripts/scan_signs.py" creatives/c1/remix.json`.
+It lists every text in the kept pieces (clinic and shop signs, logos with letters, channel names, captions) and
+suggests a `frost` box for text that stays put or a `track` card for text that moves with the camera (a static box
+slides off a moving sign). Hide every sign, brand and clinic name, or move the cut. Details: `references/part-a.md`.
+
 **Audience tag: off by default** for cloning (this overrides the shared rule). When the student wants one, add
 `"audience_tag": "<group callout>"`: one tag over the whole video, part A and part B, in the pill style. It names a
 group («للي يعانون من القولون»), never the viewer's own condition. Sound needs no setting: remix.py matches part A to
@@ -184,6 +196,11 @@ ffmpeg -v error -y -ss $A -i $OUT -ar 16000 -ac 1 creatives/c1/b.wav && whisper-
 ```
 Whisper sometimes skips a whole stretch of a longer file. If a line seems missing, whisper that stretch alone
 (`-ss <t> -t 8`) before you re-render anything.
+
+Prove no sign or logo is left in part A (it must print "nothing readable"; anything else: hide it and render again):
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/scan_signs.py" creatives/c1/remix.json --final
+```
 Then run the quality checklist.
 Write the ad caption (the post text), with the disclaimer if the landing page lacks it.
 
@@ -205,6 +222,7 @@ Run every check before sending. Fix anything that fails, then check again.
 - [ ] Consent: the student confirmed the creator was paid and agreed to voice cloning
 - [ ] Total 30–60 s; part A about 20 s, picked from anywhere, strongest moment first
 - [ ] Part A is only the creator's real words: no new spoken hook, no other product, no result claims, no burned-in text
+- [ ] Sign and logo scan: `scan_signs.py --final` reads nothing in part A, and the contact sheet shows no logo without letters, no clinic interior, no scrubs; every card follows its sign and never covers the speaker's face
 - [ ] The switch sounds like one person's one thought; part A opens on a clean first word; part A and part B within 1 LU (remix.py's `LOUDNESS` line)
 - [ ] One voice: part B is the creator's clone, every line whisper-checked, no slips
 - [ ] Part B: problem → how it works → product name last → CTA, with no symptom recap and no false testimony
