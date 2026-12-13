@@ -106,9 +106,24 @@ The education shows what the problem is and why it happens, in the film's own 3D
 body, never a medical one. plan.py builds them like any clip, with `"cast": []`: the prompt keeps the film's style
 ("as every other shot of this film"), and the negatives say "No people appear".
 
+**One style for every shot inside the body.** plan.py adds the same style line to each one (an education shot with no
+cast, or any shot with `"inside": true`), after its scene:
+
+```
+Inside-the-body style, the same in every inside-the-body shot of this film: a soft, rounded, toy-like 3D cartoon world
+in warm pink and peach, with smooth glowing panels, soft cables and simple friendly shapes; no metal, no brass, no
+gears, no pipes, no steampunk, no realistic machinery. Nothing medical, nothing realistic, no blood, no organs.
+```
+
+`"inside_style"` in story.json replaces the look (the part before "Nothing medical") for the whole story. The scene
+says what is there (a control room in the head, a cell); the style line says how it looks, so don't give one inside
+shot its own colours or materials. In the zakham test the head's soft pink control room (s04) and a cell written as
+"a small factory with conveyor belts … soft blue and warm orange light" (s05) came back in two styles, the cell a brass
+steampunk workshop (Oussama, 2026-12-13: every inside shot in one style, with a style line in each prompt).
+
 ```
 "still": "Inside a stylized cartoon head drawn as a cosy control room: a round red warning lamp with a sleepy face glows on the wall."
-"scene": "Scene: a playful 3D cartoon control room inside a head, soft pink and warm walls, cables and small glowing panels; nothing medical, nothing realistic, no blood, no organs."
+"scene": "Scene: a playful 3D cartoon control room inside a head, cables and small glowing panels on the walls; nothing medical, nothing realistic, no blood, no organs."
 "timeline": ["0.0-2.0 s: the warning lamp blinks slowly.", "2.0-4.0 s: a small round coffee-bean character runs in and covers it with both hands.", "4.0-6.0 s: the red glow keeps leaking out between its fingers."]
 ```
 

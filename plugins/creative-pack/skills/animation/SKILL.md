@@ -211,19 +211,34 @@ A sound effect on every beat, and one music bed (`references/sound.md`):
 python3 "${CLAUDE_SKILL_DIR}/scripts/sounds.py" stories/s1/sounds "cinematic boom" --n 3
 python3 "${CLAUDE_SKILL_DIR}/scripts/sounds.py" stories/s1/sounds "kevin macleod" --music --n 5
 ```
-Listen and pick: a music search matches words, not genres. Place each effect in its shot's `fx` and the bed in `music`.
-CC BY sounds are credited in the ad's caption (`sounds/CREDITS.md`). assemble.py stops without music.
+You can't hear them: pick each effect by its title, tags and length against `references/sound.md`'s table, and the bed
+by its title and description (a music search matches words, not genres). Place each effect in its shot's `fx` and the
+bed in `music`. The student hears them all in the first mix (step 11) before anything is final. CC BY sounds are
+credited in the ad's caption (`sounds/CREDITS.md`). assemble.py stops without music.
 
-### 11. Edit
+### 11. First mix: the student listens and approves the sounds
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/assemble.py" stories/s1/story.json     # 1-3 min → out/<name>-v1.mp4
+python3 "${CLAUDE_SKILL_DIR}/scripts/assemble.py" stories/s1/story.json --mix   # 1-3 min → stories/s1/work/mix-check.mp4
 ```
 It joins the shots with 0.3 s dissolves and an alternating slow push, builds the product card and the end card from
 the product photo, lays the audience tag, banner, stickers and pills on top, places the voice-over on its shots, mixes
 the clips' own sounds, the effects and the music (ducked under the voice), and brings the whole to −14 LUFS. Then it
-whisper-checks every line in the final mix and prints the timeline.
+whisper-checks every line in the mix and prints the timeline, and every effect with its time in the video, its file and
+its level, and the music.
 
-### 12. Check
+You picked the sounds without hearing them, so the student decides. Fix any ❌ line first (lower what covers it). Then
+send the student the mix's path and that sound list, and ask: **"Do the effects land on the right moments? Is any too
+loud, or covering a word? Does the music fit?"** Wait. Change what they ask (move, lower or swap an effect; another
+track from sounds.py) and make a new mix. When they approve, set `"sound_ok"` in story.json to the key the mix printed.
+
+### 12. Final render
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/assemble.py" stories/s1/story.json     # 1-3 min → out/<name>-v1.mp4
+```
+The same edit at full quality, into `out/`. It stops if the student hasn't approved the sounds, or if any effect, the
+music or a level changed after they did: that change needs a new mix (step 11).
+
+### 13. Check
 Every line ✅ in assemble.py's report, loudness −14 LUFS, length 35-60 s. Then the picture:
 ```bash
 ffmpeg -v error -i out/<name>-v1.mp4 -vf "fps=1,scale=180:-2,tile=8x6" -frames:v 1 stories/s1/work/final-sheet.jpg
@@ -231,7 +246,7 @@ ffmpeg -v error -i out/<name>-v1.mp4 -vf "fps=1,scale=180:-2,tile=8x6" -frames:v
 Run the quality checklist. Write the ad caption: the disclaimer if the landing page lacks it, and the credits of any
 CC BY sound or music.
 
-### 13. Approval stop
+### 14. Approval stop
 Send the student the path, the length, a shot-by-shot summary, **`sources.md`** (every study the ad cites, with its
 link, and the ingredients it doesn't claim), the credits spent and the caption. The first story of a batch waits for
 their verdict.
@@ -249,6 +264,7 @@ their verdict.
 - [ ] 3D; problem → attempt (it fails) → education (what, why, what's behind it) → solution (the product in use) → after
 - [ ] The character tells their own story in the first person, in the market's dialect, in the voice the student chose
 - [ ] A sound effect on every beat and music under it all; the voice carries feeling, never a flat read
+- [ ] The student heard the first mix and approved the effects and the music (`sound_ok`) before the final render
 - [ ] Every study cited is real, in `studies` with its link, in soft words, with no invented number; `sources.md` sent
 - [ ] The story turns on a prop or gesture shown in the problem and shown again, changed, after the product
 - [ ] The audience named on screen for the whole video; the character's first words in the first second
@@ -258,7 +274,7 @@ their verdict.
 - [ ] No text from Omni or the stills; every word on screen ours, in the market's dialect, proofread
 - [ ] 35–60 s at natural pace; 0.3 s dissolves; no shot twice; no frozen frames
 - [ ] Loudness −14 LUFS integrated; the voice clear over the music in every line
-- [ ] Compliance: no cure or treatment wording, no guarantee, no body parts in pain or genital imagery, no clinic or doctor, the education's inside-the-body shots playful and never medical; innuendo stays suggestive, never explicit
+- [ ] Compliance: no cure or treatment wording, no guarantee, no body parts in pain or genital imagery, no clinic or doctor, the education's inside-the-body shots playful, never medical, and all in one style; innuendo stays suggestive, never explicit
 - [ ] Disclaimer: you asked whether the landing page carries it. If not, it is in the caption (never in the narration)
 
 ## References
@@ -297,8 +313,9 @@ claims: every student's product gets its own facts, angle and proof.
 - **"We noticed some unusual activity":** Google's bot check. Stop, tell the student, resume later in smaller batches.
 - **"Flow has no "9:16" option for the current mode/model"** (or "1:1") on an image: not a refusal by Flow. Flow's
   December update (2026-12-07) moved the image shape into a menu, and a flow-mcp older than that can't pick any shape.
-  doctor.sh shows "flow-mcp … behind": update it (its fix line), then /mcp → flow → Reconnect. Until then, no Flow
-  images: `"frames": "references"` and the student's or the pack's characters.
+  doctor.sh shows "flow-mcp … behind": update it (its fix line), then /mcp → flow → Reconnect. "flow-mcp running …
+  old code" means the update is built but the server hasn't restarted yet. Until then, no Flow images:
+  `"frames": "references"` and the student's or the pack's characters.
 - **"Flow has no "10s" option"** (or "8s") on a clip: the same thing for video length. Omni 1.2 Flash's length
   became a slider (2026-11-21) and an older flow-mcp can't set it (nothing is spent). Update flow-mcp, or make the shot
   6 s (no `dur`); a beat that needs more becomes two 6 s shots (the zakham test split its 10 s solution shot into the

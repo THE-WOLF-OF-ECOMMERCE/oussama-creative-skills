@@ -5,7 +5,7 @@ It checks the cast, the shots (the beats in order: hook → problem → attempt 
 product never before the solution, and shown in use there; every action timeline inside its clip), the narration (the
 character's own voice, each line fits before the next one, no cure wording), the studies (every study the story cites
 is in "studies" with its link, in soft words, with no number the study doesn't give), the prompts (no "young/girl"
-wording) and the estimated length (35-60 s). Then it writes, next to story.json:
+wording; every inside-the-body shot gets the same style line) and the estimated length (35-60 s). Then it writes, next to story.json:
   flow-clips.json    one silent Omni clip per shot. By default ("frames": "references") each clip is text-to-video
                      with the shot's cast images (and the product photo in product shots) as reference images, so
                      there are no stills to make first. With "frames": "stills" each clip starts from
@@ -37,10 +37,22 @@ STYLE = ("Style: Stylized 3D animated feature-film {tone}. Silent storytelling: 
 NEG = ("Negative Constraints: Nobody talks and nobody moves their lips as if speaking. No text, no captions, no "
        "subtitles, no logos. No face morphing, no identity drift, no change of outfits, no flicker, no warped hands, "
        "no extra fingers. No new characters appear.")
+# Every inside-the-body shot gets the same style line, so the education reads as one world: in the zakham test the
+# head's soft control room (s04) and a cell drawn "like a small factory with conveyor belts" (s05) came back in two
+# styles, the second a brass steampunk workshop (Oussama, 2026-12-13). "inside_style" in story.json replaces the look.
+INSIDE = ("a soft, rounded, toy-like 3D cartoon world in warm pink and peach, with smooth glowing panels, soft cables "
+          "and simple friendly shapes; no metal, no brass, no gears, no pipes, no steampunk, no realistic machinery")
+INSIDE_LINE = ("Inside-the-body style, the same in every inside-the-body shot of this film: {style}. Nothing medical, "
+               "nothing realistic, no blood, no organs.")
 STILL = ("Stylized 3D animated feature-film still, vertical 9:16, {light}. {still} Characters: {cast}. Draw every "
          "character exactly as in the reference images: the same face, hair, outfit, build and proportions. "
          "Cinematic composition with room for the action. No text, no letters, no numbers, no captions and no logos "
          "anywhere in the picture.")
+
+
+def inside(s):
+    """An inside-the-body shot: "inside": true, or an education shot with no cast (unless "inside": false)."""
+    return bool(s.get("inside", s.get("beat") == "education" and not s.get("cast")))
 
 
 def cost(d, q):
@@ -198,6 +210,15 @@ def main():
         if y:
             say("❌", f"{sid}: «{', '.join(y)}» in the prompt. Keep every character unmistakably adult")
 
+    ins = [s["id"] for s in cfg["shots"] if not s.get("card") and inside(s)]
+    if ins:
+        say("✅", f"inside the body: {', '.join(ins)} share one style line ("
+            + ("the story's \"inside_style\")" if cfg.get("inside_style") else "the pack's; \"inside_style\" sets "
+               "another look for every one of them)"))
+    elif any(s["beat"] == "education" for s in cfg["shots"]):
+        say("⚠️", "no education shot inside the body: the education shows what happens inside, in one playful world "
+                  "(references/prompts.md). Give those shots \"cast\": [] (or \"inside\": true)")
+
     # 3. narration --------------------------------------------------------------------------------------------------
     L = lines(cfg)
     nar = cfg.get("narrator", {})
@@ -314,6 +335,7 @@ def main():
                   'stills/<id>.jpeg)')
     light = cfg.get("light", "warm, soft lighting")
     tone = cfg.get("tone", "comedy short, warm and family-friendly")
+    inner = INSIDE_LINE.format(style=(cfg.get("inside_style") or INSIDE).strip().rstrip("."))
     stills, clips, outputs = [], [], []
     for s in cfg["shots"]:
         if s.get("card") or not all(s.get(k) for k in ("still", "title", "scene", "timeline")):
@@ -332,7 +354,8 @@ def main():
         opening = []
         if frames == "stills":
             stills.append(dict(type="image", aspect_ratio="9:16", reference_images=refs[:3],
-                               prompt=STILL.format(light=light, still=s.get("still", "").rstrip(".") + ".", cast=looks)))
+                               prompt=STILL.format(light=light, still=s.get("still", "").rstrip(".") + ".", cast=looks)
+                               + (" " + inner if inside(s) else "")))
             src, frame = "the starting frame", "the starting frame"
             if len(who) == 1:
                 ref = f"Reference: the starting frame. Keep {cast[who[0]]['look']} exactly as drawn there; this is the only character in this shot."
@@ -355,7 +378,8 @@ def main():
             sc = dict(type="video", reference_images=refs[:3]) if refs else dict(type="video")
         prompt = "\n".join([
             f"Create one {d}-second vertical 9:16 shot. {s['title']}",
-            QUALITY.format(light=light, src=src), ref, *opening, s["scene"], s.get("camera") or STATIC.format(frame=frame),
+            QUALITY.format(light=light, src=src), ref, *opening, s["scene"], *([inner] if inside(s) else []),
+            s.get("camera") or STATIC.format(frame=frame),
             "Performance / Action timeline:", *s["timeline"],
             s.get("product") or "Product: no product in this clip.",
             AUDIO.format(sfx=s.get("sfx", "")), STYLE.format(tone=tone),

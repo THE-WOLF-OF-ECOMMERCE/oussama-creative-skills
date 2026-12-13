@@ -4,6 +4,10 @@ A first-person voice over a cartoon with no score was "very weak" (Maral Gel, 20
 cut had a sound effect on every beat and a music bed under the voice, and the sugar stories had music under their
 first-person voices. Never deliver an animation without music: assemble.py stops without it (shared rules).
 
+Claude picks the sounds without hearing them, so the student hears them in a first mix (`assemble.py --mix`) and
+approves the effects and the music before the final render (SKILL.md step 11). In the zakham test the first mix had a
+power-down hum over «معادن», pops over the ingredient names and a cheer over «لعيالي», all picked unheard.
+
 ## Where from
 
 - **Openverse** (Creative Commons search, no account): `scripts/sounds.py` keeps only CC0 and CC BY, downloads into

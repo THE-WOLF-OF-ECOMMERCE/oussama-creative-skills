@@ -10,9 +10,15 @@ build_ep2.py, 2026-12-04).
     sound effects, and the music bed ducked under the narrator; the whole at -14 LUFS with a peak limiter.
 Then it whisper-checks every narration line in the final video and prints the timeline and the loudness.
 
-Usage (from the product folder): python3 assemble.py stories/s1/story.json
+The sounds are picked without hearing them, so the student hears them first:
+  python3 assemble.py stories/s1/story.json --mix   the first mix → <work>/mix-check.mp4, with every effect's time,
+                                                    file and level, and the music, listed; it prints a sound key
+  python3 assemble.py stories/s1/story.json         the final → out/. It runs only when story.json has
+                                                    "sound_ok": "<that key>", set once the student approved the mix;
+                                                    any later change to fx, music or levels needs a new mix
+Usage (from the product folder): python3 assemble.py stories/s1/story.json [--mix]
 """
-import json, os, subprocess, sys
+import argparse, hashlib, json, os, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from anilib import (KIT, P, clip_path, compare, dur, folder, heard, line_path, lines, load_story, lufs, run,
@@ -36,12 +42,25 @@ def zoom_vf(n, inward, grade):
             f"zoompan=z='{z}':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)*0.42':d=1:s={W}x{H}:fps={FPS},{grade},format=yuv420p")
 
 
-def main(story):
+def sound_key(cfg):
+    """A short fingerprint of every sound choice: the effects, the music and the levels the student approved."""
+    keep = dict(fx=[[s["id"], s.get("fx", [])] for s in cfg["shots"]], end=cfg.get("end", {}).get("fx", []),
+                music=cfg.get("music"), clip_sound_db=cfg.get("clip_sound_db", 0))
+    return hashlib.sha1(json.dumps(keep, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:8]
+
+
+def main(story, first_mix=False):
     cfg = load_story(story)
     if not cfg.get("music"):
         raise SystemExit("No music bed (\"music\" in story.json). An animation is never delivered without one: a "
                          "first-person voice with no music was rejected as flat (Maral Gel, 2026-12-04). Find one with "
                          "sounds.py --music (references/sound.md).")
+    key = sound_key(cfg)
+    if not first_mix and cfg.get("sound_ok") != key:
+        raise SystemExit(("The sounds changed since the student approved them (fx, music or a level). " if cfg.get("sound_ok")
+                          else "The student hasn't heard the sounds yet. ")
+                         + "Make the first mix with --mix, send them the file and its sound list, and once they approve "
+                         "the effects and the music, set \"sound_ok\" in story.json to the key it prints (SKILL.md step 11).")
     bare = [s["id"] for s in cfg["shots"] if not s.get("fx") and not s.get("card")]
     if bare:
         print(f"  note: no added sound effect on {', '.join(bare)}. Every beat gets one (references/sound.md); the "
@@ -210,8 +229,9 @@ def main(story):
         cur, n = f"[ov{j}]", n + 1
     fc.append(f"{cur}format=yuv420p[vout]")
     vid = os.path.join(work, "final_v.mp4")
+    q = ["-crf", "23", "-preset", "veryfast"] if first_mix else ["-crf", "18", "-preset", "medium"]   # the mix is for listening
     run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", ";".join(fc), "-map", "[vout]", "-an", "-t", f"{total:.3f}",
-         "-r", str(FPS), "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", vid])
+         "-r", str(FPS), "-c:v", "libx264", *q, "-pix_fmt", "yuv420p", vid])
 
     # 6. sound --------------------------------------------------------------------------------------------------------
     ins, fc, n = [], [], 0
@@ -307,7 +327,10 @@ def main(story):
         if abs(got + 14.0) <= 0.3:
             break
         gain += -14.0 - got
-    out = P(cfg.get("out") or os.path.join("out", cfg["name"] + "-v1.mp4"))
+    if first_mix:
+        out = os.path.join(folder(cfg, "work", "work"), "mix-check.mp4")
+    else:
+        out = P(cfg.get("out") or os.path.join("out", cfg["name"] + "-v1.mp4"))
     os.makedirs(os.path.dirname(out), exist_ok=True)
     run(["ffmpeg", "-v", "error", "-y", "-i", vid, "-i", fin, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac",
          "-b:a", "192k", "-ar", "48000", "-t", f"{total:.3f}", "-movflags", "+faststart", out])
@@ -336,12 +359,25 @@ def main(story):
     spread = max(levels) - min(levels) if levels else 0
     print(f"\n LOUDNESS whole {whole:.1f} LUFS, narration {min(levels):.1f} to {max(levels):.1f} (spread {spread:.1f} LU"
           f"{', over 1 LU: check the loud and quiet lines' if spread > 1.0 else ''})")
-    print(f" FINAL {out}  {total:.2f} s ({story_end:.2f} s of story + {card_len:.1f} s end card), {len(placed)} lines, "
+    print(f" {'MIX' if first_mix else 'FINAL'} {out}  {total:.2f} s ({story_end:.2f} s of story + {card_len:.1f} s end card), {len(placed)} lines, "
           f"{fx_n} sound effects, music: {'yes' if mu else 'NO'}")
     if not 35 <= total <= 60:
         print(f" WARNING: {total:.1f} s is outside 35-60 s. Trim shots or lines; never speed the video up.")
     if bad:
         print(" WARNING: a narration line is not clear in the final mix (❌ above): lower the music or effects under it.")
+    if first_mix:
+        print("\n Sounds in this mix (for the student: times are in the video)")
+        for s in cfg["shots"]:
+            for x in s.get("fx", []):
+                print(f"  {start[s['id']] + float(x.get('at', 0.0)):6.2f} s  {s['id']:6s} {os.path.basename(x['file']):28s} "
+                      f"{float(x.get('db', -8)):+.0f} dB")
+        for x in end.get("fx", []):
+            print(f"  {story_end - D_CARD + float(x.get('at', 0.0)):6.2f} s  {'end':6s} {os.path.basename(x['file']):28s} "
+                  f"{float(x.get('db', -8)):+.0f} dB")
+        print(f"  music: {os.path.basename(mu['file'])}, {float(mu.get('db', -8)):+.0f} dB under the voice, ducked while it speaks")
+        print(f"\n Send the mix to the student with the list above and wait: do the effects land on the right "
+              f"moments, is any too loud or covering a word, does the music fit? Change what they say and make a new mix. "
+              f"When they approve, set \"sound_ok\": \"{key}\" in story.json and run assemble.py again for the final.")
 
 
 def _spec(work, secs):
@@ -351,4 +387,8 @@ def _spec(work, secs):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    ap = argparse.ArgumentParser()
+    ap.add_argument("story")
+    ap.add_argument("--mix", action="store_true", help="the first mix, for the student to hear before the final")
+    a = ap.parse_args()
+    main(a.story, a.mix)

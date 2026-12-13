@@ -82,7 +82,7 @@ Failed jobs cost nothing (they stop before Start generation).
 | s02 | ✅ the balloon lies on the floor; the shemagh slips back from 5.0 s, so `use` ends there |
 | s03 | ✅ the gag works: the balloon puffs up and lifts, then settles wrinkled; he slumps |
 | s04 | ✅ the sleepy lamp, the coffee bean covering it, the glow leaking; small "zz" marks by the lamp |
-| s05 | ⚠️ reads as a round steampunk workshop, not a cell, and more realistic than s04; the line and pill name the cell |
+| s05 | ⚠️ reads as a round steampunk workshop, not a cell, and more realistic than s04; the line and pill name the cell. Since then plan.py gives every inside-the-body shot one style line (prompts.md) |
 | s06 | ✅ tears, pours, stirs, drinks; ⚠️ Omni drew a thin stick pack (the prompt said "stick sachet") where the photo shows a wide one |
 | s06b | ✅ the balloon fills and rises, he notices and smiles |
 | s07 | ✅ types, snaps the laptop, stretches, taps the balloon, thumbs-up |
@@ -100,5 +100,11 @@ Failed jobs cost nothing (they stop before Start generation).
   too). Queued again later, both went through. An `asset:` reference to the finished upload failed on the old flow-mcp's
   asset picker.
 - Three effects masked words in the final check (a power-down under «معادن», pops on the ingredient names, a cheer
-  under «لعيالي»): lowered or moved. Two stickers sat on his beard: `"y": 1100`.
+  under «لعيالي»): lowered or moved. Every sound was picked unheard; the student now hears a first mix and approves
+  the effects and the music before the final render (`assemble.py --mix`, SKILL.md step 11). Two stickers sat on his
+  beard: `"y": 1100`.
+- After the run, flow-mcp was updated to GitHub's latest (25be199). The re-test of what failed (an 8 s clip, a 9:16
+  image, an `asset:` reference to an uploaded image) waits for the Flow server to restart on the new code: until it
+  runs, the 8 s / 10 s and image notes above are what the old version did, not a check of the new one. doctor.sh now
+  shows when the server still runs the old code ("flow-mcp running").
 - Whisper still marks the ingredient lines ⚠️ (merged names) and «لعيالي» heard «العيال»: a listen decides.

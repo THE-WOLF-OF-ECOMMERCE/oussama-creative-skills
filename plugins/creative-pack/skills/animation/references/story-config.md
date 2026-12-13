@@ -15,6 +15,7 @@ scripts read it in this order: plan.py (planning keys), vo.py (narration), check
 | `light` | `"warm golden lamp light"` | Repeated in every clip (and still) |
 | `tone` | `"comedy short, warm and family-friendly"` | The clip prompt's style line (`prompts.md`) |
 | `style_ref` | `"characters/style.jpg"` | Optional: a style picture, as a reference image for every clip (or still) |
+| `inside_style` | `"a soft, rounded, toy-like 3D cartoon world in mint and cream, …"` | Optional: the look of every inside-the-body shot, in one style line plan.py adds to each of them. Default: the pack's soft pink-and-peach toy world (`prompts.md`) |
 | `cast` | `{"Fahd": {"image": "characters/fahd.jpeg", "look": "Fahd (Saudi man about 40, …)", "keep": "His red shemagh stays on his head."}}` | The characters: `look` is repeated word for word in every prompt |
 | `audience_tag` | `"للي تخلص طاقتهم قبل العصر"` | On screen for the whole video |
 | `narrator` | `{"person": "first", "voice": "a8f186ac…", "speed": 1.0, "wps": 2.0}` | The voice the student chose in step 3 (a Fish library id; no default), its speed, its pace in words a second (vo.py measures it). `person`: `first` (default: the character tells it) or `third` (a documentary narrator the student asked for). A Gemini voice instead (optional, `GEMINI_API_KEY`): `"voice": "gemini:Achird"` with `"style": "in Saudi Gulf Arabic, as a funny, warm storyteller"`, the dialect and the feeling it reads with |
@@ -42,6 +43,7 @@ scripts read it in this order: plan.py (planning keys), vo.py (narration), check
 | `id` | The file names: `clips/<id>.mp4` (and `stills/<id>.jpeg`) |
 | `beat` | `hook`, `problem`, `attempt` (what they tried, failing), `education` (what the problem is and why), `solution` (the product found and used), `after` (the effect, changed), in that order. Old stories' `product` reads as `solution` |
 | `cast` | Who is in the shot (names from `cast`); `[]` for an education shot inside the body |
+| `inside` | `true` gives the shot the inside-the-body style line. Default: true for an education shot with `"cast": []`; `false` for one that isn't inside the body |
 | `dur` | 6 (Flow's default) or 8 / 10 for an action that needs it. 8 and 10 need an up-to-date flow-mcp ("Flow has no "10s" option" otherwise, SKILL.md Gotchas); two 6 s shots work everywhere |
 | `still` | The opening frame: written into the clip prompt, or drawn as the free still with `"frames": "stills"` |
 | `title`, `scene`, `timeline`, `camera` | The clip prompt (`prompts.md`). `camera` defaults to static |
@@ -102,5 +104,6 @@ refuses «أثبتت», «مثبت علمياً», "100%", and any number in a s
 | `end.fx` | `[{"file": "…/whoosh-1.mp3", "at": 0.0, "len": 1.1, "db": -10}]` | Effects on the card |
 | `music` | `{"file": "stories/s1/sounds/music.mp3", "db": -8, "from": 0}` | Required: the bed, levelled, then `db` under the voice's level, ducked further while it speaks. assemble.py stops without it |
 | `clip_sound_db` | `0` | The clips' own sounds (levelled to about −26 LUFS) up or down |
+| `sound_ok` | `"3f9c2a1e"` | Set after the student heard the first mix (`assemble.py --mix`) and approved the effects and the music: the key that mix printed. The final render needs it, and a later change to `fx`, `end.fx`, `music` or `clip_sound_db` needs a new mix |
 | `colors` | `{"hook": "#D62839", "pill": "#1E7A46", "card_top": "#22313F", "card_bottom": "#0E151C"}` | Overlay and card colours |
 | `grade` | `"eq=contrast=1.03:saturation=1.04,noise=alls=3:allf=t"` | One grade with light grain for every shot (shared rules) |

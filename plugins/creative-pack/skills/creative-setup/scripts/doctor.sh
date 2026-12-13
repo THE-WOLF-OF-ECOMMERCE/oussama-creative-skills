@@ -243,6 +243,24 @@ if [ $CLT = 1 ] && [ -d "$FLOW_DIR/.git" ]; then
 Then in Claude Code: /mcp → flow → Reconnect. If git pull refuses (local changes), send the message to Oussama."
   fi
 fi
+# An update only counts once the Flow server restarts: a server started before the last build still runs the old code
+# (the zakham run, 2026-12-13: updated and built, the server kept the old code until Claude reconnected it).
+if [ -f "$FLOW_DIR/dist/index.js" ]; then
+  built="$(stat -f %m "$FLOW_DIR/dist/index.js" 2>/dev/null)"
+  running=0; stale=0
+  while read -r _pid wd mon day tm yr; do
+    st="$(LC_ALL=C date -j -f "%a %b %d %T %Y" "$wd $mon $day $tm $yr" +%s 2>/dev/null)" || continue
+    running=1
+    [ -n "$built" ] && [ "$st" -lt "$built" ] && stale=1
+  done < <(LC_ALL=C ps -axo pid=,lstart=,command= | grep -F "$FLOW_DIR/dist/index.js" | grep -v grep)
+  if [ $stale = 1 ]; then
+    row warn "flow-mcp running" "the Flow server started before the last update: it still runs the old code" \
+"In Claude Code: /mcp → flow → Reconnect, in every open Claude window. If it stays: quit Claude Code (and VS Code)
+and the Claude app completely, then open them again."
+  elif [ $running = 1 ]; then
+    row ok "flow-mcp running" "the Flow server runs the current build"
+  fi
+fi
 
 # 10. flow-mcp connected to Claude Code ---------------------------------------------------------------------------
 ADD="claude mcp add flow -s user -- node \"$(h "$FLOW_DIR")/dist/index.js\"
