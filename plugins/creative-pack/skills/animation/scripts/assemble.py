@@ -38,6 +38,14 @@ def zoom_vf(n, inward, grade):
 
 def main(story):
     cfg = load_story(story)
+    if not cfg.get("music"):
+        raise SystemExit("No music bed (\"music\" in story.json). An animation is never delivered without one: a "
+                         "first-person voice with no music was rejected as flat (Maral Gel, 2026-12-04). Find one with "
+                         "sounds.py --music (references/sound.md).")
+    bare = [s["id"] for s in cfg["shots"] if not s.get("fx") and not s.get("card")]
+    if bare:
+        print(f"  note: no added sound effect on {', '.join(bare)}. Every beat gets one (references/sound.md); the "
+              "clip's own sounds alone are quiet under the voice.")
     work = os.path.join(folder(cfg, "work", "work"), "edit")
     os.makedirs(work, exist_ok=True)
     col = {**COLORS, **cfg.get("colors", {})}
@@ -308,7 +316,7 @@ def main(story):
     print("\n Timeline")
     for g in segs:
         what = "product card" if g.get("card") else f"{os.path.basename(g['clip'])} {g['a']:.2f}-{g['b']:.2f}"
-        print(f"  {g['t']:6.2f} s  {g['shot']['id']:6s} {g['shot']['beat']:8s} {what}")
+        print(f"  {g['t']:6.2f} s  {g['shot']['id']:6s} {g['shot']['beat']:9s} {what}")
     print(f"  {story_end - D_CARD:6.2f} s  end card")
     print("\n Check: every narration line in the final video")
     bad, levels = 0, []

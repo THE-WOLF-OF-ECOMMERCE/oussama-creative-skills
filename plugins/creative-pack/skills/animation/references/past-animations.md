@@ -1,15 +1,29 @@
 # Oussama's animated ads: what they did, and what came of them
 
-Two products, two rounds. Every rule of this skill comes from one of them. They are here to learn from, not to copy: the
-products' claims belong to those products.
+Two products, two rounds, then Oussama's spec for how he makes these ads (2026-12-13). Every rule of this skill comes
+from one of them. They are here to learn from, not to copy: the products' claims belong to those products.
+
+**The main reference for quality and storytelling is the sugar stories** (Oussama, 2026-12-13): their full scripts are
+in `examples/` (`noura-three-spoons.md`, `um-saud-his-day.md`, `abu-mishari.md`).
+
+## The spec (2026-12-13)
+
+Oussama, paraphrased: always 3D. A character has a problem in their daily life; they try to deal with it and it
+doesn't work; then the story teaches what the problem is, why it happens and what's behind it ("this is not just a
+story, it teaches"); the character finds the product and is shown using it; after, the problem is solved and they live
+a better life. The character tells their own story in the first person, replacing the third-person default, without
+the problem that sank the Maral first-person cut. The voice is not always «ناسيونال جيوغرافيك»: by default a natural
+voice that fits the character, chosen by the student from 3–4 concrete suggestions. The proof is scientific evidence:
+real studies only, soft wording, a sources list sent with the video, and no claim where no study is found. Kept from
+the first version of this skill: effects on the beats, music, plan.py's pricing, the first-clip check, the edit.
 
 ## Overview
 
 | Ad | Date | Story | Voice | Length | What came of it |
 |---|---|---|---|---|---|
-| «أبو مشاري والأكل» (السكر الأمثل) | 2026-11-17 | comedy → a sad moment with his daughter → the drink → lunch without the slump | first person, the hero (Flow voice) + Omni's own sounds and music | 59.5 s | Delivered; no verdict recorded |
-| «ثلاث ملاعق» (السكر الأمثل) | 2026-11-17 | a daughter and her father; the same flower mug from her childhood to the drink | first person, the daughter + music | 61.9 s | **Liked:** «هاد الفيديو عجبني» |
-| «يومه مع السكر» (السكر الأمثل) | 2026-11-17 | a diabetic's day hour by hour (02:00, 03:30, 07:00…), told by his wife | first person, the wife | ~60 s | Script approved: «عجبني السكريبت دخلتي داكشي كامل» |
+| «أبو مشاري والأكل» (السكر الأمثل) | 2026-11-17 | comedy → a sad moment with his daughter → the drink → lunch without the slump | first person, the hero (Gemini voice "Achird", "funny warm storyteller") + Omni's own sounds and music | 59.5 s | Script and avatar validated; no verdict on the video recorded |
+| «ثلاث ملاعق» (السكر الأمثل) | 2026-11-17 | a daughter and her father; the same flower mug from her childhood to the drink | first person, the daughter (Gemini "Sulafat", "warm, brisk natural pace") + music | 61.9 s | **Liked:** «NADIII HAD VD 3JABNI» (22:00, on delivery), then: the scripts so far are too general |
+| «يومه مع السكر» (السكر الأمثل) | 2026-11-17 | a diabetic's day hour by hour (02:00, 03:30, 07:00…), told by his wife | first person, the wife (Gemini "Gacrux", "worried loving wife") + music | 60.3 s | Script approved: «MZYAN 3JBNI SCRIPT DKHLTI DAKCHI KAML» |
 | Maral Gel, silent | 2026-12-04 | a husband disappoints, sees the gel, comes out confident, she is pleased | none | 39.6 s | Asked for a voice-over |
 | Maral Gel, first-person VO | 2026-12-04 | the same, the husband tells it | first person, Gulf, no music | 39.6 s | **Rejected:** «عيان بزاف»: wanted a documentary voice, effects, music |
 | Maral Gel, documentary cut | 2026-12-04 | the same | **documentary narrator**, effects on every beat, music | ~39 s | **Approved:** «هادي مزيانه»; then asked for a story that shows what the product does |
@@ -42,6 +56,12 @@ in every shot (`story.md`). 35–60 s. Clean dissolves, no gaps (assemble.py).
 - Abu Mishari: comedy first (he looks at the kabsa like a lover, the glucose meter screams like an alarm), then the
   hard moment (he says no to his daughter's birthday cake), then the drink and the payoff (he plays with her after lunch
   instead of sleeping).
+- What these three had that the spec now asks for: the attempt (Noura refuses «خلطة عطار», Um Saud «ولا أبي خلطات
+  عطار»), the product used on screen (the spoon in the mug at night, the drink before the meal), life after. What they
+  lacked: an education beat (they named the ingredients and «بنسب مدروسة», but never explained the problem) and studies.
+  Their voices came from Gemini through flow-mcp's narrate tool, not one of the pack's voice sources; the pack uses Fish
+  Audio library voices. Their read-out disclaimer («مو بديل عن علاجه») is now in the caption, not the voice (shared
+  rules).
 - «يومه مع السكر»: the hour on screen in every shot, one real symptom per hour, the biggest fear (his brother's foot),
   the decision, the routine, the same hour again (14:00) changed. The same "comes back changed" idea, with time.
 
@@ -52,8 +72,17 @@ bedroom shot as "harmful content related to minors": the big-eyed cartoon wife r
 her unmistakably adult (tall, cheekbones, lipstick, earrings, matte skin, no blush) and redo every shot she was in; the
 shot then passed first time, with "bedroom" kept out of its title line.
 
-First-person voice-over (the husband, Gulf, no music): «عيان بزاف». Oussama wanted a voice "like a documentary", sound
-effects and a music bed. The documentary cut (narrator «ناسيونال جيوغرافيك», Standard Arabic, third person, deadpan;
+First-person voice-over (the husband, Gulf, Fish voice "Sultan", the clips' own sound only, no music, no added
+effects): «عيان بزاف». Oussama wanted a voice "like a documentary", sound effects and a music bed. The note written
+then: "a calm first-person voice over a cartoon with no score feels flat; the documentary narrator over the comedy
+gives drama and contrast, and the effects and music carry the energy."
+
+**What sank it, and how this skill avoids it** (the spec asks for exactly this): the first person was not the
+problem, since the sugar stories were first person too and one was liked. What sank it was a calm voice standing alone
+over a silent cut: no score, no effects, nothing to give the comedy its contrast. So: a music bed and an effect on
+every beat, always (assemble.py stops without music); the student hears 3–4 voices say the first line and picks one
+with feeling (voices.py); and the lines are written with the story's emotion (comedy, the hard moment, warmth), as in
+the sugar stories, not read flat. The documentary cut (narrator «ناسيونال جيوغرافيك», Standard Arabic, third person, deadpan;
 a trailer boom on the hook, a wah-wah trombone as she walks off, a «ding» on the idea, a doorbell, a sparkle as he comes
 out, a shimmer on the wink) was approved.
 

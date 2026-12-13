@@ -87,13 +87,32 @@ Why each part:
   check the first clip before queueing the rest.
 - **A timeline with seconds**: one action per step, a start and an end. Omni follows it closely in 6–8 s.
 - **Static camera**: the edit adds its own slow push; Omni's own moves change the framing between shots.
-- **Silent**: the narrator tells the story. Lips that move look like a dubbing mistake.
+- **Silent**: the character's voice-over tells the story. Lips that move look like a dubbing mistake.
 - **The product line**: «the black tube … stays upright with the cap at the bottom in every frame and is never turned
   over»; the label faces the camera. Omni turns packs over and redraws labels otherwise.
 - **The title line** names the beat in a few words. Keep words that trigger refusals ("bedroom") out of it; say "the
   carved wooden door" in the scene instead.
 - **{TONE}**: "comedy short, warm and family-friendly" (default), "emotional family story, warm and tender", or for an
   intimate product "comedy short, cheeky adult humour between a married couple".
+
+## Education shots (no cast)
+
+The education shows what the problem is and why it happens, in the film's own 3D style: a playful world inside the
+body, never a medical one. plan.py builds them like any clip, with `"cast": []`: the prompt keeps the film's style
+("as every other shot of this film"), and the negatives say "No people appear".
+
+```
+"still": "Inside a stylized cartoon head drawn as a cosy control room: a round red warning lamp with a sleepy face glows on the wall."
+"scene": "Scene: a playful 3D cartoon control room inside a head, soft pink and warm walls, cables and small glowing panels; nothing medical, nothing realistic, no blood, no organs."
+"timeline": ["0.0-2.0 s: the warning lamp blinks slowly.", "2.0-4.0 s: a small round coffee-bean character runs in and covers it with both hands.", "4.0-6.0 s: the red glow keeps leaking out between its fingers."]
+```
+
+- **One idea per shot,** the one its line says: the lamp is the tiredness signal, the bean is the coffee covering it.
+- **"nothing medical, nothing realistic, no blood, no organs"** in the scene: the shared rules forbid discomforting
+  images, and a realistic organ is one.
+- **A slow glide** (`camera`) suits a look inside a cell; the rest stays static.
+- These shots have no reference image, so they can drift from the cast shots' look: check the first one on the sheet,
+  and if the style drifts, add `style_ref` (a frame of the film) to the story.
 
 ## Lengths and cost
 

@@ -1,17 +1,18 @@
-"""vo.py <story.json> [--only 3,7] [--variants 3] [--table]: the documentary narrator's lines with Fish Audio
-(library voice, free model), each one checked with whisper, then a timing table against the edit.
+"""vo.py <story.json> [--only 3,7] [--variants 3] [--table]: the narration with Fish Audio (the library voice the
+student chose, free model), each line checked with whisper, then a timing table against the edit.
 
   stories/s1/vo/line-NN.mp3        one file per narration line, in story order (the end card's line last)
   --variants 3 --only 4            line-04-0/1/2.mp3 to pick from: copy the clean one over line-04.mp3
   --table                          only the timing table (nothing is generated)
 
-Key: FISH_API_KEY (environment). Voice: "narrator": {"voice": <Fish voice id>, "speed": 1.15} in story.json; the
-default is the library voice «ناسيونال جيوغرافيك», a deep Standard Arabic documentary narrator.
+Key: FISH_API_KEY (environment). Voice: "narrator": {"voice": <Fish voice id>, "speed": 1.0} in story.json, the
+voice the student picked from voices.py's suggestions. There is no default: the character's voice is the student's
+choice. The report gives the voice's real pace in words a second: put it in "narrator": {"wps"} for plan.py.
 """
 import argparse, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from anilib import NARRATOR, compare, heard, line_path, lines, load_story, shot_len, speech_span
+from anilib import compare, heard, line_path, lines, load_story, shot_len, speech_span, word_count
 
 D = 0.3
 
@@ -28,7 +29,10 @@ def main():
     if not L:
         raise SystemExit("no narration lines (\"say\" in the shots)")
     nar = cfg.get("narrator", {})
-    voice, speed = nar.get("voice", NARRATOR), float(nar.get("speed", 1.15))
+    voice, speed = nar.get("voice"), float(nar.get("speed", 1.0))
+    if not voice and not a.table:
+        raise SystemExit('No voice chosen: "narrator": {"voice": <id>} in story.json. Suggest 3-4 voices with voices.py, '
+                         'let the student hear them and choose (SKILL.md step 3).')
     os.makedirs(os.path.dirname(line_path(cfg, 1)), exist_ok=True)
 
     if not a.table:
@@ -62,13 +66,15 @@ def main():
         t += shot_len(s) - (D if i < len(cfg["shots"]) - 1 else 0)
     total = t + float(cfg.get("end", {}).get("dur", 3.0))
     print("\n  #  starts  speaks   ends   next   shot")
-    over = 0
+    over, spoken, nwords = 0, 0.0, 0
     for k, (n, s, at, text) in enumerate(L):
         p = line_path(cfg, n)
         if not os.path.isfile(p):
             print(f" {n:2d}  (no file yet)")
             continue
         s0, s1 = speech_span(p)
+        spoken += s1 - s0
+        nwords += word_count(text)
         t0 = (starts[s["id"]] if s else t) + at
         nxt = L[k + 1] if k + 1 < len(L) else None
         t1 = ((starts[nxt[1]["id"]] if nxt[1] else t) + nxt[2]) if nxt else total
@@ -76,6 +82,9 @@ def main():
         over += bool(flag)
         print(f" {n:2d}  {t0:6.2f}  {s1 - s0:5.2f}s  {t0 + s1 - s0:6.2f}  {t1:5.2f}   {s['id'] if s else 'end card'}{flag}")
     print(f"\n Estimated length {total:.1f} s. " + ("Every line fits." if not over else f"{over} line(s) overlap."))
+    if spoken:
+        print(f" This voice speaks {nwords / spoken:.2f} words a second: \"narrator\": {{\"wps\": {nwords / spoken:.1f}}} "
+              "makes plan.py's estimate match it.")
 
 
 if __name__ == "__main__":

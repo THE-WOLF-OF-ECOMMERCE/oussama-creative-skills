@@ -7,9 +7,28 @@ KIT = os.path.normpath(os.path.join(HERE, "..", "..", "..", "shared", "edit-kit"
 sys.path.insert(0, KIT)
 
 MODEL = "Omni 1.2 Flash"   # Flow's label; check it in Flow when a generation fails on the model name
-BEATS = ["hook", "problem", "product", "after", "cta"]
-NARRATOR = "4b06a9b39328408f95420f1ff675cd6d"   # Fish library "ناسيونال جيوغرافيك": deep documentary narrator, ~98 Hz
-WPS = 2.0   # words a second of the narrator at speed 1.15, measured on the Maral Gel lines (1.8-2.3)
+# Oussama's structure (2026-12-13): the problem in daily life → they try something and it fails → the story teaches
+# what the problem is and why → the product, shown in use → life after. "product" was this skill's first name for the
+# solution beat; old story.json files still load.
+BEATS = ["hook", "problem", "attempt", "education", "solution", "after", "cta"]
+BEAT_ALIASES = {"product": "solution"}
+NATGEO = "4b06a9b39328408f95420f1ff675cd6d"   # Fish library «ناسيونال جيوغرافيك»: the documentary voice, only if chosen
+WPS = 2.0   # words a second of a Fish narrator, measured on the Maral Gel lines (1.8-2.3); "narrator": {"wps"} overrides
+
+# The character tells their own story («أنا»): the sugar stories (2026-11-17) and Oussama's spec. A line is first
+# person when it has one of these (the check only looks for them, it doesn't parse Arabic).
+FIRST_PERSON = ["أنا", "انا", "عندي", "فيني", "مثلي", "معي", "لي", "جربت", "جرّبت", "لقيت", "عرفت", "صرت", "كنت",
+                "قلت", "حسيت", "شفت", "قريت", "أحس", "احس", "أقرأ", "اقرا", "أطلع", "اطلع", "أرجع", "ارجع", "أشرب",
+                "اشرب", "أقدر", "اقدر", "نفسي", "يومي", "طاقتي", "خلصت", "تعبت", "بغيت", "أبوي", "ابوي", "زوجي",
+                "رجلي", "عيالي", "بنتي"]
+# Studies: only real ones (story.json "studies", each with its link), in soft words («دراسات بيّنت أن … يساعد»).
+STUDY_WORDS = ["دراسة", "دراسات", "بحث", "أبحاث", "ابحاث", "علمياً", "علميا", "العلم", "تجارب", "الباحثين", "العلماء"]
+HARD_PROOF = ["أثبت", "اثبت", "أثبتت", "اثبتت", "مثبت", "مُثبت", "ثبت علمياً", "ثبت علميا", "مؤكد", "يضمن", "100%",
+              "مية بالمية", "١٠٠٪"]
+# number words that would be an invented figure in a study line (a vitamin's name like «بي 12» is not one)
+NUMBER_WORDS = ["عشر", "عشرين", "ثلاثين", "أربعين", "اربعين", "خمسين", "مية", "مئة", "مائة", "ألف", "الف", "آلاف",
+                "الاف", "بالمية", "بالمئة", "%", "٪", "نص", "نصف", "ثلث", "ربع", "ضعف", "أضعاف", "اضعاف"]
+VITAMIN_NAME = re.compile(r"(?:بي|ب|د|كيو)\s?(?:\d+|اثنعش|اثني عشر|إثنا عشر|تن|تِن|عشرة)")
 
 CURE = ["يعالج", "تعالج", "يشفي", "تشفي", "شفاء", "المشكلة راحت", "راحت المشكلة", "حل نهائي", "من غير عملية",
         "مضمون", "نتيجة مضمونة", "يقضي على", "تقضي على", "العلاج متوفر", "علاج نهائي"]
@@ -56,6 +75,7 @@ def load_story(path):
     if None in ids or len(set(ids)) != len(ids):
         raise SystemExit(f"{path}: every shot needs its own \"id\"")
     for s in cfg["shots"]:
+        s["beat"] = BEAT_ALIASES.get(s.get("beat"), s.get("beat"))
         if s.get("beat") not in BEATS:
             raise SystemExit(f"{path}: shot {s['id']}: \"beat\" must be one of {', '.join(BEATS)}")
     return cfg

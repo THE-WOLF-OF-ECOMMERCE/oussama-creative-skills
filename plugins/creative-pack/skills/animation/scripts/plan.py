@@ -1,23 +1,26 @@
 """plan.py <story.json> [--quality 360p|720p]: check an animated story ad before anything is spent, build every
 Flow prompt, and price it. Spends nothing.
 
-It checks the cast, the shots (beats in order, the product never before its beat, every action timeline inside its
-clip), the narration (each line fits before the next one, no cure wording), the prompts (no "young/girl" wording) and
-the estimated length (35-60 s). Then it writes, next to story.json:
+It checks the cast, the shots (the beats in order: hook → problem → attempt → education → solution → after; the
+product never before the solution, and shown in use there; every action timeline inside its clip), the narration (the
+character's own voice, each line fits before the next one, no cure wording), the studies (every study the story cites
+is in "studies" with its link, in soft words, with no number the study doesn't give), the prompts (no "young/girl"
+wording) and the estimated length (35-60 s). Then it writes, next to story.json:
   flow-clips.json    one silent Omni clip per shot. By default ("frames": "references") each clip is text-to-video
                      with the shot's cast images (and the product photo in product shots) as reference images: Flow
                      has refused vertical (9:16, 3:4) images since 2026-12-11, so there are no vertical stills to
                      start from. With "frames": "stills" each clip starts from stills/<id>.jpeg instead, and
   flow-stills.json   one free image per shot (the start frame) is written too
+  sources.md         the studies the ad cites, with their links, for the student to check (sent with the video)
 and prints the credits. Fix every ❌ and run it again.
 
 Usage (from the product folder): python3 plan.py stories/s1/story.json
 """
-import argparse, json, os, sys
+import argparse, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from anilib import (BEATS, CURE, MODEL, WPS, YOUNG, P, has_any, lines, load_story, shot_len, still_path, uses,
-                    word_count)
+from anilib import (BEATS, CURE, FIRST_PERSON, HARD_PROOF, MODEL, NATGEO, NUMBER_WORDS, STUDY_WORDS, VITAMIN_NAME, WPS,
+                    YOUNG, P, clip_path, has_any, lines, load_story, norm, shot_len, still_path, uses, word_count)
 
 COST = {"360p": 6, "720p": 12}   # credits for a default (6 s) Omni Flash clip: 360p from the pack's runs, 720p ~2x
 D = 0.3                          # dissolve between shots (shared rules)
@@ -42,6 +45,69 @@ STILL = ("Stylized 3D animated feature-film still, vertical 9:16, {light}. {stil
 
 def cost(d, q):
     return round(COST[q] * max(1.0, d / 6))
+
+
+def words_of(text):
+    """Normalised words, with a leading و/ف taken off («وجربت» → «جربت»)."""
+    out = []
+    for w in norm(text).split():
+        out.append(w[1:] if len(w) > 3 and w[0] in "وف" else w)
+    return out
+
+
+FIRST = {norm(w).strip() for w in FIRST_PERSON}
+
+
+def first_person(text):
+    return any(w in FIRST for w in words_of(text))
+
+
+def named(text, study):
+    """Does the line name this study's ingredient (any of its "names")? «وبي اثنعش» names «بي اثنعش»."""
+    tw = [{w} | ({w[1:]} if len(w) >= 3 and w[0] in "وفب" else set()) for w in norm(text).split()]
+    for n in [study.get("ingredient", "")] + study.get("names", []):
+        nw = norm(n).split()
+        for i in range(len(tw) - len(nw) + 1):
+            if nw and all(nw[k] in tw[i + k] for k in range(len(nw))):
+                return True
+    return False
+
+
+def has_number(text):
+    t = VITAMIN_NAME.sub(" ", text)
+    return bool(re.search(r"[0-9٠-٩]", t)) or any(w in t for w in ("%", "٪")) or \
+        any(w in {norm(x).strip() for x in NUMBER_WORDS} for w in words_of(t))
+
+
+def write_sources(cfg, studies, cited):
+    """sources.md: what the ad cites and where it comes from, for the student to check before running the ad."""
+    out = [f"# Sources: {cfg['name']}", "",
+           "Every study the ad cites, with its link. Open each link before the ad runs: the ad never says more than "
+           "these sources do. Send this file to the student with the video.", ""]
+    for st in studies:
+        if not st.get("url") or st.get("none"):
+            continue
+        out += [f"## {st.get('ingredient')}", ""]
+        if cited.get(id(st)):
+            out += ["- **In the ad:** " + " / ".join(f"«{x}»" for x in cited[id(st)])]
+        else:
+            out += ["- **In the ad:** not cited in a line (kept as background)"]
+        out += [f"- **Source:** {st.get('source', '')}", f"- **Link:** {st['url']}"]
+        if st.get("found"):
+            out += [f"- **What it found:** {st['found']}"]
+        if st.get("note"):
+            out += [f"- **Keep in mind:** {st['note']}"]
+        out += [""]
+    none = [st for st in studies if not st.get("url") or st.get("none")]
+    if none:
+        out += ["## Not claimed", ""]
+        for st in none:
+            out += [f"- **{st.get('ingredient')}:** {st.get('none') or 'no real study found'}. The ad makes no claim "
+                    "about it." + (f" ({st.get('source')}, {st['url']})" if st.get("url") else "")]
+        out += [""]
+    p = os.path.join(cfg["_dir"], "sources.md")
+    open(p, "w", encoding="utf-8").write("\n".join(out))
+    return p
 
 
 def main():
@@ -81,19 +147,27 @@ def main():
     # 2. shots ------------------------------------------------------------------------------------------------------
     order = [BEATS.index(s["beat"]) for s in cfg["shots"]]
     if order != sorted(order):
-        say("❌", "beats out of order: hook → problem → product → after → cta")
+        say("❌", "beats out of order: hook → problem → attempt → education → solution → after")
     if cfg["shots"][0]["beat"] != "hook":
-        say("❌", "the first shot must be the hook")
-    prod_i = next((i for i, s in enumerate(cfg["shots"]) if s["beat"] == "product"), None)
-    if prod_i is None:
-        say("❌", "no product shot: the product beat names the product and what it does")
-    if not any(s["beat"] == "after" for s in cfg["shots"]):
-        say("⚠️", "no 'after' shot: show the effect itself (the prop or gesture from the problem, changed)")
+        say("❌", "the first shot must be the hook: the problem in the character's daily life, at once")
+    have = {s["beat"] for s in cfg["shots"]}
+    need = {"attempt": "the character tries something against the problem and it doesn't work",
+            "education": "the story teaches: what the problem is, why it happens, what's behind it",
+            "solution": "the character finds the product and is shown using it",
+            "after": "the problem gone, a better life: the prop or gesture from the problem, changed"}
+    for b, what in need.items():
+        if b not in have:
+            say("❌", f"no '{b}' shot: {what}")
+    prod_i = next((i for i, s in enumerate(cfg["shots"]) if s["beat"] == "solution"), None)
+    if prod_i is not None and not any(s["beat"] == "solution" and s.get("product") and not s.get("card")
+                                      for s in cfg["shots"]):
+        say("❌", "no solution clip with the product in use: show the character using it (pouring, drinking, "
+                  "applying), with the product line (references/prompts.md). A product card alone doesn't show it")
     for i, s in enumerate(cfg["shots"]):
         sid = s["id"]
         if s.get("card"):
-            if s["beat"] != "product":
-                say("❌", f"{sid}: a product card belongs to the product beat")
+            if s["beat"] != "solution":
+                say("❌", f"{sid}: a product card belongs to the solution beat")
             if not os.path.isfile(P(s["card"].get("photo") or cfg.get("product_photo", ""))):
                 say("❌", f"{sid}: the product card needs the product photo (\"product_photo\")")
             continue
@@ -115,7 +189,7 @@ def main():
             if end > d + 0.01:
                 say("❌", f"{sid}: the timeline runs to {end} s, the clip is {d} s")
         if s.get("product") and prod_i is not None and i < prod_i:
-            say("❌", f"{sid}: the product appears before the product beat. It comes in only when it is named")
+            say("❌", f"{sid}: the product appears before the solution beat. It comes in only when it is named")
         for a_, b_ in uses(s):
             if not 0 <= a_ < b_ <= d:
                 say("❌", f"{sid}: \"use\" {a_}-{b_} is outside the {d} s clip")
@@ -126,8 +200,26 @@ def main():
 
     # 3. narration --------------------------------------------------------------------------------------------------
     L = lines(cfg)
+    nar = cfg.get("narrator", {})
+    wps = float(nar.get("wps", WPS))
     if not L:
-        say("❌", "no narration: a documentary narrator tells the story (\"say\" in each shot)")
+        say("❌", "no narration: the character tells their own story (\"say\" in each shot)")
+    if not nar.get("voice"):
+        say("⚠️", "no voice chosen yet: give the student 3-4 voices to hear (voices.py) and let them choose (step 3)")
+    if nar.get("person", "first") == "first" and L:
+        story_lines = [x for x in L if x[1] is not None]
+        fp = [n for n, _s, _a, t in story_lines if first_person(t)]
+        if story_lines and not first_person(story_lines[0][3]):
+            say("⚠️", f"line 1 isn't in the character's own voice: open with «أنا…» or what they live (\"person\": "
+                      "\"third\" only if the student chose a documentary narrator)")
+        if len(fp) < len(story_lines) / 2:
+            say("⚠️", f"only {len(fp)} of {len(story_lines)} lines sound first person: the character tells their own "
+                      "story («جربت… لقيت… صرت…»)")
+        elif story_lines:
+            say("✅", f"first person: {len(fp)} of {len(story_lines)} lines in the character's own voice")
+        if nar.get("voice") == NATGEO:
+            say("⚠️", "«ناسيونال جيوغرافيك» is the documentary voice: for a first-person story pick a voice that fits "
+                      "the character, unless the student chose it")
     starts, t = {}, 0.0
     for i, s in enumerate(cfg["shots"]):
         starts[s["id"]] = t
@@ -141,7 +233,7 @@ def main():
         t0 = (starts[s["id"]] if s else story) + at
         nxt = L[k + 1] if k + 1 < len(L) else None
         t1 = ((starts[nxt[1]["id"]] if nxt[1] else story) + nxt[2]) if nxt else total
-        need = word_count(text) / WPS
+        need = word_count(text) / wps
         flag = "  ❌ too long for its room" if need > t1 - t0 + 0.3 else ""
         print(f" {n:2d}  {t0:6.2f}   {word_count(text):5d}  {need:4.1f}  {t1 - t0:5.1f}   {text}{flag}")
         if flag:
@@ -154,12 +246,61 @@ def main():
         for x in s.get("text", []):
             if has_any(x["text"], CURE):
                 say("❌", f"{s['id']}: on-screen cure wording «{x['text']}»")
+
+    # 3b. studies: the proof in an animation is scientific evidence, real and cited ---------------------------------
+    studies = cfg.get("studies", [])
+    for st in studies:
+        if not st.get("ingredient"):
+            say("❌", "a study without \"ingredient\" (references/story-config.md)")
+        elif st.get("url") and not str(st["url"]).startswith("http"):
+            say("❌", f"study for {st['ingredient']}: \"url\" must be the study's real link")
+        elif st.get("url") and not st.get("source"):
+            say("❌", f"study for {st['ingredient']}: no \"source\" (authors, title, journal, year)")
+        elif not st.get("url") and not st.get("none"):
+            say("❌", f"study for {st['ingredient']}: no link. A real study has one; if none was found, write "
+                      "\"none\": why, and the ad makes no claim about it")
+    said = [(f"line {n}", t) for n, _s, _a, t in L] + \
+           [(f"{s['id']} on screen", x["text"]) for s in cfg["shots"] for x in s.get("text", [])]
+    cited, study_lines, n_cited = {}, 0, 0
+    for where, t in said:
+        for st in studies:
+            if named(t, st):
+                cited.setdefault(id(st), []).append(t)
+        hard = has_any(t, HARD_PROOF)
+        if hard:
+            say("❌", f"{where}: «{hard[0]}» is proof wording no study gives an ad. Say «دراسات بيّنت إن … يساعد…»")
+        if not has_any(t, STUDY_WORDS):
+            continue
+        study_lines += 1
+        hits = [st for st in studies if named(t, st)]
+        if not hits:
+            say("❌", f"{where}: cites studies but names no ingredient from \"studies\" «{t}». Name what the study is "
+                      "about, and add the real study with its link")
+            continue
+        for st in hits:
+            if not st.get("url") or st.get("none"):
+                say("❌", f"{where}: {st['ingredient']} has no study the ad can cite ({st.get('none', 'none found')}): "
+                          "don't claim it")
+            else:
+                n_cited += 1
+        if has_number(t) and not any(st.get("figure") and norm(st["figure"]).strip() in norm(t) for st in hits):
+            say("❌", f"{where}: a number in a study line «{t}». Only a figure the study itself gives, word for word "
+                      "(its \"figure\"); never a number of studies or a percentage of your own")
+    if studies:
+        ok = [st for st in studies if st.get("url") and not st.get("none")]
+        say("✅" if n_cited else "⚠️", f"studies: {len(ok)} the ad can cite, {study_lines} line(s) cite them"
+            + ("" if n_cited else ": the education or solution should say what the studies show"))
+        print(f"      wrote {write_sources(cfg, studies, cited)}: send it to the student with the video")
+    elif study_lines == 0:
+        say("⚠️", "no studies: the proof in an animation is scientific evidence. Find real studies for the main "
+                  "ingredients (the student's, or a web search with a real source), or tell the student none were found")
     if not end.get("say"):
         say("❌", "the end card has no CTA line (\"end\": {\"say\": \"اطلبه الآن… والدفع عند الاستلام.\"})")
     if not cfg.get("audience_tag"):
         say("⚠️", "no audience_tag: the audience stays named on screen for the whole video (shared rules)")
     if not cfg.get("music"):
-        say("⚠️", "no music yet: find it before the edit (references/sound.md). Never deliver without music")
+        say("⚠️", "no music yet: find it before the edit (references/sound.md). assemble.py stops without it: a "
+                  "first-person voice with no music was rejected as flat (Maral Gel, 2026-12-04)")
     print()
     if not 35 <= total <= 60:
         say("⚠️" if 30 <= total <= 65 else "❌", f"estimated length {total:.1f} s: aim for 35-60 s")
@@ -173,8 +314,7 @@ def main():
                   'stills/<id>.jpeg)')
     light = cfg.get("light", "warm, soft lighting")
     tone = cfg.get("tone", "comedy short, warm and family-friendly")
-    keep = " ".join(c["keep"] for c in cast.values() if c.get("keep"))
-    stills, clips = [], []
+    stills, clips, outputs = [], [], []
     for s in cfg["shots"]:
         if s.get("card") or not all(s.get(k) for k in ("still", "title", "scene", "timeline")):
             continue   # a shot without its prompt keys is already a ❌ above
@@ -185,6 +325,7 @@ def main():
             refs.append(P(cfg["product_photo"]))
         if cfg.get("style_ref"):
             refs.append(P(cfg["style_ref"]))
+        keep = " ".join(cast[n]["keep"] for n in who if cast[n].get("keep"))
         if len(refs) > 3:
             say("⚠️", f"{s['id']}: {len(refs)} reference images, Flow takes 3: the first 3 are used")
         d = int(s.get("dur", 6))
@@ -201,7 +342,8 @@ def main():
                 ref = "Reference: the starting frame. Keep the setting exactly as drawn there."
             sc = dict(type="video", first_frame=still_path(cfg, s))
         else:
-            src, frame = "the reference images", "the opening frame"
+            src = "the reference images" if refs else "every other shot of this film"
+            frame = "the opening frame"
             shown = [cast[n]["look"] for n in who] + (["the product, exactly as in its photo"] if s.get("product") and cfg.get("product_photo") else [])
             if shown:
                 ref = ("Reference: the reference images show " + "; ".join(shown) + ". Draw every character exactly as in "
@@ -216,16 +358,19 @@ def main():
             QUALITY.format(light=light, src=src), ref, *opening, s["scene"], s.get("camera") or STATIC.format(frame=frame),
             "Performance / Action timeline:", *s["timeline"],
             s.get("product") or "Product: no product in this clip.",
-            AUDIO.format(sfx=s.get("sfx", "")), STYLE.format(tone=tone), (NEG + " " + keep).strip()])
+            AUDIO.format(sfx=s.get("sfx", "")), STYLE.format(tone=tone),
+            ((NEG if who else NEG.replace("No new characters appear.", "No people appear.")) + " " + keep).strip()])
         sc.update(aspect_ratio="9:16", model=MODEL, resolution=q, variants=1, max_credits=cost(d, q) + 3, prompt=prompt)
         if d != 6:
             sc["duration"] = d   # Flow's default length is 6 s; longer only when the action needs it
         clips.append(sc)
+        outputs.append(clip_path(cfg, s))
     out_dir = cfg["_dir"]
     if stills:
         json.dump(dict(project=f"{cfg['name']}-stills", scenes=stills),
                   open(os.path.join(out_dir, "flow-stills.json"), "w"), ensure_ascii=False, indent=1)
-    json.dump(dict(project=f"{cfg['name']}-clips", scenes=clips),
+    # "outputs": where flowq.py watch saves each finished clip (shared/edit-kit/flowq.py)
+    json.dump(dict(project=f"{cfg['name']}-clips", scenes=clips, outputs=outputs),
               open(os.path.join(out_dir, "flow-clips.json"), "w"), ensure_ascii=False, indent=1)
 
     # 5. credits ----------------------------------------------------------------------------------------------------

@@ -17,7 +17,7 @@ One plugin, **creative-pack**, with these skills:
 | `creative-setup` | **Run this first.** Checks your Mac for every tool, account and key the ad skills need, installs what's missing with your OK, connects Google Flow, and ends with a short test video. |
 | `cloning` | Takes a creator's video you paid for, keeps their hook and problem, then continues in **their cloned voice** with your product's solution over product shots. |
 | `short-podcast` | A 40–60 s podcast-style ad: one AI expert avatar (yours, AI-made or consented) teaches the viewer about their problem and the ingredients that help, then recommends your product with your real proof. Clips come from Google Flow; no Fish Audio key needed. |
-| `animation` | A 35–60 s animated story ad: 3D cartoon characters act out the viewer's problem with a prop that comes back changed after the product (before → after), told by a deep documentary narrator (Fish Audio library voice) over sound effects and music. Stills are free, clips come from Google Flow. |
+| `animation` | A 35–60 s 3D animated story ad that teaches: a character tells their own story in the first person (the problem, what they tried, what the problem really is, the product shown in use, life after), with real studies for the ingredients (a sources list goes with the video), a Fish Audio voice the student picks, sound effects and music. Clips come from Google Flow. |
 
 ## 1. Install the pack, then run `/creative-pack:creative-setup`
 

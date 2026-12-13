@@ -39,7 +39,8 @@ Flow:
 - Everything the viewer hears or reads is in the dialect of the student's market; if you don't know the market, ask.
   - Gulf / Saudi market: Saudi Gulf Arabic.
   - A remixed creator: that speaker's own dialect.
-  - A documentary narrator (animation): Standard Arabic.
+  - An animation character telling their own story: the market's dialect. A documentary narrator (only if the
+    student chose one): Standard Arabic.
 - Address the buyer in the right gender (اطلبي for a women's product).
 - Add harakat where the voice mispronounces a word (وابدَئي). If a word fails in a voice every time, rephrase it (تيأسي → ما تفقدي الأمل) instead of retrying.
 - A dialect sound is fine (Gulf «القوجي» for الغوجي); a different word is not.
@@ -59,7 +60,7 @@ Write every ad for a cold viewer who has never heard of the product.
 - Don't recap symptoms in the solution part, and don't read disclaimers in the voice: both make the ad longer.
 - The disclaimer belongs on the landing page. Ask the student whether their landing page has it. If it doesn't, write it into the ad's caption (the post text under the video) and give that caption to the student with the video.
 - Show the effect itself. Build story ads around a prop or gesture that comes back changed (before → after), with clear gestures such as thumbs down → thumbs up.
-- Use only real proof: reviews and order numbers the student gives you. Never invent them.
+- Use only real proof: reviews and order numbers the student gives you, and studies with a real source you can link. Never invent them, or a number of studies, or a percentage.
 
 ## Voice-over
 
@@ -67,7 +68,7 @@ Write every ad for a cold viewer who has never heard of the product.
 - **One voice per video.** When a real speaker opens the video, the rest is in that same speaker's cloned voice. Never add a second "expert" voice, even if it would sound more credible.
 - **Permission to clone.** The student is responsible for having the creator's permission (README and LICENSE say so). Don't ask about it during a session and don't hold the work for it.
 - **No false testimonials.** A cloned voice never claims a result the person didn't get with this product. Permission to clone the voice doesn't make the story true.
-- **Story and animation ads:** a deep documentary narrator in the third person, sound effects on every beat, and a music bed. Never deliver an animation with a voice but no music; a first-person voice with no music was rejected as weak.
+- **Story and animation ads:** the character tells their own story in the first person, in a voice the student chose from 3–4 suggestions, with sound effects on every beat and a music bed. Never deliver an animation with a voice but no music: a calm first-person voice with no music and no effects was rejected as weak (Maral Gel). A third-person documentary narrator only if the student asks for one.
 - **Men in AI clips:** describe the voice as "deep, low-pitched … stays deep and masculine in every line, even when he laughs, hurries or is surprised". Add "No shouting, no high-pitched voice for the man" to the negatives. Check the pitch afterwards: men should be under about 165 Hz.
 - **Check every generated line with whisper,** wanted against heard. Fix slips before editing: make 3 variants of the bad line and keep the clean one.
 - **Loudness:** normalise each line before joining. Parts match within about 1 LU, and the final is −14 LUFS integrated.

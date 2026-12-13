@@ -1,23 +1,24 @@
 ---
 name: animation
-description: Make a 35-60 s animated story ad. 3D cartoon characters act out the viewer's problem with a prop or gesture, the product comes in, and the same prop comes back changed (before → after). A deep documentary narrator tells it in the third person, with a sound effect on every beat and a music bed. Silent Omni clips come from Google Flow, drawn from the characters' images, the narrator from Fish Audio, sounds from Openverse, and the edit runs locally. Use when the student asks for an "animation", «انيميشن», «أنيميشن», «كرتون», a 3D or cartoon story, "anim story", "dir liya animation", or a story ad with characters. Not for a talking expert (short-podcast) or a creator's video (cloning).
+description: Make a 35-60 s 3D animated story ad that teaches. A character tells their own story in the first person, in the market's dialect - the problem in their daily life, what they tried that didn't work, what the problem really is and why it happens, then the product shown in use and life after - with real scientific studies for the ingredients (sources sent with the video), a sound effect on every beat and a music bed. Silent Omni clips come from Google Flow, drawn from the characters' images, the voice is a Fish Audio library voice the student chooses, sounds come from Openverse, and the edit runs locally. Use when the student asks for an "animation", «انيميشن», «أنيميشن», «كرتون», a 3D or cartoon story, "anim story", "dir liya animation", or a story ad with characters. Not for a talking expert (short-podcast) or a creator's video (cloning).
 ---
 
-# Animation: a cartoon story that shows the effect
+# Animation: a 3D story that teaches, told by the one who lived it
 
-3D cartoon characters, in the look of an animated feature film, act out the viewer's problem without a word. A deep
-documentary narrator tells it in the third person, dry and a little dramatic, over sound effects on every beat and a
-music bed. The story turns on a prop or gesture the viewer gets at once: it is limp, empty or thumbs-down in the
-problem, the product comes in, and the same prop comes back changed. The viewer sees the effect; the narrator never has
-to claim it.
+A 3D character, in the look of an animated feature film, tells their own story («أنا…»): the problem in their day, what
+they tried, and what they learned about it. The story teaches the viewer what the problem is and why it happens, backed
+by real studies; then the character finds the product, is shown using it, and lives better. A prop or gesture from the
+problem comes back changed, so the viewer sees the effect. A sound effect lands on every beat, over a music bed.
 
 ```
-HOOK      0-4 s     the problem shown with the prop or gesture · narrator's first line at once · hook banner · audience tag
-PROBLEM   ~6-8 s    the pain, comic or moving, the prop at its worst · thumbs-down
-PRODUCT   ~4-6 s    the product named, with how it works in one line · product card, its keywords popping in
-AFTER     ~12-18 s  the same prop or gesture, changed · reactions · champion moment · a sticker word
-CTA       ~3-5 s    end card: the product, COD, the order button · «اطلبه الآن… والدفع عند الاستلام»
-TOTAL     35-60 s · 6-8 shots of 6-8 s · 0.3 s dissolves · narrator + sound effects + music, always
+HOOK       0-5 s    the problem in daily life, at once · the character's first words · hook banner · audience tag
+PROBLEM    ~5 s     the exact moment the viewer lives every day · the prop at its worst
+ATTEMPT    ~5 s     what they tried (coffee, a remedy, a habit) and how it failed · thumbs-down
+EDUCATION  ~10 s    what the problem is, why it happens, what's behind it · a 3D look inside · a keyword pill
+SOLUTION   ~12 s    they find the product (card, ingredients popping in) and are SHOWN USING IT · what the studies show
+AFTER      ~10 s    the problem gone, a better life · the same prop, changed · thumbs-up, a sticker word
+CTA        ~5 s     end card: the product, COD, the order button · the audience named again
+TOTAL      35-60 s · 8-10 shots of 5-8 s · 0.3 s dissolves · the voice + sound effects + music, always
 ```
 
 **Shared rules first:** read `${CLAUDE_PLUGIN_ROOT}/shared/creative-rules.md` before step 1. It covers tools, dialect,
@@ -25,33 +26,46 @@ voice-over, edit standards, ad structure and compliance. This file only adds wha
 
 ## When to use
 
-- The student wants a cartoon or 3D story ad: «انيميشن», «كرتون», an animated couple or family, an "anim story".
-- The product's effect can be shown with a prop or a gesture (strength, time, energy, lightness, calm, sleep…).
+- The student wants a cartoon or 3D story ad: «انيميشن», «كرتون», an animated character, couple or family, an "anim story".
+- The product has ingredients or a mechanism the story can explain (energy, sugar, sleep, joints, digestion…).
 - Not for: an expert who explains → `short-podcast`. A creator's video to remix → `cloning`.
 
 ## The rules of this format
 
-These come from Oussama's animated ads (2026-11-17 and 2026-12-04); `references/past-animations.md` shows where each
-comes from.
+These come from Oussama's spec for animation ads (2026-12-13) and his animated ads (2026-11-17 and 2026-12-04);
+`references/past-animations.md` shows where each comes from.
 
+- **Always 3D,** in the look of an animated feature film.
+- **Problem → attempt → education → solution → after.** The character has a problem in their daily life, tries to deal
+  with it and it doesn't work, and the story then teaches: what the problem is, why it happens, what's behind it. This
+  is not just a story. Then they find the product and are **shown using it**, and the problem is solved: they live
+  better. plan.py rejects a story without the attempt, the education, or a solution shot with the product in use.
+- **First person: the character tells their own story** («أنا…», «جربت…», «لقيت…»), in the market's dialect, as in the
+  sugar stories (Noura, Abu Mishari, Um Saud). Everything they learned is what they found out («وعرفت…»).
+- **Never the Maral mistake.** A first-person voice-over on the Maral Gel cartoon (a calm voice, the clips' own sound,
+  no music) was rejected: «عيان بزاف». A first-person voice is only as good as what carries it: a sound effect on every
+  beat and a music bed, always (assemble.py stops without music); a voice with feeling that fits the character, chosen
+  by ear (step 3); lines with the story's emotion, never a flat read.
+- **The voice is the student's choice.** Before any line is made, suggest 3-4 Fish library voices (age, gender, tone,
+  dialect) and let the student hear each one say the first line. Never a voice named after a real person. The
+  documentary voice «ناسيونال جيوغرافيك» only if the student wants a documentary narrator (then third person, Standard
+  Arabic).
+- **Proof is real scientific evidence.** Studies showing an ingredient helps with the problem: the student's own, or
+  found with a web search with a real source. Never invent a study, a percentage or a number of studies. Soft and
+  accurate words («دراسات بيّنت إن المغنيسيوم يساعد…»), never "proven" or "cures". The sources list goes to the student
+  with the video. No real study for an ingredient (or none that fits the product): say so, and the ad doesn't claim it.
 - **Show the effect with a prop that comes back changed.** A nice story where the product is only a twist doesn't sell
-  (Maral Gel episode 1, 2026-12-04). Pick one or two props the viewer reads at once (a limp rope → rigid like steel;
-  an hourglass that empties in one second → sand that barely moves) and clear gestures (pointing, thumbs-down →
-  thumbs-up, a champion's raised arm). "Be a bit aggressive."
-- **A documentary narrator, sound effects and music.** Third person, Standard Arabic, a deep voice (Fish library
-  «ناسيونال جيوغرافيك»), deadpan over the comedy. A first-person voice with no music was rejected as weak. Never deliver
-  an animation without music.
-- **The characters don't talk.** Omni makes silent clips (no lips moving); the narrator tells the story. Every feeling
-  reads from faces and gestures.
-- **Adults look unmistakably adult.** Flow refused a big-eyed, young-looking wife in a bedroom story as content about
-  minors. Describe age, a mature face and adult proportions; keep "young", "girl", "slim", "cute" out of every prompt.
-  Never try to slip a refused prompt past the filter: redraw the character.
-- **The product comes in only when it is named,** in the product beat, and stays the same pack in every frame (upright,
-  label to the camera, never turned over).
-- **Script first, then characters, then clips, each validated.** Oussama validated every story script, then its
-  characters, then its stills, before any clip was made (2026-11-17). Flow has refused vertical images since
-  2026-12-11, so there are no stills now: the first clip, made alone, is the check the stills used to be.
-- **35–60 s.** The Maral Gel episodes ran 38–41 s; the sugar stories 55–62 s. Never speed the video up.
+  (Maral Gel episode 1). A prop or gesture the viewer reads at once, at its worst in the problem and changed after:
+  a limp balloon → floating high, thumbs-down → thumbs-up, the same hour on screen changed («يومه مع السكر»).
+- **Specific, not general.** The detail that stops a viewer is the exact moment they live: the third glass of water at
+  2 a.m., the same email read three times.
+- **The characters don't talk.** Omni makes silent clips (no lips moving); the voice-over tells the story.
+- **Adults look unmistakably adult.** Flow refused a young-looking wife in a bedroom story as content about minors.
+  Describe age, a mature face and adult proportions; keep "young", "girl", "slim", "cute" out of every prompt.
+- **The product comes in only in the solution,** and stays the same pack in every frame (upright, label to the camera).
+- **Script first, then the voice, the characters, the clips, each validated** (Oussama, 2026-11-17). Flow has refused
+  vertical images since 2026-12-11, so the first clip, made alone, is the check the stills used to be.
+- **35-60 s.** The sugar stories ran 59-62 s; the Maral Gel episodes 38-41 s. Never speed the video up.
 
 ## Required inputs
 
@@ -63,14 +77,16 @@ proof.
 | Product photo | Required | A real photo, label readable: the product card and the end card are built from it |
 | Product facts | Required | What it does, how it's used, who it's for, the key ingredients or features |
 | Angle and audience | Required | The problem this story shows, and the group named on screen («للمتزوجين», «لمرضى السكر») |
-| Market and dialect | Required | On-screen words in the market's dialect; the narrator speaks Standard Arabic (shared rules) |
-| Characters | Optional | The student's own 3D characters, or made in Flow in step 2 (free) |
+| Market and dialect | Required | The character speaks the market's dialect (Saudi Gulf for the Gulf), on screen too |
+| Characters | Optional | The student's own 3D characters, or made in Flow in step 4 (free) |
 | Offer | Required | COD, delivery, the offer |
 | Landing page disclaimer | Required | Ask: "Does your landing page carry the disclaimer?" If not, it goes in the ad's caption |
-| Social proof | Ask before writing | Orders, reviews, repeat buyers: only what the student gives. A story ad often needs none on screen |
-| Quality | Ask before step 6 | 360p or 720p. Show the cost of both |
+| Studies | Ask before writing | "Do you have studies on your ingredients?" If not, find them (step 1). Only real ones, with a link |
+| Social proof | Ask before writing | Orders, reviews, repeat buyers: only what the student gives. The studies are the main proof here |
+| Voice | Ask in step 3 | The student picks from 3-4 voices they hear |
+| Quality | Ask in step 7 | 360p or 720p. Show the cost of both |
 
-Don't write the story until you have the product facts, the angle and the market.
+Don't write the story until you have the product facts, the ingredients, the angle and the market.
 
 ## Process
 
@@ -79,8 +95,8 @@ Work in the student's product folder (open Claude Code there). Layout:
 ```
 my-product/
   product.jpg              the product photo
-  characters/              the story's characters (images) — the student's, or made in step 2
-  stories/s1/              one folder per story: story.json, flow-*.json, stills/, clips/, vo/, sounds/, work/
+  characters/              the story's characters (images): the student's, or made in step 4
+  stories/s1/              one folder per story: story.json, sources.md, flow-*.json, clips/, vo/, sounds/, work/
   out/                     finished ads
 ```
 
@@ -89,136 +105,170 @@ my-product/
 bash "${CLAUDE_PLUGIN_ROOT}/skills/creative-setup/scripts/doctor.sh" --for animation
 ```
 If any line shows ❌, stop and send the student to `/creative-pack:creative-setup`. Then call `flow_status` (free)
-and note the credits left. `mkdir -p characters stories/s1/stills stories/s1/clips stories/s1/vo stories/s1/sounds out`
+and note the credits left. `mkdir -p characters stories/s1/clips stories/s1/vo stories/s1/sounds out`
 
-### 1. Write the story → `stories/s1/story.json`, then wait for the OK
-Write the story as a shot table first and show it to the student: for each shot, what we see (the action, the prop's
-state, the gesture), the narrator's line, the on-screen word, the sound effect. `references/story.md` has the beats,
-the prop, the narrator's style and the compliance rules; `references/examples/` has a full one. **Wait for the
-student's OK** before anything else.
+### 1. The studies → `studies` in story.json
+For each main ingredient, find what real research says about the viewer's problem. First ask the student for the
+studies they have. Then search the web (WebSearch) for each ingredient and the problem; keep only sources you can
+link and read: an official health-claim register (EU Regulation 432/2012), a systematic review or meta-analysis on
+PubMed, a public health agency. Read what the source actually found (its abstract or conclusion), not a seller's
+summary of it. Write each into `studies` (`references/story-config.md`): the source, the link, what it found, and what
+to keep in mind (a small effect, a condition, a different population).
 
-### 2. The characters
+- No real study for an ingredient, or none that fits the product (the review found an effect for the ingredient alone,
+  and the product is a mix): write it with `"none"` and why. The ad names it at most, and claims nothing for it.
+- A fact the education uses (what caffeine does, why sugar rises after a meal) gets its source too.
+- Never a number of studies, a percentage or a figure the source doesn't give.
+
+### 2. Write the story → `stories/s1/story.json`, then wait for the OK
+Write the story as a shot table first and show it to the student with its sources: for each shot, the beat, what we
+see (the action, the prop's state, the gesture), the character's line, the on-screen word, the sound effect.
+`references/story.md` has the beats, the prop, the first-person voice, the education, how to cite a study, and the
+compliance rules; `references/examples/` has the sugar stories and a full test. **Wait for the student's OK** before
+anything else.
+
+### 3. The voice: the student chooses
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/voices.py" list --gender male --dialect saudi
+python3 "${CLAUDE_SKILL_DIR}/scripts/voices.py" hear stories/s1/story.json --ids <id>,<id>,<id>,<id>
+```
+Pick 3-4 voices that fit the character: their age, gender, a tone with feeling (warm, funny, worried: the story's
+emotion), the market's dialect. Skip any voice named after a real person (a celebrity, a commentator, a politician, a
+TV character). `hear` makes each one say line 1 (free) and whisper-checks it. Send the student the files, one line each
+(«عامر: رجل سعودي في الأربعين، حيوي ومرح»), and let them choose. Write it into story.json:
+`"narrator": {"voice": <id>, "speed": 1.0, "wps": <its pace>}`.
+
+### 4. The characters
 The student's own 3D characters go in `characters/` (one image each, full body or three-quarter, plain background).
-None yet? Make 3–4 options per character as **free** Flow images at 1:1 (Flow refuses 9:16 and 3:4 images;
+None yet? Make 3-4 options per character as **free** Flow images at 1:1 (Flow refuses 9:16 and 3:4 images;
 `references/prompts.md`, "Character sheet"), show them, and let the student pick. If Flow refuses the images too, use
-the student's own characters or the pack's. The pack's characters (`${CLAUDE_PLUGIN_ROOT}/skills/short-podcast/avatars/short-podcast/animation/`)
-can be used for a test. Write each into `cast` in story.json: the image and one `look` line (name, age, build, face,
-outfit) that every prompt repeats word for word, plus `keep` for what must never move (a ghutra, a shayla).
+the student's own characters or the pack's (`${CLAUDE_PLUGIN_ROOT}/skills/short-podcast/avatars/short-podcast/animation/`,
+for a test). Write each into `cast` in story.json: the image and one `look` line (name, age, build, face, outfit) that
+every prompt repeats word for word, plus `keep` for what must never move (a ghutra, a shayla).
 
-### 3. Plan
+### 5. Plan
 Fill the shots in story.json (`references/story-config.md`): `still`, `title`, `scene`, `timeline`, `product`, `sfx`
-for every shot, the product card, the narrator's lines (`say`), the on-screen words (`text`), the end card. Then:
+for every shot, the product card, the character's lines (`say`), the on-screen words (`text`), the end card. Then:
 
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scripts/plan.py" stories/s1/story.json
 ```
-It checks the beats, the cast, the timelines, every narration line against the room it has, cure wording, "young"
-wording and the length; writes `flow-clips.json` (one silent clip per shot, drawn from its cast images and, in
-product shots, the product photo); and prices the clips. Fix every ❌.
+It checks the beats (the attempt, the education, the product in use), the cast, the timelines, the first-person voice,
+every line against the room it has, cure wording, "young" wording, every study the story cites (in `studies`, with a
+link, soft words, no invented number) and the length; writes `flow-clips.json` (one silent clip per shot, drawn from its
+cast images and, in product shots, the product photo) and `sources.md`; and prices the clips. Fix every ❌.
 
-### 4. Frames: from the cast images, or from stills
-Flow has refused vertical (9:16 and 3:4) images since 2026-12-11: the cloning skill met it first, and the test story's
-stills were refused the same way. So by default (`"frames": "references"`) there are no stills: each clip is drawn from
-its cast images (and the product photo in product shots), and the shot's `still` line describes its opening frame in
-the prompt. Go on to step 5.
+**Frames.** Flow has refused vertical (9:16 and 3:4) images since 2026-12-11, so by default (`"frames": "references"`)
+there are no stills: each clip is drawn from its cast images, and the shot's `still` line describes its opening frame.
+If the student brings their own vertical stills, or Flow offers 9:16 images again, set `"frames": "stills"`: plan.py
+then writes `flow-stills.json` (free images) for `stories/s1/stills/<id>.jpeg`. Show the stills and wait for the OK.
 
-If the student brings their own vertical stills, or Flow offers 9:16 images again, set `"frames": "stills"` and run
-plan.py again: each clip then starts from `stills/<id>.jpeg`, and plan.py also writes `flow-stills.json` (free
-images). Queue it in one `flow_generate` call with the `flow_wait` loop in the same process, and copy each download to
-`stories/s1/stills/<shot id>.jpeg`. Look at every still: the same faces and outfits as
-the cast images, the prop in the right state, adults who look adult, no text, nothing discomforting. Remake any that
-fails (free). **Show the stills to the student and wait for the OK**: they fix every frame of the ad.
-
-### 5. The narrator → `stories/s1/vo/line-NN.mp3`
+### 6. The voice-over → `stories/s1/vo/line-NN.mp3`
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scripts/vo.py" stories/s1/story.json
 ```
-Fish Audio, library voice, free model. Every line is whisper-checked (wanted against heard) and the timing table shows
-each line against the next one. A line that comes out wrong: `--only 4 --variants 3`, keep the clean one. A word that
-fails every time: rephrase it (shared rules). Fix overlaps by moving `at`, giving the shot a longer `use`, or a shorter
-line.
+Fish Audio, the chosen voice, free model. Every line is whisper-checked (wanted against heard), the timing table shows
+each line against the next one, and the report gives the voice's real pace (put it in `"wps"`). A line that comes out
+wrong: `--only 4 --variants 3`, keep the clean one. A word that fails every time: rephrase it (shared rules). Fix
+overlaps by shortening the line, moving `at`, or giving the shot a longer `use`.
 
-### 6. Price, and stop for the go-ahead
-Ask: **360p or 720p?** Run plan.py again with the answer. Tell the student: **"N clips ≈ X credits at 360p (≈ Y at
-720p); you have Z left."** Wait for their go-ahead. Nothing is spent before it.
+### 7. Price, and stop for the go-ahead
+Ask: **360p or 720p?** Run plan.py again with the answer. Tell the student, in one message: **"N clips ≈ X credits at
+360p (≈ Y at 720p); you have Z left. If Flow loses a clip, may I move Flow's copy to Flow's Trash (restorable) once I've
+saved it?"** Wait for their go-ahead. Nothing is spent before it.
 
-### 7. Clips → `stories/s1/clips/<id>.mp4`
-Queue **the first clip alone** and check it (step 8). With no stills it is the first look at the characters in their
-world: show it to the student (faces, outfits, the prop, the style) and wait for the OK. Then queue the rest in one
-call, with the `flow_wait` loop in the same process. Copy each download to `stories/s1/clips/<shot id>.mp4`.
+### 8. Clips → `stories/s1/clips/<id>.mp4`
+Create the story's own Flow project: `flow_new_project` with the title `<product> <story>`. Queue **the first clip
+alone** (one `flow_generate` call), then start the watcher in the background:
 
-### 8. Check every clip
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/flowq.py" watch stories/s1/flow-clips.json [--trash-ok]
+```
+It saves each finished clip to `clips/<id>.mp4`, retries a failed clip twice, finds a clip flow-mcp lost to a time-out
+in Flow (no new credits), and prints one line for each event (`--trash-ok` only if the student said yes in step 7). The
+short-podcast skill's step 5 has its exit codes and what to do for each. With no stills, the first clip is the first look
+at the characters in their world: show it to the student (faces, outfits, the prop, the style) and wait for the OK.
+Then queue the rest in one call and start the watcher again.
+
+### 9. Check every clip
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scripts/check_clips.py" stories/s1/story.json
 ```
 It finds Omni's own hard cuts inside a clip, speech where there should be none, and writes a contact sheet per clip
 (`work/check/<id>.jpg`, 4 frames a second). Look at every sheet and set each shot's `use` (in and out) to the part that
-tells its beat: start after the clip's still first moment, stop before anything goes wrong. A shot with an Omni cut
-in the middle is split: `"use": [[0.3, 3.4], [4.4, 7.4]]`. Remake a clip that drifts (face, outfit, the prop, a child
-look, text): say its cost and wait for the OK.
+tells its beat. A shot with an Omni cut in the middle is split: `"use": [[0.3, 3.4], [4.4, 7.4]]`. Remake a clip that
+drifts (face, outfit, the prop, a child look, text, anything medical or discomforting in an education shot): say its
+cost and wait for the OK.
 
-### 9. Sounds and music → `stories/s1/sounds/`
+### 10. Sounds and music → `stories/s1/sounds/`
 A sound effect on every beat, and one music bed (`references/sound.md`):
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scripts/sounds.py" stories/s1/sounds "cinematic boom" --n 3
 python3 "${CLAUDE_SKILL_DIR}/scripts/sounds.py" stories/s1/sounds "kevin macleod" --music --n 5
 ```
-Listen and pick: a music search matches words, not genres, so a talk or a long recording can come up (the test's
-"kevin macleod comedy" found only a 9-minute talk). Place each effect in its shot's `fx` (seconds from the shot's
-start) and the bed in `music`. CC BY sounds are credited in the ad's caption (`sounds/CREDITS.md`).
+Listen and pick: a music search matches words, not genres. Place each effect in its shot's `fx` and the bed in `music`.
+CC BY sounds are credited in the ad's caption (`sounds/CREDITS.md`). assemble.py stops without music.
 
-### 10. Edit
+### 11. Edit
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scripts/assemble.py" stories/s1/story.json     # 1-3 min → out/<name>-v1.mp4
 ```
 It joins the shots with 0.3 s dissolves and an alternating slow push, builds the product card and the end card from
-the product photo, lays the audience tag, banner, stickers and pills on top, places the narrator's lines on their
-shots, mixes the clips' own sounds, the effects and the music (ducked under the narrator), and brings the whole to
-−14 LUFS. Then it whisper-checks every narration line in the final mix and prints the timeline.
+the product photo, lays the audience tag, banner, stickers and pills on top, places the voice-over on its shots, mixes
+the clips' own sounds, the effects and the music (ducked under the voice), and brings the whole to −14 LUFS. Then it
+whisper-checks every line in the final mix and prints the timeline.
 
-### 11. Check
-Every narration line ✅ in assemble.py's report, loudness −14 LUFS, length 35–60 s. Then the picture:
+### 12. Check
+Every line ✅ in assemble.py's report, loudness −14 LUFS, length 35-60 s. Then the picture:
 ```bash
 ffmpeg -v error -i out/<name>-v1.mp4 -vf "fps=1,scale=180:-2,tile=8x6" -frames:v 1 stories/s1/work/final-sheet.jpg
 ```
 Run the quality checklist. Write the ad caption: the disclaimer if the landing page lacks it, and the credits of any
 CC BY sound or music.
 
-### 12. Approval stop
-Send the student the path, the length, a shot-by-shot summary, the credits spent and the caption. The first story of a
-batch waits for their verdict.
+### 13. Approval stop
+Send the student the path, the length, a shot-by-shot summary, **`sources.md`** (every study the ad cites, with its
+link, and the ingredients it doesn't claim), the credits spent and the caption. The first story of a batch waits for
+their verdict.
 
 ## Output
 
 - **Video:** `out/<product>-s<N>-v<N>.mp4`. 1080×1920, 9:16, H.264 + AAC, −14 LUFS, `+faststart`, 35–60 s.
-- **Alongside it:** the ad caption (disclaimer when the landing page lacks it, sound credits), and `stories/s<N>/` with
-  `story.json` so the student can re-run the edit.
-- **Message to the student:** the path, the length, what each shot shows, the credits spent, the caption.
+- **Alongside it:** `stories/s<N>/sources.md` (the studies, with links, to check before the ad runs), the ad caption
+  (disclaimer when the landing page lacks it, sound credits), and `stories/s<N>/` with `story.json` so the student can
+  re-run the edit.
+- **Message to the student:** the path, the length, what each shot shows, the sources, the credits spent, the caption.
 
 ## Quality checklist
 
+- [ ] 3D; problem → attempt (it fails) → education (what, why, what's behind it) → solution (the product in use) → after
+- [ ] The character tells their own story in the first person, in the market's dialect, in the voice the student chose
+- [ ] A sound effect on every beat and music under it all; the voice carries feeling, never a flat read
+- [ ] Every study cited is real, in `studies` with its link, in soft words, with no invented number; `sources.md` sent
 - [ ] The story turns on a prop or gesture shown in the problem and shown again, changed, after the product
-- [ ] The audience named on screen for the whole video; the narrator's first words in the first second
-- [ ] A documentary narrator (third person, Standard Arabic), sound effects on every beat, and music under it all
-- [ ] Every narration line whisper-checked in vo.py and ✅ in assemble.py's final check
-- [ ] The product named in the product beat, never before; the same pack in every frame; its words popping in one by one
+- [ ] The audience named on screen for the whole video; the character's first words in the first second
+- [ ] Every line whisper-checked in vo.py and ✅ in assemble.py's final check
+- [ ] The product only from the solution on, shown in use; the same pack in every frame
 - [ ] The same faces and outfits in every shot; every adult unmistakably adult; nobody's lips moving
 - [ ] No text from Omni or the stills; every word on screen ours, in the market's dialect, proofread
 - [ ] 35–60 s at natural pace; 0.3 s dissolves; no shot twice; no frozen frames
-- [ ] Loudness −14 LUFS integrated; the narrator clear over the music in every line
-- [ ] Compliance: no cure or treatment wording, no guarantee, no body parts in pain or genital imagery, no clinic or doctor; innuendo stays suggestive, never explicit
+- [ ] Loudness −14 LUFS integrated; the voice clear over the music in every line
+- [ ] Compliance: no cure or treatment wording, no guarantee, no body parts in pain or genital imagery, no clinic or doctor, the education's inside-the-body shots playful and never medical; innuendo stays suggestive, never explicit
 - [ ] Disclaimer: you asked whether the landing page carries it. If not, it is in the caption (never in the narration)
 
 ## References
 
 | File | What it shows |
 |---|---|
-| `references/story.md` | The beats, the prop, the narrator's style, the on-screen words, compliance, lengths |
+| `references/story.md` | The beats, the first-person voice, the education, citing studies, the prop, on-screen words, compliance, lengths |
 | `references/prompts.md` | Character sheets, stills and silent Omni clips: the templates plan.py fills, and why |
 | `references/story-config.md` | Every `story.json` key |
 | `references/sound.md` | Sound effects and music: where from, licences, levels, which effect for which beat |
 | `references/past-animations.md` | Oussama's animated ads (sugar stories, Maral Gel episodes): what was liked or rejected, and why |
-| `references/examples/zakham-story.md` | A full test run (made-up energy product) up to the credit stop |
+| `references/examples/noura-three-spoons.md` | **The main reference.** «ثلاث ملاعق»: a daughter tells her father's story around one mug. Liked by Oussama |
+| `references/examples/um-saud-his-day.md` | «يومه مع السكر»: a wife tells her husband's day hour by hour, every symptom specific |
+| `references/examples/abu-mishari.md` | «أبو مشاري والأكل»: comedy, then the hard moment, told by the man himself |
+| `references/examples/zakham-story.md` | A full test run of this spec (made-up energy product) up to the credit stop, with its studies |
 
 The examples are real work for specific products, or a made-up test product. Copy the pattern, not the product's
 claims: every student's product gets its own facts, angle and proof.
@@ -232,12 +282,15 @@ claims: every student's product gets its own facts, angle and proof.
   shot at the cut; the dissolve then reads as "a moment later".
 - **A screen or label in the clip changes or blurs** (a TV showing the product, the pack's label): use the part before
   it changes.
-- **The narrator adds formal endings** to Gulf words («رجالاً», «واحداً»): the narrator speaks Standard Arabic; reword
-  the line instead of retrying.
+- **A Gulf line comes out with formal endings** («رجالاً», «واحداً»): reword it in plain dialect instead of retrying.
+- **Whisper merges ingredient names** («بيثنعش», «كيوتن»): ⚠️, not ❌. Listen to the line: a dropped letter («جنسن» for
+  «جنسنغ») is a remake.
+- **A study's effect doesn't fit the product:** the CoQ10 review found less fatigue with CoQ10 alone, not in mixes. Mark
+  it `"none"` with why; plan.py then refuses any line that cites it.
 - **The product card's pack looks small:** use a product photo cropped close, with a plain background.
 - **A sticker lands on a face:** give that text its own `"y"`.
 - **"We noticed some unusual activity":** Google's bot check. Stop, tell the student, resume later in smaller batches.
 - **"Flow has no "9:16" option for the current mode/model"** on an image: Flow's vertical-image refusal (step 4). Use
   `"frames": "references"`.
-- **A clip "times out" but Flow made it** (and charged it): see the short-podcast skill's gotcha. Wait until nothing
-  runs, then find it with `flow_assets` before queueing it again.
+- **A clip "times out" but Flow made it** (and charged it): the watcher (step 8) finds it in Flow and saves it. Never
+  queue a timed-out clip again before `flowq.py recover` has looked for it.
