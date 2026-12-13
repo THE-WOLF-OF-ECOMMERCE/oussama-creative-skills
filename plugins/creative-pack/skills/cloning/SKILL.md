@@ -138,18 +138,26 @@ Part B persuades: it answers **"why THIS solution, and why should I trust it?"**
 one per row, in the creator's dialect and addressed like they address the viewer (`references/part-b-script.md`,
 example: `references/examples/part-b-proof.md`):
 1. **Bridge:** continue the creator's last sentence as the same thought, keeping the pain alive.
-2. **Why the usual fixes fail:** what the viewer already tried and why it doesn't last. Never say a medicine or a
-   doctor's treatment doesn't work.
+2. **Why the usual fixes fail:** the quick home fixes the viewer already tried and why they don't last. Home fixes
+   only: never doctors, medicine or treatments.
 3. **Why this works:** what's different, then the mechanism ingredient by ingredient, without the product name yet.
 4. **The product:** its name, what it is, how to use it, and what the viewer will notice (soft wording, no promise).
 5. **Social proof:** the student's proof, word for word. On screen: one `badges` item with the same proof.
 6. **Offer:** COD, delivery, the offer; consistent use if it needs time.
 7. **CTA:** click the link, fill in the form, they'll call you. (6 and 7 can share a line.)
 
+**Two rules for every part B, whoever the creator is:**
+- **No claimed use.** The clone never says or implies that the creator used the product or got a result with it
+  («جربته», «فرق معي», «أنا أستخدمه»), unless the student confirms the creator really used it; then it says only what
+  the creator really got. Don't ask: if the student hasn't said so, the answer is no. An expert may still recommend it
+  with reasons («وهنا أنصح…», c7). A creator telling their own story doesn't recommend it at all: the reasons and the
+  customers' proof carry it (c9 pattern in `references/part-b-script.md`).
+- **Never attack doctors or medicine.** Compare only with quick home fixes (cutting foods, random herbs, home
+  remedies). Never say a doctor, a medicine or a treatment doesn't work or got it wrong, even when part A shows a
+  doctor dismissing the creator, and never tell anyone to stop a treatment.
+
 Read part A's last sentence and line 1 together: they must sound like one person's one thought. Check the lines against
-the compliance rules. Personal testimony (the creator telling their own story)? Their voice never claims they used this
-product and never recommends it from experience: the reasons and the customers' proof carry it (c9 pattern in
-`references/part-b-script.md`). Add up the line lengths: the whole ad stays under 60 s.
+the compliance rules. Add up the line lengths: the whole ad stays under 60 s.
 
 ### 6. Speak and check every line
 ```bash
@@ -238,12 +246,14 @@ Run every check before sending. Fix anything that fails, then check again.
 - [ ] Part B follows the order: bridge → why the usual fixes fail → why this works → product → social proof → offer → CTA, with no symptom recap and no false testimony
 - [ ] Part B answers "why THIS solution?" with concrete reasons (what's different, how it works, what the viewer will notice), not just a description
 - [ ] The social proof is real and from the student, word for word (or the student was told they have none, and part B runs on logic only)
+- [ ] No claimed use: the clone never says or implies the creator used the product, unless the student confirmed they really did
+- [ ] Only quick home fixes are compared: no doctor, medicine or treatment is said to fail or be wrong
 - [ ] Part B shows only the product, its effect or a body render; nobody talks to the camera; no clip twice; no frozen frames
 - [ ] Body renders show how the product works: no guaranteed cure, no medical before/after, nothing discomforting
 - [ ] Audience tag: off unless the student asked for it; when on, it names a group and runs over the whole video
 - [ ] Order button with the pack cutout on the CTA line
 - [ ] All on-screen text rendered by us, in the creator's dialect, proofread; no AI-generated text in clips
-- [ ] Compliance: no cure/treatment claims, no "medicine doesn't work", no discomforting close-ups, the other product never shown or named
+- [ ] Compliance: no cure/treatment claims, no discomforting close-ups, the other product never shown or named
 - [ ] Competitor footage (if any): the student was warned, the shots are transformed and their branding is hidden
 - [ ] Disclaimer: you asked whether the student's landing page carries it. If it doesn't, the disclaimer is in the ad caption you hand over (never in the voice-over).
 

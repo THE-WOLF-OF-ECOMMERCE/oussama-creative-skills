@@ -8,8 +8,8 @@ numbers, the product or its claims. Every student's part B uses that student's o
 - **Creator (part A, ~16 s, Gulf, a man speaking to «يا أخوان»):** five years of colon trouble and panic attacks; the
   doctor told him "no need for an endoscopy, you're fine, it's a nervous colon". He ends on «اللي قاعد أحس فيه يا
   أخوان مو الطبيعي… والله العظيم ما هو طبيعي» ("what I feel isn't normal, I swear it isn't normal").
-- **It's his own story,** so the clone never says he used the product and never recommends it from experience. The
-  reasons and the customers' proof carry part B.
+- **It's his own story,** and the student didn't say he used Digesta, so the clone never says or implies he used it
+  and doesn't recommend it. The reasons and the customers' proof carry part B.
 - **Proof the student gave (test only):** "more than 2,000 orders in the UAE" and "4.8 stars from customer reviews".
 - **Offer:** COD. No time frame was given, so no "two months".
 
@@ -28,8 +28,8 @@ numbers, the product or its claims. Every student's part B uses that student's o
 ## Why each line is written this way
 - **Line 1** repeats his last words («مو طبيعي») so the switch sounds like the same thought, then widens it to "many
   people", which keeps the pain without recapping his symptoms.
-- **Line 2** names what the viewer already tried and gives the *reason* it doesn't last. It never says a medicine or a
-  doctor's treatment fails, even though his doctor appears in part A.
+- **Line 2** names the quick home fixes the viewer already tried and gives the *reason* they don't last. It compares
+  only with home fixes, never with doctors or medicine, even though part A has his doctor telling him he's fine.
 - **Line 3** answers "why this one?" before any ingredient: it works on the digestion, not only the symptom. The
   ingredients come next, each with one job, with «يساعد» (helps), never a cure word.
 - **Line 4** says the name for the first time, how to use it, and what the viewer will notice, in soft words tied to

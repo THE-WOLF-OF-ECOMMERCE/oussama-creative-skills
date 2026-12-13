@@ -29,7 +29,7 @@ Every part B carries social proof. Ask the student once per product, before the 
 | # | Beat | What it says | Never |
 |---|---|---|---|
 | 1 | **Bridge from the problem** | Picks up the creator's last sentence as the same thought and keeps the pain alive | a new topic, "hi", a symptom recap |
-| 2 | **Why the usual fixes fail** | What the viewer already tried (cutting foods, random herbs, quick fixes) and the reason it doesn't last: it eases the moment, not the cause | saying a medicine or a doctor's treatment doesn't work; telling anyone to stop a treatment (the product goes *with* it: «مع علاجك ونظامك», c7) |
+| 2 | **Why the usual fixes fail** | The quick home fixes the viewer already tried (cutting foods, random herbs, home remedies) and the reason they don't last: they ease the moment, not the cause | doctors, medicine or treatments in the comparison at all; saying any of them doesn't work or got it wrong; telling anyone to stop a treatment (the product goes *with* it: «مع علاجك ونظامك», c7) |
 | 3 | **Why this works** (1–2 lines) | What's different: it works on the cause. The mechanism ingredient by ingredient, what each one does, without the product name yet | cure or treatment words, numbers you weren't given |
 | 4 | **The product + what you'll notice** | Its name (first time it's said), what it is, how to use it. What the viewer will notice, said the approved soft way («الفرق يبان مع الاستمرار», c6 «بتلاحظي الفرق بدورتك…») | a promise that a symptom goes away («المشكلة راحت» was rejected) |
 | 5 | **Social proof** | The student's proof, exactly as given («أكثر من ألفين طلب بالإمارات»). On screen: one badge with the same proof, popping in once | invented or rounded numbers, a review the student didn't give, "I tried it" |
@@ -38,10 +38,17 @@ Every part B carries social proof. Ask the student once per product, before the 
 
 Beats 6 and 7 can share one line when part B runs long. Each beat gets its own keyword pill; the proof gets the badge.
 
-**"Why I recommend it" in the creator's voice.** The reasons above *are* the recommendation. A creator speaking as an
-expert giving advice may say «وهنا أنصح…» (c7). A creator telling their **own story** (part A is "I've suffered for
-years…") never recommends from experience: no «أنصح», «جربته», «فرق معي». The customers' proof carries it (c9 pattern
-below).
+## Two rules for every part B (Oussama, 2026-12-13)
+- **No claimed use.** The clone never says or implies that the creator used the product or got a result with it
+  («جربته», «فرق معي», «أنا أستخدمه»), unless the student confirms the creator really used it; then it says only what the
+  creator really got. Don't ask: if the student hasn't said so, the answer is no.
+  - "Why I recommend it" is answered by the reasons above, not by the creator's use. A creator speaking as an expert
+    giving advice may say «وهنا أنصح…» (c7).
+  - A creator telling their **own story** (part A is "I've suffered for years…") doesn't recommend it at all: no
+    «أنصح», «جربته», «فرق معي». The customers' proof carries it (c9 pattern below).
+- **Never attack doctors or medicine.** Beat 2 compares only with quick home fixes. No doctor, medicine or treatment is
+  said to fail or to be wrong, even when part A shows a doctor dismissing the creator (the Digesta creator was told
+  "you're fine, it's a nervous colon"; the clone doesn't pick that up). Never tell anyone to stop a treatment.
 
 ## The switch must not feel forced
 The viewer should not hear where the original ends. What made it work:
@@ -59,8 +66,8 @@ The viewer should not hear where the original ends. What made it work:
 ## Personal testimonies (a creator telling her own story with another product): c9 pattern
 - Keep her struggle (symptoms, what she was told) and cut every sign of her result and of the other product (their
   name, pack, "I'm in my seventh month", belly shots, captions).
-- Her cloned voice **never** says she used the student's product or got a result with it. Permission to clone her voice
-  doesn't make the story true.
+- Her cloned voice **never** says she used the student's product or got a result with it, unless the student confirms
+  she really did. Permission to clone her voice doesn't make the story true.
 - She gives general advice first («ولأي بنت عم تمرّ باللي مرّيت فيه… ما تفقدي الأمل…»), then presents the product
   informatively: what it is, how it works, how to use it, the link. No «أنا جربته», no «أنصح» from her own experience.
 - Her first part B shot stays neutral (not the product in use), so it doesn't read as her using it.
