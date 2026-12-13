@@ -206,5 +206,7 @@ something breaks later, the skill sends them back here.
 - **A new key or tool "doesn't work" right after setup** because the open window started before it. Quit Claude Code
   and VS Code completely and reopen.
 - **flow-mcp inside Desktop, Documents or Downloads** can be blocked by macOS privacy protection. Keep it in `~/flow-mcp`.
+- **A clip times out:** If the [flow-mcp PR](https://github.com/GTAI-1/flow-mcp/pull/61) isn't merged yet, clips that share a title may time out; flowq.py recovers them with no extra credits.
+  <!-- Maintainers: remove this line once GTAI-1/flow-mcp#61 is merged. -->
 - **Paths:** the check also honours `FLOW_MCP_DIR` (flow-mcp somewhere else), `WHISPER_MODEL` (the model somewhere
   else) and `CREATIVE_PACK_BIN` (where the renderers are built).
