@@ -136,6 +136,8 @@ steampunk workshop (Oussama, 2026-12-13: every inside shot in one style, with a 
 
 ## Lengths and cost
 
-6 s is Flow's default length (no `duration` sent). Use 8 s only for an action that needs it (a rope pulled rigid, a walk
-across the room): plan.py sends `duration` then. Omni Flash at 360p cost 4–6 credits a clip in the pack's runs; plan.py
-prices 6 a clip (8 for an 8 s clip), and Flow's own quote is checked against `max_credits` before anything is spent.
+6 s is the default length. Use 8 s only for an action that needs it (a rope pulled rigid, a walk across the room).
+plan.py sends `duration` with every clip, 6 included: flow-mcp sets the length only when it is sent, and Flow keeps the
+last length it was set to (after one 8 s clip its composer stayed on 8 s, 2026-12-13). Omni 1.2 Flash costs 1 credit a
+second at 360p (6 s = 6, 8 s = 8 in the pack's runs) and 3 a second at 720p (flow-mcp's price table), up to 10 s.
+Flow's own quote is checked against `max_credits` before anything is spent.

@@ -314,11 +314,10 @@ claims: every student's product gets its own facts, angle and proof.
 - **"Flow has no "9:16" option for the current mode/model"** (or "1:1") on an image: not a refusal by Flow. Flow's
   December update (2026-12-07) moved the image shape into a menu, and a flow-mcp older than that can't pick any shape.
   doctor.sh shows "flow-mcp … behind": update it (its fix line), then /mcp → flow → Reconnect. "flow-mcp running …
-  old code" means the update is built but the server hasn't restarted yet. Until then, no Flow images:
-  `"frames": "references"` and the student's or the pack's characters.
-- **"Flow has no "10s" option"** (or "8s") on a clip: the same thing for video length. Omni 1.2 Flash's length
-  became a slider (2026-11-21) and an older flow-mcp can't set it (nothing is spent). Update flow-mcp, or make the shot
-  6 s (no `dur`); a beat that needs more becomes two 6 s shots (the zakham test split its 10 s solution shot into the
-  drink and the balloon filling).
+  old code" means the update is built but the server hasn't restarted yet. The updated flow-mcp made a 9:16 image
+  (2026-12-13).
+- **"Flow has no "6s" option"** (or "8s", "10s") on a clip: the same thing for video length. Omni 1.2 Flash's length
+  became a slider (2026-11-21) that an older flow-mcp can't set, and plan.py sends every clip's length (nothing is
+  spent). Update flow-mcp as above: the updated one made an 8 s clip at 8 credits (2026-12-13).
 - **A clip "times out" but Flow made it** (and charged it): the watcher (step 8) finds it in Flow and saves it. Never
   queue a timed-out clip again before `flowq.py recover` has looked for it.

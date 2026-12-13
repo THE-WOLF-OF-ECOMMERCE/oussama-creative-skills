@@ -15,7 +15,7 @@ folder** (where you run the scripts), not to pod.json. `~` and `$VARS` are expan
 | `avatar` | yes | The card used for this podcast, e.g. `host-01`. One per podcast |
 | `product_name` | yes | As it is said in the script. plan.py checks it isn't said before the first `recommend` row |
 | `dialect` | yes | Goes into every Dialogue line, e.g. `Saudi Gulf Arabic` |
-| `quality` | yes | `360p` (≈6 credits a clip) or `720p` (≈12). Ask the student; never pick it for them |
+| `quality` | yes | `360p` (≈6 credits a 6 s clip) or `720p` (≈18). Ask the student; never pick it for them |
 | `delivery` | no | The Performance sentence, the same for every clip. Default: "Calm, warm and sure of himself, like an expert who explains something important to one person he respects." Change it for the whole podcast, never per clip |
 | `length` | no | Target length in seconds, default `[40, 60]` |
 | `download` | no | `"upscaled"` asks Flow for upscaled downloads (paid plans) |
@@ -27,8 +27,7 @@ folder** (where you run the scripts), not to pod.json. `~` and `$VARS` are expan
 | `work` | no | Working folder, default `work/` next to pod.json |
 | `out` | for the edit | The finished video, e.g. `out/zakham-p1-v1.mp4`. The `.srt` goes next to it |
 
-plan.py options: `--clip-len 6` (the length Flow gives each clip; change it only if Flow's clips come out longer or
-shorter) and `--rate 1.9` (Omni's Gulf speaking rate, words a second, pauses included).
+plan.py options: `--clip-len 6` (the length sent to Flow with every clip: 4, 6, 8 or 10) and `--rate 1.9` (Omni's Gulf speaking rate, words a second, pauses included).
 
 ## Edit keys (step 8)
 

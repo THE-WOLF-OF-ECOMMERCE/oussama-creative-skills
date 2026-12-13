@@ -44,7 +44,7 @@ scripts read it in this order: plan.py (planning keys), vo.py (narration), check
 | `beat` | `hook`, `problem`, `attempt` (what they tried, failing), `education` (what the problem is and why), `solution` (the product found and used), `after` (the effect, changed), in that order. Old stories' `product` reads as `solution` |
 | `cast` | Who is in the shot (names from `cast`); `[]` for an education shot inside the body |
 | `inside` | `true` gives the shot the inside-the-body style line. Default: true for an education shot with `"cast": []`; `false` for one that isn't inside the body |
-| `dur` | 6 (Flow's default) or 8 / 10 for an action that needs it. 8 and 10 need an up-to-date flow-mcp ("Flow has no "10s" option" otherwise, SKILL.md Gotchas); two 6 s shots work everywhere |
+| `dur` | 6 (default) or 8 / 10 for an action that needs it; 1 credit a second at 360p. plan.py sends it with every clip (without it Flow keeps the last length it was set to). It needs an up-to-date flow-mcp ("Flow has no "6s" option" otherwise, SKILL.md Gotchas) |
 | `still` | The opening frame: written into the clip prompt, or drawn as the free still with `"frames": "stills"` |
 | `title`, `scene`, `timeline`, `camera` | The clip prompt (`prompts.md`). `camera` defaults to static |
 | `product` | `null`, or the product line: «Product: the matte orange stick sachet … front to the camera.» Only from the solution on; at least one solution clip has it (the product in use) |

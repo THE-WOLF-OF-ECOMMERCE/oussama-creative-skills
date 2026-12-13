@@ -16,7 +16,7 @@ This pack makes short paid ads only. An educational ad is a short ad that explai
 
 | Job | Tool | Defaults |
 |---|---|---|
-| AI images and video clips | Google Flow through the `flow` MCP server (flow-mcp) | Images are free. Video: model "Omni 1.2 Flash", 9:16, 360p, 1 variant, no `duration` (Flow uses its default length), about 6 credits per clip. Model labels change: check the exact name in Flow instead of silently falling back. |
+| AI images and video clips | Google Flow through the `flow` MCP server (flow-mcp) | Images are free. Video: model "Omni 1.2 Flash", 9:16, 360p, 1 variant, `duration` 6 sent every time (without it Flow keeps the last length it was set to), 1 credit a second at 360p (6 per clip; 720p is 3 a second, by flow-mcp's price table). Model labels change: check the exact name in Flow instead of silently falling back. |
 | Voices | Fish Audio, Python SDK `fish-audio-sdk`, key in `FISH_API_KEY`. Optional: Gemini TTS, key in `GEMINI_API_KEY` | Free model `s2.1-pro-free`. Instant clones from 20–40 s of one clean speaker. Library voices for narrators. Fish is the default; Gemini's prebuilt voices are an option for animation narrators, with a style line for the dialect and feeling. |
 | Word timings, voice-line checks | whisper.cpp `whisper-cli`, model `ggml-large-v3-turbo-q5_0` (path in `WHISPER_MODEL`), through `${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/words.py` | `-l ar` for Arabic |
 | Editing, mixing, checks | ffmpeg / ffprobe | 9:16, final −14 LUFS, `+faststart` |

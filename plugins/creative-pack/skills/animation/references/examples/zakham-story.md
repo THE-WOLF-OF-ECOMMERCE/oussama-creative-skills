@@ -103,8 +103,14 @@ Failed jobs cost nothing (they stop before Start generation).
   under «لعيالي»): lowered or moved. Every sound was picked unheard; the student now hears a first mix and approves
   the effects and the music before the final render (`assemble.py --mix`, SKILL.md step 11). Two stickers sat on his
   beard: `"y": 1100`.
-- After the run, flow-mcp was updated to GitHub's latest (25be199). The re-test of what failed (an 8 s clip, a 9:16
-  image, an `asset:` reference to an uploaded image) waits for the Flow server to restart on the new code: until it
-  runs, the 8 s / 10 s and image notes above are what the old version did, not a check of the new one. doctor.sh now
-  shows when the server still runs the old code ("flow-mcp running").
+- After the run, flow-mcp was updated to GitHub's latest (25be199) and everything that had failed was tried again,
+  in a separate test project (2026-12-13, 8 credits):
+  - a 9:16 image of Fahd from his picture: ✅ free, 1530×2720, on-model, no text;
+  - an 8 s clip: ✅ 8.04 s at Flow's quote of 8 credits, every action on time (one small drift: at 3.3-3.6 s the
+    laptop slides to the middle and the coffee cup disappears);
+  - an `asset:` reference to the uploaded picture (`asset:fm-4096d122-ref1.jpeg`) in that clip: ✅ attached.
+
+  The same test showed that Flow keeps the last length it was set to: after the 8 s clip its composer stayed on 8 s,
+  and flow-mcp sets the length only when `duration` is sent. plan.py now sends it with every clip. The server has to
+  restart on the new code (/mcp → flow → Reconnect); doctor.sh shows when it hasn't ("flow-mcp running").
 - Whisper still marks the ingredient lines ⚠️ (merged names) and «لعيالي» heard «العيال»: a listen decides.

@@ -22,7 +22,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from anilib import (BEATS, CURE, FIRST_PERSON, HARD_PROOF, MODEL, NATGEO, NUMBER_WORDS, STUDY_WORDS, VITAMIN_NAME, WPS,
                     YOUNG, P, clip_path, has_any, lines, load_story, norm, shot_len, still_path, uses, word_count)
 
-COST = {"360p": 6, "720p": 12}   # credits for a default (6 s) Omni Flash clip: 360p from the pack's runs, 720p ~2x
+COST = {"360p": 1, "720p": 3}    # Omni 1.2 Flash credits a second up to 10 s (flow-mcp's price table; 360p matches the
+                                 # pack's runs: 6 s = 6, 8 s = 8)
 D = 0.3                          # dissolve between shots (shared rules)
 
 QUALITY = ("Quality / Fidelity Lock: Keep exactly the same stylized 3D animated feature-film rendering, character "
@@ -56,7 +57,7 @@ def inside(s):
 
 
 def cost(d, q):
-    return round(COST[q] * max(1.0, d / 6))
+    return round(COST[q] * d)
 
 
 def words_of(text):
@@ -384,9 +385,10 @@ def main():
             s.get("product") or "Product: no product in this clip.",
             AUDIO.format(sfx=s.get("sfx", "")), STYLE.format(tone=tone),
             ((NEG if who else NEG.replace("No new characters appear.", "No people appear.")) + " " + keep).strip()])
-        sc.update(aspect_ratio="9:16", model=MODEL, resolution=q, variants=1, max_credits=cost(d, q) + 3, prompt=prompt)
-        if d != 6:
-            sc["duration"] = d   # Flow's default length is 6 s; longer only when the action needs it
+        # The length is always sent: without it Flow keeps the last length it was set to (8 s after one 8 s clip,
+        # 2026-12-13), and an 8 s clip still fits a 6 s clip's max_credits at 360p.
+        sc.update(aspect_ratio="9:16", model=MODEL, resolution=q, duration=d, variants=1, max_credits=cost(d, q) + 3,
+                  prompt=prompt)
         clips.append(sc)
         outputs.append(clip_path(cfg, s))
     out_dir = cfg["_dir"]

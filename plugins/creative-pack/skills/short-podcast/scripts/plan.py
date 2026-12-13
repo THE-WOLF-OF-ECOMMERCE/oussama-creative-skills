@@ -10,8 +10,8 @@ It also flags wording Flow's policy check tends to refuse (the CTA's button, for
 wording, and estimates the edit's length at EDIT_S_PER_WORD.
 
 Usage (from the product folder): python3 plan.py podcasts/p1/pod.json [--clip-len 6] [--rate 2.3] [--reword N]
-  --clip-len  seconds of one Omni clip. Flow's default today is 6; if the first clips come back longer or shorter,
-              run plan.py again with their real length before generating the rest.
+  --clip-len  seconds of one Omni clip: 4, 6 (default), 8 or 10, sent to Flow with every clip. Without it Flow keeps
+              the last length it was set to (8 s after one 8 s clip, 2026-12-13).
   --rate      words per second Omni speaks, pauses included. 1.9 = measured on six Gulf Arabic podcast clips of
               Oussama's (1.7-2.1, Nov 2026). Sets how many words fit in one clip (9 in 6 s).
   --reword N  Flow refused line N: print safer wordings for it, to show the student before queueing it again.
@@ -21,8 +21,9 @@ import argparse, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from podlib import BEATS, MODEL, SKILL, P, clip_path, load_avatar, load_pod, norm, read_script, word_count  # noqa: E402
 
-COST = {"360p": 6, "720p": 12}   # credits per default-length clip: 360p from the pack's runs; 720p estimated at ~2x
-CAP = {"360p": 9, "720p": 16}    # max_credits: Flow's quote is read first and a clip quoted above this is skipped
+PER_S = {"360p": 1, "720p": 3}   # Omni 1.2 Flash credits a second up to 10 s (flow-mcp's price table; 360p matches the
+                                 # pack's runs: 6 s = 6, 8 s = 8). max_credits is this + 3: Flow's quote is read first
+                                 # and a clip quoted above it is skipped
 LEAD, TAIL = 0.3, 0.7            # silence before the line / room after it inside each clip
 EDIT_S_PER_WORD = 0.62           # seconds per word in the finished edit, joins included: the real run (2026-12-13)
                                  # had 13 lines, 99 words, 61.8 s; the old words/rate estimate said 55 s
@@ -102,14 +103,18 @@ def main():
     args = ap.parse_args()
     cfg = load_pod(args.pod)
     D, rate = args.clip_len, args.rate
+    if D not in (4, 6, 8, 10):
+        raise SystemExit("--clip-len: Omni makes 4, 6, 8 or 10 s clips")
     max_words = int((D - LEAD - TAIL) * rate)
     rows = read_script(P(cfg["script"]))
     if args.reword:
         sys.exit(reword(rows, args.reword))
     name, av = load_avatar(cfg)
     q = cfg.get("quality")
-    if q not in COST:
+    if q not in PER_S:
         raise SystemExit('pod.json needs "quality": "360p" or "720p". Ask the student which one before planning.')
+    c = round(PER_S[q] * D)
+    cap = c + 3
     male = av["gender"] == "male"
     pr = dict(He="He", he="he", his="his", His="His") if male else dict(He="She", he="she", his="her", His="Her")
     product = cfg.get("product_name", "").strip()
@@ -205,7 +210,7 @@ def main():
         if left:
             raise SystemExit(f"template placeholders not filled: {left}")
         sc = dict(type="video", prompt=txt, first_frame=av["image"], aspect_ratio="9:16", model=MODEL, resolution=q,
-                  variants=1, max_credits=CAP[q])
+                  duration=int(D), variants=1, max_credits=cap)
         if cfg.get("download") == "upscaled":
             sc["download_quality"] = "upscaled"
         scenes.append(sc)
@@ -231,7 +236,7 @@ def main():
         if m.get("beat") not in BEATS:
             say("❌", f"media {m['id']}: beat must be one of {', '.join(BEATS)}")
         p = m["prompt"].strip()
-        sc = dict(type="video", aspect_ratio="9:16", model=MODEL, resolution=q, variants=1, max_credits=CAP[q])
+        sc = dict(type="video", aspect_ratio="9:16", model=MODEL, resolution=q, duration=int(D), variants=1, max_credits=cap)
         if m.get("product"):
             if not cfg.get("show_product"):
                 say("❌", f"media {m['id']} shows the product, but the student didn't ask for it (\"show_product\": true)")
@@ -258,18 +263,17 @@ def main():
 
     # 7. credits
     na, nm = len(scenes), len(mscenes)
-    c = COST[q]
     lines = [f" Short podcast plan: {slug}  ·  avatar {name}  ·  {q}  ·  {D:g} s clips, up to {max_words} words each", ""]
     lines += [" Checks"] + report + ["", " Clips (avatar)", " #   beat       words  speech", *table, ""]
     if media:
         lines += [" Clips (media)"] + [f" {m['id']:<5} {m.get('beat', '?'):<10} {'product' if m.get('product') else ''}  "
                                        f"{m['prompt'][:90]}…" for m in media] + [""]
     lines += [" Credits (estimate: Flow quotes each clip before spending, and skips any clip quoted over "
-              f"{CAP[q]})",
+              f"{cap})",
               f"   avatar clips  {na:>3} × ≈{c} = ≈{na * c}",
               f"   media clips   {nm:>3} × ≈{c} = ≈{nm * c}",
               f"   total         {na + nm:>3} clips ≈ {(na + nm) * c} credits at {q}"
-              + ("" if q == "720p" else f"   (at 720p: ≈{(na + nm) * COST['720p']})"),
+              + ("" if q == "720p" else f"   (at 720p: ≈{(na + nm) * round(PER_S['720p'] * D)})"),
               "", f" Result: {bad} ❌  {warn} ⚠️" + ("   fix the ❌ before showing the estimate" if bad else ""),
               f" Wrote {os.path.relpath(os.path.join(out_dir, 'flow-avatar.json'))} and "
               f"{os.path.relpath(os.path.join(out_dir, 'flow-media.json'))}"]

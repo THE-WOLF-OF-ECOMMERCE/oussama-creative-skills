@@ -93,4 +93,5 @@ Negative constraints: No text overlays. No captions. No subtitles. No logos. No 
 ```
 
 The scene beside it in `flow-avatar.json`: `first_frame` = the avatar image, `aspect_ratio` 9:16, `model` "Omni 1.2
-Flash", `resolution` 360p, `variants` 1, `max_credits` 9. No `duration`: Flow's default is 6 s.
+Flash", `resolution` 360p, `duration` 6, `variants` 1, `max_credits` 9. The length is always sent: without it Flow keeps
+the last length it was set to (8 s after one 8 s clip, 2026-12-13).
