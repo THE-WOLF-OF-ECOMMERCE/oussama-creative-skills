@@ -172,22 +172,30 @@ Result on disk: `creatives/c1/sol-1.mp3 … sol-N.mp3`, all clean.
 ### 7. Part B shots: the product only
 Plan one shot per beat, about one every 3–4 s, never the same clip twice in a video. For a batch, make a product
 library once and reuse it across the videos (as in `references/products/*-broll.md`): it saves most of the credits.
+Make it first, in its own Flow project, and write `broll/<lib>.md` with one row per clip: the shot, the file, the line
+it suits and any drift (`references/examples/digesta-broll.md`).
 Every shot shows **the product** (used, drunk, applied, prepared, its ingredients), **its effect**, or a **body render**
 of how it works. Never the creator or an avatar talking to the camera, never an AI person looking into the lens.
-Prompts and rules: `references/broll-prompts.md`.
+Until the line that names the product, no pack on screen (shared rule): body renders for the bridge and the usual
+fixes, the ingredients alone for the mechanism. Prompts and rules: `references/broll-prompts.md`.
 
 **Body renders** (what happens inside the body: an organ, blood flow, cells) are always allowed in part B, with or
 without the product in frame. Compliance: a render shows how the product works, never a guaranteed cure or a medical
 before/after, and never a discomforting image (swollen veins, genital anatomy, fluids).
 
-- **AI (Flow):** text-to-video, Omni 1.2 Flash, 9:16, 360p, the product photo in `reference_images`, ~6 credits a clip.
-  Say "N clips ≈ M credits" and **wait for the student's go-ahead** before queueing. Copy the downloads into `broll/<set>/`.
+- **AI (Flow):** text-to-video, Omni 1.2 Flash, 9:16, 360p, `duration` 6, `variants` 1, `max_credits` 9, the product
+  photo in `reference_images`, 6 credits a clip. Say "N clips ≈ M credits" and **wait for the student's go-ahead**
+  before queueing. Write the scenes and their `outputs` (`broll/<lib>/NN-<shot>.mp4`) to `broll/flow-<lib>.json`
+  (`references/broll-prompts.md` shows the file), then right after `flow_generate` run in the background
+  `python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/flowq.py" watch broll/flow-<lib>.json`: it saves every clip into
+  `broll/<lib>/`.
 - **Competitor footage:** warn the student first: it's someone else's footage (copyright) and reused ad footage gets
   rejected. Recommend recreating the shot with Flow. If they still want it: only generic action shots with the other
   product and branding hidden, transformed (crop, speed, grade, never mirrored). Command in `references/broll-prompts.md`.
 
 Check every clip frame by frame (`ffmpeg -i clip.mp4 -vf "fps=2,scale=200:-2,tile=8x2" -frames:v 1 sheet.jpg`): the
-product looks right, exactly two hands, no face to the camera, no text.
+product looks right (the front label, the box's top face, the small print), exactly two hands, no face, no text. A face
+that drifts into frame mid-clip: keep the clip only up to that moment (`ffmpeg -t <s>`); remix.py slows it up to 1.8×.
 
 ### 8. Edit
 Write `creatives/c1/remix.json` (every option: `references/remix-config.md`; real configs in `references/examples/`):
@@ -248,7 +256,7 @@ Run every check before sending. Fix anything that fails, then check again.
 - [ ] The social proof is real and from the student, word for word (or the student was told they have none, and part B runs on logic only)
 - [ ] No claimed use: the clone never says or implies the creator used the product, unless the student confirmed they really did
 - [ ] Only quick home fixes are compared: no doctor, medicine or treatment is said to fail or be wrong
-- [ ] Part B shows only the product, its effect or a body render; nobody talks to the camera; no clip twice; no frozen frames
+- [ ] Part B shows only the product, its effect or a body render, and no pack before the line that names it; nobody talks to the camera; no clip twice; no frozen frames
 - [ ] Body renders show how the product works: no guaranteed cure, no medical before/after, nothing discomforting
 - [ ] Audience tag: off unless the student asked for it; when on, it names a group and runs over the whole video
 - [ ] Order button with the pack cutout on the CTA line
@@ -264,6 +272,7 @@ Run every check before sending. Fix anything that fails, then check again.
 | `references/part-a.md` | Choosing the ~20 s, moving the hook, clean joins, covering the other product |
 | `references/part-b-script.md` | Asking for social proof, the part B order, a natural switch, personal testimonies, voice slips |
 | `references/examples/part-b-proof.md` | A full part B in the new order, every beat labelled (test product, test proof) |
+| `references/examples/digesta-broll.md` | A real Flow product library for that part B: 10 clips, what each one is for, the drift found (test product) |
 | `references/broll-prompts.md` | Product-only shots: Flow settings and prompts, competitor footage rules |
 | `references/remix-config.md` | Every remix.json option |
 | `references/examples/c7/` | The first approved remix (fertility tea, Gulf doctor): config and script |
