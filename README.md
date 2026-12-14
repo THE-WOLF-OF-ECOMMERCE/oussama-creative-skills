@@ -80,6 +80,8 @@ The first video of a batch comes to you for approval before Claude makes the res
 
 Then, in `/plugin` → **Installed** → `creative-pack`, choose **Update now**. Background updates work too, once `gh auth setup-git` is done (step 1b).
 
+What's new in each version: [CHANGELOG.md](CHANGELOG.md).
+
 ## What the setup installs
 
 You don't need to do this by hand: `/creative-pack:creative-setup` does it with you. This is the list for reference.
