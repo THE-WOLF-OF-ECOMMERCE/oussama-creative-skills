@@ -295,7 +295,7 @@ Run every check before sending. Fix anything that fails, then check again.
 | `references/pod-config.md` | Every `pod.json` key, for planning and for the edit |
 | `references/past-podcasts.md` | Oussama's five podcasts: layout, length, what was approved or rejected, and why |
 | `references/examples/energy-test.md` | A made-up energy product, 4 ingredients: the plan, then the real run in Flow (credits, drift, the CTA, the length) |
-| `avatars/short-podcast/` | Oussama's avatars, AI-made or used with permission: 24 with cards, plus two-shots, style references and animation characters |
+| `avatars/short-podcast/` | Oussama's avatars, AI-made or used with permission: 24 with cards, plus two-shots and animation characters |
 
 The examples are real work for specific products, or a made-up test product. Copy the pattern, not the product's
 claims: every student's product gets its own facts, angle and proof.

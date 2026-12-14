@@ -53,10 +53,12 @@ These are here too. They don't fit this one-avatar format as a first frame, for 
 |---|---|
 | `two-shot-host-guest01.jpeg`, `expert/expert-podcast-two-shot.jpeg` | Two people at the microphones: this format has one speaker. Good references for a two-person podcast set |
 | `founder/founder-scene.jpeg`, `ugc/ugc-warehouse-man-warehouse.jpeg` | The السكر الأمثل pack is in the frame (in his hands, in the boxes around him). Omni keeps the first frame in every clip, and this format never shows a product in the avatar's clips |
-| `style-refs/ref-01…07.webp` | Screenshots of other podcast channels, with their logos, handles and captions burned in. Oussama kept them for set, framing and caption style (warm wood studio, boom-arm mics, title box on top, white or yellow captions). As a first frame Omni would carry those logos and captions into every clip |
 | `animation/` | 3D cartoon characters, for animated story ads. The master prompt here is for realistic podcast footage |
 
 `animation/anim-03` (a watermarked Vecteezy stock preview with no licence) is not copied.
+
+Oussama's screenshots of other podcast channels are not in the pack either: they show other people's faces, logos and
+handles. What he kept them for, in words: a warm wood studio, boom-arm mics, a title box on top, white or yellow captions.
 
 ## animation/ (from Oussama's notes)
 - anim-01 young Bedouin, brown shemagh and cloak, desert village · anim-02 young man, red shemagh, arms crossed ·
