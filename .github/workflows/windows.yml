@@ -58,3 +58,26 @@ jobs:
         run: python tests/portable_check.py
       - name: Planners end to end (Arabic in, Arabic out)
         run: python tests/offline_test.py
+      - name: Cache the renderer's downloads
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/creative-pack/node
+            ~/.cache/ci-fonts
+          key: render-${{ runner.os }}-${{ hashFiles('plugins/creative-pack/shared/edit-kit/render.py', '.github/scripts/ci_font.py') }}
+          restore-keys: render-${{ runner.os }}-
+      - name: Renderer setup (playwright-core, the CI font)
+        run: |
+          python plugins/creative-pack/shared/edit-kit/render.py setup
+          python .github/scripts/ci_font.py
+      - name: Renderer check
+        run: python plugins/creative-pack/shared/edit-kit/render.py check
+      - name: Overlay gallery against the Mac references
+        run: python tests/render_test.py --out "${{ runner.temp }}/gallery" --refs tests/refs/plex
+      - name: Keep the gallery for a look
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gallery-${{ runner.os }}
+          path: ${{ runner.temp }}/gallery/chrome
+          retention-days: 3
