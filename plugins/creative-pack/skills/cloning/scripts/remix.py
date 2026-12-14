@@ -31,6 +31,8 @@ import json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIT = os.path.normpath(os.path.join(HERE, "..", "..", "..", "shared", "edit-kit"))  # the plugin's shared edit kit
 sys.path.insert(0, KIT)
+import kit  # noqa: E402
+kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 import words  # noqa: E402
 
 SFX = os.path.normpath(os.path.join(HERE, "..", "assets", "sfx"))
@@ -50,7 +52,7 @@ def dur(p):
 def lufs(p, ss=None, t=None):
     """Integrated loudness (LUFS) of a file, or of the stretch [ss, ss+t]."""
     cmd = ["ffmpeg", "-nostats", "-hide_banner"] + (["-ss", f"{ss:.3f}"] if ss else []) + (["-t", f"{t:.3f}"] if t else [])
-    err = subprocess.run(cmd + ["-i", p, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+    err = subprocess.run(cmd + ["-i", p, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
     return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", err)[-1])
 
 
@@ -62,7 +64,7 @@ def ensure_lp2():
 
 
 def main(cfg_path):
-    cfg = json.load(open(cfg_path))
+    cfg = json.load(open(cfg_path, encoding="utf-8"))
     dropped = [k for k in ("blur", "frost", "delogo", "track") if cfg.get(k)]
     if dropped:
         print(f"note: ignoring {', '.join(dropped)}: part A keeps the creator's footage exactly as it is", file=sys.stderr)
@@ -73,7 +75,7 @@ def main(cfg_path):
     W = os.path.join(vd, "work")
     os.makedirs(W, exist_ok=True)
     col = {**dict(pill="#C9545B", button="#F4C77A", button_text="#4A1424"), **cfg.get("colors", {})}
-    lines = [l.strip() for l in open(os.path.join(vd, "solution.txt")) if l.strip()]
+    lines = [l.strip() for l in open(os.path.join(vd, "solution.txt"), encoding="utf-8") if l.strip()]
     parts = [os.path.join(vd, f"sol-{i}.mp3") for i in range(1, len(lines) + 1)]
 
     # 1. voice track for part B
@@ -184,7 +186,7 @@ def main(cfg_path):
             ovsA.append((png(f"acap{k}-{ci}", [dict(k="text", t=txt, x=60, y=cfg.get("a_caption_y", cy), w=960, size=60, color="#FFFFFF", bold=True,
                                                     align="center", outline="#000000", ow=10, shadow=True)]), ch[0][1], b, 0.06))
     spec = os.path.join(W, "ov.json")
-    json.dump({"sections": secs}, open(spec, "w"), ensure_ascii=False)
+    json.dump({"sections": secs}, open(spec, "w", encoding="utf-8"), ensure_ascii=False)
     run([LP2, spec])
 
     # 3. part B video: every shot graded + a slow push-in/out, joined by short dissolves; a clip shorter than its beat

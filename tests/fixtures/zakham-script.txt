@@ -1,0 +1,14 @@
+# Made up for the tests: «زخم» doesn't exist. From skills/short-podcast/references/examples/energy-test.md,
+# cut to 60 s with the CTA wording Flow accepted, so plan.py passes with no ❌.
+hook | للي تخلص طاقته قبل العصر: القهوة ما تعطيك طاقة.
+problem | من وين تجي الطاقة؟ كل خلية فيك مصنع صغير.
+problem | وإذا نقصه معدن أو فيتامين… تصحى تعبان، ويثقل راسك.
+solution | والحل؟ أربع مواد يحتاجها هالمصنع.
+solution | أولها المغنيسيوم: يدخل في صنع الطاقة بكل خلية.
+solution | وفيتامين بي اثنعش يساعد يقلّل التعب والإرهاق.
+solution | والجنسنغ يساعد على النشاط والتركيز.
+solution | والكيو تِن يغذّي محطات الطاقة بالخلية.
+recommend | عشان كذا أنصح بزخم: الأربع مواد هذي بظرف واحد.
+recommend | ظرف بكوب ماي مع فطورك، أربع أسابيع على الأقل.
+recommend | وعليه أكثر من ثلاثة آلاف طلب بالسعودية.
+cta | للي تخلص طاقته قبل العصر: اطلبه من الرابط تحت.

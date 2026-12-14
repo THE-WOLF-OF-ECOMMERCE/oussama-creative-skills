@@ -1,0 +1,12 @@
+{"product_photo": "product.jpg", "quality": "360p",
+ "shots": [
+  {"id": "02-render-cell", "beat": "bridge", "shot": "Body render: a cell's power stations glow dimly",
+   "use": "السطر 1، الجسر: «وش يصير داخل الخلية؟»",
+   "prompt": "Create a vertical 9:16 clean 3D educational animation. One cell whose bean-shaped power stations glow dimly, then flicker. Slow push-in."},
+  {"id": "05-magnesium", "beat": "works", "shot": "Macro: a silver-white mineral crystal turns in warm light",
+   "use": "السطر 3: «المغنيسيوم يدخل في صنع الطاقة»",
+   "prompt": "Create a vertical 9:16 realistic macro shot. A silver-white mineral crystal turns slowly on a dark board in warm side light."},
+  {"id": "07-pour", "beat": "product", "pack": true, "shot": "Hands pour the sachet into a glass of water",
+   "use": "السطر 5: «ظرف بكوب ماي مع فطورك»",
+   "prompt": "Create a vertical 9:16 realistic close-up. Hands tear the sachet from the reference image and pour it into a glass of water on a kitchen counter. Exactly two hands, ten fingers."}
+ ]}

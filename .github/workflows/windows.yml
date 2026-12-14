@@ -1,0 +1,60 @@
+# The pack's checks on a Windows PC like a student's, with the PC's own code page (no UTF-8 mode).
+# Runs on a push to main that changes code (not docs), or by hand. A minutes guard runs first; see
+# .github/scripts/minutes_guard.py. One run at a time: a newer push cancels the run before it.
+name: windows
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "plugins/**"
+      - "!plugins/**/*.md"
+      - "tests/**"
+      - ".github/**"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Run even past this month's limit (600 Windows minutes)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.minutes.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+      - id: minutes
+        run: python3 .github/scripts/minutes_guard.py windows 600
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force }}
+
+  windows:
+    needs: guard
+    if: needs.guard.outputs.run == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Code page
+        run: python -c "import locale, sys; print(sys.version, locale.getpreferredencoding(False), sys.stdout.encoding)"
+      - name: Portability check
+        run: python tests/portable_check.py
+      - name: Planners end to end (Arabic in, Arabic out)
+        run: python tests/offline_test.py

@@ -17,6 +17,9 @@ Usage (from the product folder): python3 plan.py podcasts/p1/pod.json [--clip-le
   --reword N  Flow refused line N: print safer wordings for it, to show the student before queueing it again.
 """
 import argparse, json, os, re, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared", "edit-kit"))
+import kit  # noqa: E402
+kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from podlib import BEATS, MODEL, SKILL, P, clip_path, load_avatar, load_pod, norm, read_script, word_count  # noqa: E402
@@ -221,7 +224,7 @@ def main():
     json.dump({"project": f"{slug}-avatar", "scenes": scenes,
                "outputs": [os.path.abspath(clip_path(cfg["clips"], i)) for i in range(1, len(scenes) + 1)],
                "lines": [t for _, t in rows]},
-              open(os.path.join(out_dir, "flow-avatar.json"), "w"), ensure_ascii=False, indent=1)
+              open(os.path.join(out_dir, "flow-avatar.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if len(set(sc["prompt"].split("Dialogue:")[0] for sc in scenes)) == 1:
         say("✅", f"one avatar ({name}), one voice line, one delivery and one first frame in all {len(scenes)} clips")
 
@@ -254,10 +257,10 @@ def main():
         if cfg.get("download") == "upscaled":
             sc["download_quality"] = "upscaled"
         mscenes.append(sc)
-    mdir = cfg.get("media_dir", os.path.join(os.path.dirname(cfg["clips"].rstrip("/")), "media"))
+    mdir = cfg.get("media_dir", os.path.join(os.path.dirname(cfg["clips"].rstrip("/\\")), "media"))
     json.dump({"project": f"{slug}-media", "scenes": mscenes,
                "outputs": [os.path.abspath(os.path.join(P(mdir), f"{m['id']}.mp4")) for m in media]},
-              open(os.path.join(out_dir, "flow-media.json"), "w"), ensure_ascii=False, indent=1)
+              open(os.path.join(out_dir, "flow-media.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if media and not any(m.get("beat") == "hook" for m in media):
         say("⚠️", "no hook image: the hook needs a picture of the problem that supports the shocking fact")
 
@@ -275,10 +278,10 @@ def main():
               f"   total         {na + nm:>3} clips ≈ {(na + nm) * c} credits at {q}"
               + ("" if q == "720p" else f"   (at 720p: ≈{(na + nm) * round(PER_S['720p'] * D)})"),
               "", f" Result: {bad} ❌  {warn} ⚠️" + ("   fix the ❌ before showing the estimate" if bad else ""),
-              f" Wrote {os.path.relpath(os.path.join(out_dir, 'flow-avatar.json'))} and "
-              f"{os.path.relpath(os.path.join(out_dir, 'flow-media.json'))}"]
+              f" Wrote {kit.rel(os.path.join(out_dir, 'flow-avatar.json'))} and "
+              f"{kit.rel(os.path.join(out_dir, 'flow-media.json'))}"]
     text = "\n".join(lines)
-    open(os.path.join(out_dir, "plan.txt"), "w").write(text + "\n")
+    open(os.path.join(out_dir, "plan.txt"), "w", encoding="utf-8").write(text + "\n")
     print(text)
     sys.exit(1 if bad else 0)
 

@@ -6,6 +6,9 @@ Prints the speech spans and the pauses. Also importable: spans(path) -> [(start,
 The band-passed copy is written next to the input as <name>-bp.wav.
 """
 import sys, wave, array, math, os, subprocess
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared", "edit-kit"))
+import kit  # noqa: E402
+kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 
 HOP = 0.01  # 10 ms frames
 

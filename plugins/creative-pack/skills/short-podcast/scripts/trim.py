@@ -15,6 +15,9 @@ consonant inside a word (the «ق» of «الطاقة» looked like a gap and cu
 It reads the length of the last edit from work/timeline.json, so run assemble.py first.
 """
 import argparse, array, difflib, json, math, os, re, shutil, subprocess, sys, tempfile
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared", "edit-kit"))
+import kit  # noqa: E402
+kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from podlib import KIT, P, clip_path, compare, load_pod, norm_words, read_script  # noqa: E402
@@ -131,7 +134,7 @@ def main():
     tl = os.path.join(work, "timeline.json")
     if not os.path.isfile(tl):
         raise SystemExit("run assemble.py first: trim.py reads the edit's length from work/timeline.json")
-    total = json.load(open(tl))["total"]
+    total = json.load(open(tl, encoding="utf-8"))["total"]
     lo, hi = cfg.get("length", [40, 60])
     target = a.to or hi - 0.3
     need = total - target
@@ -189,9 +192,9 @@ def main():
     script = P(cfg["script"])
     shutil.copyfile(script, script + ".bak")
     shutil.copyfile(a.pod, a.pod + ".bak")
-    raw = open(script).read().splitlines()
+    raw = open(script, encoding="utf-8").read().splitlines()
     rowpos = [i for i, l in enumerate(raw) if "|" in l and not l.lstrip().startswith("#")]
-    pod = json.load(open(a.pod))
+    pod = json.load(open(a.pod, encoding="utf-8"))
     pod.setdefault("caps", {})
     for n in lines:
         if not found.get(n):
@@ -205,8 +208,8 @@ def main():
         raw[rowpos[n - 1]] = f"{beat} | {kept}"
         pod["caps"][str(n)] = cut
         print(f"  line {n}: «{kept}» (clip cut at {cut:.2f} s)")
-    open(script, "w").write("\n".join(raw) + "\n")
-    json.dump(pod, open(a.pod, "w"), ensure_ascii=False, indent=1)
+    open(script, "w", encoding="utf-8").write("\n".join(raw) + "\n")
+    json.dump(pod, open(a.pod, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f" Applied (copies kept: {os.path.basename(script)}.bak, {os.path.basename(a.pod)}.bak). Run assemble.py again.")
     return 0
 

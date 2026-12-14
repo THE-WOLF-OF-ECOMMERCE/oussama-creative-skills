@@ -7,6 +7,9 @@ Each line: [start-end] text. A new line starts after a pause of 0.6 s or more, o
 Whisper model: WHISPER_MODEL, or flow-mcp's default models folder.
 """
 import json, os, subprocess, sys, tempfile
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared", "edit-kit"))
+import kit  # noqa: E402
+kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 
 MODEL = os.environ.get("WHISPER_MODEL") or os.path.expanduser("~/.flow-mcp/models/ggml-large-v3-turbo-q5_0.bin")
 HALLUCINATIONS = ("ترجمة", "نانسي", "اشتركوا", "القناة", "موسيقى")  # whisper's classic Arabic filler on silence
@@ -23,7 +26,7 @@ def main(src):
     prefix = os.path.join(tx, name + "w")
     subprocess.run(["whisper-cli", "-m", MODEL, "-l", "ar", "-ml", "1", "-sow", "-oj", "-of", prefix, "-f", wav, "-np"],
                    check=True, capture_output=True)
-    data = json.load(open(prefix + ".json"))
+    data = json.load(open(prefix + ".json", encoding="utf-8"))
     ws = [(s["text"].strip(), s["offsets"]["from"] / 1000, s["offsets"]["to"] / 1000)
           for s in data["transcription"] if s["text"].strip()]
     lines, cur = [], []
@@ -39,7 +42,7 @@ def main(src):
         text = " ".join(w for w, _, _ in ln)
         flag = "  (whisper filler?)" if any(h in text for h in HALLUCINATIONS) else ""
         out.append(f"[{ln[0][1]:6.2f}-{ln[-1][2]:6.2f}] {text}{flag}")
-    open(os.path.join(tx, name + ".txt"), "w").write("\n".join(out) + "\n")
+    open(os.path.join(tx, name + ".txt"), "w", encoding="utf-8").write("\n".join(out) + "\n")
     print("\n".join(out))
     print(f"\n{len(ws)} words, {ws[-1][2] if ws else 0:.1f} s of speech -> {prefix}.json")
 

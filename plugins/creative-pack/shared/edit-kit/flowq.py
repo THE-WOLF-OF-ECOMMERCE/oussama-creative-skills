@@ -27,6 +27,8 @@ import argparse, difflib, json, os, re, shutil, sys, time, urllib.error, urllib.
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import kit  # noqa: E402
+kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 API = os.environ.get("FLOW_MCP_URL", "http://127.0.0.1:8787")
 TOKEN_FILE = os.path.expanduser(os.environ.get("FLOW_MCP_TOKEN_FILE", "~/.flow-mcp/token"))
 SEEN_FILE = os.path.expanduser("~/.cache/creative-pack/flowq-seen.json")   # when each running job was first seen
@@ -45,7 +47,7 @@ class FlowDown(Exception):
 
 def api(method, args=None, timeout=60):
     try:
-        token = open(TOKEN_FILE).read().strip()
+        token = open(TOKEN_FILE, encoding="utf-8").read().strip()
     except OSError:
         raise FlowDown("flow-mcp has never run on this Mac (no ~/.flow-mcp/token). Run /creative-pack:creative-setup.")
     req = urllib.request.Request(f"{API}/api/{method}", data=json.dumps(args or {}).encode(), method="POST",
@@ -71,7 +73,7 @@ def say(msg):
 
 # --- matching a queue job to its scene ------------------------------------------------------------------------------
 def load_flow(path):
-    d = json.load(open(path))
+    d = json.load(open(path, encoding="utf-8"))
     n = len(d["scenes"])
     outs = d.get("outputs")
     if not outs or len(outs) != n:
@@ -94,7 +96,7 @@ def project_jobs(flow, status):
     proj = flow["project"]
     out = {}
     for j in status.get("jobs", []):
-        if os.path.basename((j.get("project") or "").rstrip("/")) != proj:
+        if os.path.basename((j.get("project") or "").rstrip("/\\")) != proj:
             continue
         i = scene_of(j, flow)
         if i is not None:
@@ -138,7 +140,7 @@ def says(path, line):
 def seen_running(jobs):
     """Minutes each running job has been seen running (across runs of this script)."""
     try:
-        seen = json.load(open(SEEN_FILE))
+        seen = json.load(open(SEEN_FILE, encoding="utf-8"))
     except (OSError, ValueError):
         seen = {}
     now = time.time()
@@ -147,7 +149,7 @@ def seen_running(jobs):
     for k in running:
         seen.setdefault(k, now)
     os.makedirs(os.path.dirname(SEEN_FILE), exist_ok=True)
-    json.dump(seen, open(SEEN_FILE, "w"))
+    json.dump(seen, open(SEEN_FILE, "w", encoding="utf-8"))
     return {k: (now - v) / 60 for k, v in seen.items()}
 
 
@@ -227,7 +229,7 @@ def cmd_check(_):
     for j in jobs:
         if j.get("status") == "running":
             m = mins.get(j["id"], 0)
-            where = os.path.basename((j.get("project") or "").rstrip("/"))
+            where = os.path.basename((j.get("project") or "").rstrip("/\\"))
             if m >= STUCK_MIN:
                 say(f"❌ flow-mcp is stuck: {where} {j.get('scene')} has been running for {m:.0f} min. {RECONNECT}")
                 return 3

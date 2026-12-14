@@ -4,6 +4,7 @@ Tools every skill in the pack can use. Skills call them through `${CLAUDE_PLUGIN
 
 | File | What it does |
 |---|---|
+| `kit.py` | What every script needs to run the same on a Mac and on Windows. `kit.setup()`, first thing in every script: UTF-8 output (a Windows console prints in its own code page otherwise, and the first Arabic word crashes it) and the pack's tool folders on PATH. Also `concat_path()` for ffconcat lists and `rel()` for printed paths. Every text file is opened with `encoding="utf-8"`: `tests/portable_check.py` in the repo flags any that isn't. |
 | `words.py` | Word timings for a clip. It runs whisper.cpp, then places the known script words onto whisper's timing, so dialect spellings don't break it. `align(clip, line)` → `[(word, start, end)]`. The model path comes from `WHISPER_MODEL`. |
 | `caption.swift` | Karaoke caption PNGs: one line in a yellow box, spoken words in black, the rest dimmed. Thmanyah Sans, right to left. The colours can be changed. |
 | `card.swift` | Full-frame 1080×1920 cards and overlays: paper or grid cards, keyword labels, circle "bubble" images, sticker words, framed b-roll. |

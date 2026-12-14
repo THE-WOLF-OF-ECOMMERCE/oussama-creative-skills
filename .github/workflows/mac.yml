@@ -1,0 +1,47 @@
+# The same checks on a Mac. By hand only: a macOS minute costs about six Windows minutes.
+# A minutes guard runs first; see .github/scripts/minutes_guard.py.
+name: mac
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Run even past this month's limit (60 macOS minutes)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: mac
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.minutes.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+      - id: minutes
+        run: python3 .github/scripts/minutes_guard.py macos 60
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force }}
+
+  mac:
+    needs: guard
+    if: needs.guard.outputs.run == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Portability check
+        run: python3 tests/portable_check.py
+      - name: Planners end to end (Arabic in, Arabic out)
+        run: python3 tests/offline_test.py

@@ -12,6 +12,9 @@ as if talking, no warped hands, no extra people, adults who look adult.
 Usage (from the product folder): python3 check_clips.py stories/s1/story.json
 """
 import os, re, subprocess, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared", "edit-kit"))
+import kit  # noqa: E402
+kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from anilib import clip_path, dur, folder, heard, load_story, run, uses
@@ -20,7 +23,7 @@ from anilib import clip_path, dur, folder, heard, load_story, run, uses
 def cuts(path, thr=0.32):
     """Times (s) where the picture jumps: ffmpeg's scene score above thr."""
     err = subprocess.run(["ffmpeg", "-i", path, "-vf", f"select='gt(scene,{thr})',showinfo", "-an", "-f", "null", "-"],
-                         capture_output=True, text=True).stderr
+                         capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
     return [float(x) for x in re.findall(r"pts_time:([\d.]+)", err)]
 
 

@@ -18,6 +18,9 @@ one say the story's first line. A calm, flat first-person voice with no music wa
 Keys (environment): FISH_API_KEY for Fish voices, the default; GEMINI_API_KEY for Gemini voices, optional.
 """
 import argparse, os, re, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared", "edit-kit"))
+import kit  # noqa: E402
+kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from anilib import compare, folder, heard, lines, load_story, speech_span, word_count  # noqa: E402

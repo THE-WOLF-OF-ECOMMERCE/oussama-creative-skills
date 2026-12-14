@@ -14,4 +14,6 @@ This file loads only when someone works inside this repo. Students who install t
 - Don't copy third-party skills (HyperFrames or others) into the repo. List them in the README as prerequisites.
 - No video or audio files in git. Describe reference results in text instead of committing them.
 - Swift binaries are built on each student's Mac by `shared/edit-kit/build.sh`. They are never committed.
+- Every script must run on Windows too (most students use it). Start each script with `kit.setup()` (`shared/edit-kit/kit.py`), open every text file with `encoding="utf-8"`, and run commands that print text with `encoding="utf-8", errors="replace"`.
+- Before committing code, run `python3 tests/portable_check.py` and `python3 tests/offline_test.py`. CI runs both on Windows on every push to main that changes code (`.github/workflows/windows.yml`); the Mac workflow runs by hand only. A minutes guard skips the job past 600 Windows or 60 macOS minutes a month.
 - Before pushing, run `claude plugin validate .` and `claude plugin validate ./plugins/creative-pack`.

@@ -8,6 +8,10 @@ Only CC0 and CC BY are kept (no NC, no ND, no SA). Every file gets a line in <fo
 be credited where the ad is published (put the line in the ad's caption). Listen to each one before using it.
 """
 import argparse, json, os, re, urllib.parse, urllib.request
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared", "edit-kit"))
+import kit  # noqa: E402
+kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 
 API = "https://api.openverse.org/v1/audio/"
 
@@ -40,7 +44,7 @@ def main():
     slug = re.sub(r"[^a-z0-9]+", "-", a.query.lower()).strip("-")[:24] or "sound"
     credits = os.path.join(a.folder, "CREDITS.md")
     if not os.path.isfile(credits):
-        open(credits, "w").write("# Sound credits\n\nCC BY sounds must be credited where the ad is published.\n\n")
+        open(credits, "w", encoding="utf-8").write("# Sound credits\n\nCC BY sounds must be credited where the ad is published.\n\n")
     n = 0
     for r, d in ok:
         if n >= a.n:
@@ -58,7 +62,7 @@ def main():
             continue
         open(path, "wb").write(data)
         credit = r.get("attribution") or f"\"{r.get('title')}\" ({r['license'].upper()})"
-        open(credits, "a").write(f"- `{name}`: {credit} Source: {r.get('foreign_landing_url') or r['url']}\n")
+        open(credits, "a", encoding="utf-8").write(f"- `{name}`: {credit} Source: {r.get('foreign_landing_url') or r['url']}\n")
         print(f"  {name:28s} {d:6.1f} s  {r['license'].upper():4s}  {r.get('title', '')[:60]}")
         n += 1
     print(f"\n {n} file(s) in {a.folder}; credits in {credits}")

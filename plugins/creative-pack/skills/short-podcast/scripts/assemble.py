@@ -17,6 +17,9 @@ clips is compared. Options for pod.json: references/pod-config.md.
 Usage (from the product folder): python3 assemble.py podcasts/p1/pod.json
 """
 import json, os, re, subprocess, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared", "edit-kit"))
+import kit  # noqa: E402
+kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from podlib import KIT, P, clip_path, compare, dur, load_pod, lufs, norm, read_script, run  # noqa: E402
@@ -257,7 +260,7 @@ def main(pod):
             secs.append(dict(out=icon, W=200, H=200, bg="#00000000",
                              els=[dict(k="icon", name="cart.fill", x=20, y=20, size=160, color=col["pill"])]))
     spec = os.path.join(work, "overlays.json")
-    json.dump({"sections": secs}, open(spec, "w"), ensure_ascii=False)
+    json.dump({"sections": secs}, open(spec, "w", encoding="utf-8"), ensure_ascii=False)
     run([LP2, spec])
     if cta:
         run([CTA_BIN, work, icon, cta.get("name", cfg.get("product_name", "")), cta.get("button", "اطلب الآن"),
@@ -301,12 +304,12 @@ def main(pod):
             if cspec.get(key):
                 cs[key] = cspec[key]
         cjson = os.path.join(work, "captions.json")
-        json.dump(cs, open(cjson, "w"), ensure_ascii=False)
+        json.dump(cs, open(cjson, "w", encoding="utf-8"), ensure_ascii=False)
         run([CAP_BIN, cjson])
         # timeline of states and blanks, snapped to frames
         lines, t = ["ffconcat version 1.0"], 0.0
         def put(path, d):
-            lines.extend([f"file '{path}'", f"duration {d:.4f}"])
+            lines.extend([f"file {kit.concat_path(path)}", f"duration {d:.4f}"])
         snap = lambda x: round(x * FPS) / FPS
         for k, e in enumerate(events):
             a, b = snap(e[0]), snap(e[1])
@@ -320,9 +323,9 @@ def main(pod):
             t = b
         if total > t:
             put(blank, total - t)
-        lines.append(f"file '{blank}'")
+        lines.append(f"file {kit.concat_path(blank)}")
         capcat = os.path.join(work, "captions.ffconcat")
-        open(capcat, "w").write("\n".join(lines) + "\n")
+        open(capcat, "w", encoding="utf-8").write("\n".join(lines) + "\n")
         # .srt next to the video, one cue per caption line
         srt, n = [], 0
         for k, e in enumerate(events):
@@ -422,7 +425,7 @@ def main(pod):
     run(["ffmpeg", "-v", "error", "-y", "-i", vid, "-i", fin, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac",
          "-b:a", "192k", "-ar", "48000", "-t", f"{total:.3f}", "-movflags", "+faststart", out])
     if events:
-        open(os.path.splitext(out)[0] + ".srt", "w").write("\n".join(srt))
+        open(os.path.splitext(out)[0] + ".srt", "w", encoding="utf-8").write("\n".join(srt))
 
     # 8. checks: each clip's stretch whisper-checked against its line; loudness of the clips ---------------------------
     print("\n Check: every line in the final video")
@@ -447,10 +450,10 @@ def main(pod):
           f"{', over 1 LU: check the loud and quiet lines' if spread > 1.0 else ''})")
     print(f" FINAL {out}  {total:.2f} s, {len(clips)} lines, {len(media)} cut-ins")
     json.dump({"total": round(total, 2), "lines": [round(ws[0][1], 2) if ws else None for ws in out_words]},
-              open(os.path.join(work, "timeline.json"), "w"))
+              open(os.path.join(work, "timeline.json"), "w", encoding="utf-8"))
     lo, hi = cfg.get("length", [40, 60])
     if total > hi:
-        print(f" WARNING: {total:.1f} s is over {hi} s. Run trim.py {os.path.relpath(pod)}: it shortens problem and "
+        print(f" WARNING: {total:.1f} s is over {hi} s. Run trim.py {kit.rel(pod)}: it shortens problem and "
               "solution lines at a pause, with the clips you have. Never cut the spoken proof or the CTA, never speed up.")
     elif total < lo:
         print(f" WARNING: {total:.1f} s is under {lo} s: add a line to the education.")

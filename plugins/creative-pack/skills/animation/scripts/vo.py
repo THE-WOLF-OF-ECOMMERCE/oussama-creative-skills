@@ -13,6 +13,9 @@ sets the dialect and the feeling. There is no default: the character's voice is 
 the voice's real pace in words a second: put it in "narrator": {"wps"} for plan.py.
 """
 import argparse, os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared", "edit-kit"))
+import kit  # noqa: E402
+kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from anilib import compare, heard, line_path, lines, load_story, shot_len, speech_span, word_count

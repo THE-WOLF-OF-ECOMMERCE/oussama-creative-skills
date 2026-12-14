@@ -17,6 +17,9 @@ and prints the credits. Fix every ❌ and run it again.
 Usage (from the product folder): python3 plan.py stories/s1/story.json
 """
 import argparse, json, os, re, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared", "edit-kit"))
+import kit  # noqa: E402
+kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from anilib import (BEATS, CURE, FIRST_PERSON, HARD_PROOF, MODEL, NATGEO, NUMBER_WORDS, STUDY_WORDS, VITAMIN_NAME, WPS,
@@ -394,10 +397,10 @@ def main():
     out_dir = cfg["_dir"]
     if stills:
         json.dump(dict(project=f"{cfg['name']}-stills", scenes=stills),
-                  open(os.path.join(out_dir, "flow-stills.json"), "w"), ensure_ascii=False, indent=1)
+                  open(os.path.join(out_dir, "flow-stills.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     # "outputs": where flowq.py watch saves each finished clip (shared/edit-kit/flowq.py)
     json.dump(dict(project=f"{cfg['name']}-clips", scenes=clips, outputs=outputs),
-              open(os.path.join(out_dir, "flow-clips.json"), "w"), ensure_ascii=False, indent=1)
+              open(os.path.join(out_dir, "flow-clips.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
     # 5. credits ----------------------------------------------------------------------------------------------------
     c = sum(cost(int(s.get("dur", 6)), q) for s in cfg["shots"] if not s.get("card"))

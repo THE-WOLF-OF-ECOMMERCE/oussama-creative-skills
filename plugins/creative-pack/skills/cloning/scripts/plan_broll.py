@@ -25,6 +25,9 @@ Usage (from the product folder): python3 plan_broll.py broll/<lib>-shots.json
 Exit 0: plan written (or nothing left to make). Exit 1: a ❌ to fix first; no plan file is written.
 """
 import json, os, re, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared", "edit-kit"))
+import kit  # noqa: E402
+kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 
 MODEL = "Omni 1.2 Flash"
 PER_S = {"360p": 1, "720p": 3}   # Omni 1.2 Flash credits a second up to 10 s (flow-mcp's price table); max_credits is
@@ -165,9 +168,9 @@ def main():
                   + (f" (≈{sum(sc['duration'] for sc in scenes) * PER_S['720p']} at 720p)" if q == "360p" else "")
                   + f"; each is skipped if Flow quotes more than its max_credits. {done} already on disk.",
                   f" Result: {bad} ❌  {warn} ⚠️",
-                  f" Wrote {os.path.relpath(plan_file)} (project {project}). After the student's go-ahead:",
+                  f" Wrote {kit.rel(plan_file)} (project {project}). After the student's go-ahead:",
                   f"   flow_new_project «{project}» → flow_generate with the file's project and scenes →",
-                  f"   python3 \"${{CLAUDE_PLUGIN_ROOT}}/shared/edit-kit/flowq.py\" watch {os.path.relpath(plan_file)}"]
+                  f"   python3 \"${{CLAUDE_PLUGIN_ROOT}}/shared/edit-kit/flowq.py\" watch {kit.rel(plan_file)}"]
 
     note = os.path.join(bdir, f"{lib}.md")
     old = open(note, encoding="utf-8").read() if os.path.isfile(note) else ""
@@ -182,7 +185,7 @@ def main():
         else:                                          # rows go under the table, above any notes after it
             body[last + 1:last + 1] = new_rows
         open(note, "w", encoding="utf-8").write("\n".join(body) + "\n")
-        lines.append(f" {os.path.relpath(note)}: {len(new_rows)} row(s) added; write each clip's drift after the frame check.")
+        lines.append(f" {kit.rel(note)}: {len(new_rows)} row(s) added; write each clip's drift after the frame check.")
     print("\n".join(lines))
     sys.exit(1 if bad else 0)
 

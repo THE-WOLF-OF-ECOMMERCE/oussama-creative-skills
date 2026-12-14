@@ -2,6 +2,10 @@
 about 165 Hz; Omni sometimes lifts it on a surprised or hurried line. Pure Python. Also importable: median_f0(wav, a, b).
 """
 import statistics, sys, wave, array
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared", "edit-kit"))
+import kit  # noqa: E402
+kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 
 
 def _samples(path):

@@ -24,7 +24,7 @@ def whisper_words(path):
     out = os.path.join(d, "w")
     subprocess.run(["whisper-cli", "-m", MODEL, "-l", "ar", "-ml", "1", "-sow", "-oj", "-of", out, "-f", wav, "-np"],
                    check=True, capture_output=True)
-    data = json.load(open(out + ".json"))
+    data = json.load(open(out + ".json", encoding="utf-8"))
     words = []
     for seg in data["transcription"]:
         t = seg["text"].strip()

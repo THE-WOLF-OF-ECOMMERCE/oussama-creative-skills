@@ -10,6 +10,9 @@ clip. Look at it for a changed face, outfit or set, a different framing, a produ
 Usage (from the product folder): python3 check_clips.py podcasts/p1/pod.json
 """
 import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared", "edit-kit"))
+import kit  # noqa: E402
+kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from podlib import KIT, P, clip_path, compare, dur, load_avatar, load_pod, read_script, run  # noqa: E402
@@ -95,7 +98,7 @@ def main(pod):
         else:
             run(["ffmpeg", "-v", "error", "-y", *sum([["-i", r] for r in rows_png], []), "-filter_complex",
                  "".join(f"[{k}]" for k in range(len(rows_png))) + f"vstack={len(rows_png)}", "-q:v", "3", sheet])
-        print(f"\n Sheet: {os.path.relpath(sheet)}  (avatar | 25% | 50% | 85% of each clip)")
+        print(f"\n Sheet: {kit.rel(sheet)}  (avatar | 25% | 50% | 85% of each clip)")
     print(f" Result: {bad} ❌  {warn} ⚠️\n")
     sys.exit(1 if bad else 0)
 

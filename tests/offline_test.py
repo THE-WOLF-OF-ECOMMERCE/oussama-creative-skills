@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Runs the pack's three planners end to end on made-up inputs. Offline and free: no Flow, no Fish, no credits.
+
+It proves that Arabic goes in and comes out unchanged whatever the PC's code page is. CI runs it on Windows, and it
+runs on a Mac too. The planners read the student's Arabic lines, print a report full of Arabic and symbols through a
+pipe (the way Claude Code reads it), and write the JSON that flow-mcp reads. The product folder has an Arabic name
+with a space, as a student's often does.
+
+  python3 tests/offline_test.py          exit 0 when every check passes; one line per check either way
+
+The inputs are in tests/fixtures/: «زخم» is made up (skills/short-podcast/references/examples/energy-test.md).
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PACK = os.path.join(ROOT, "plugins", "creative-pack")
+FIX = os.path.join(ROOT, "tests", "fixtures")
+AVATARS = os.path.join(PACK, "skills", "short-podcast", "avatars", "short-podcast")
+sys.path.insert(0, os.path.join(PACK, "shared", "edit-kit"))
+import kit  # noqa: E402
+
+kit.setup()
+failed = []
+
+
+def check(ok, what):
+    print(("PASS  " if ok else "FAIL  ") + what)
+    if not ok:
+        failed.append(what)
+    return ok
+
+
+def env():
+    """The student's PC as it is: no UTF-8 mode. On a Mac, a cp1252 pipe stands in for a Windows one."""
+    e = {k: v for k, v in os.environ.items() if k not in ("PYTHONIOENCODING", "PYTHONUTF8")}
+    e["PYTHONUTF8"] = "0"   # Python 3.15 turns UTF-8 mode on by default; students may run an older one
+    if not kit.WINDOWS:
+        e["PYTHONIOENCODING"] = "cp1252"
+    return e
+
+
+def run(script, *args, cwd):
+    r = subprocess.run([sys.executable, os.path.join(PACK, script), *args], cwd=cwd, env=env(), capture_output=True)
+    try:
+        out = r.stdout.decode("utf-8")
+        utf8 = True
+    except UnicodeDecodeError:
+        out, utf8 = r.stdout.decode("utf-8", "replace"), False
+    name = "/".join(script.split("/")[1::2])   # skills/short-podcast/scripts/plan.py -> short-podcast/plan.py
+    check(r.returncode == 0, f"{name}: exit 0 (got {r.returncode})"
+          + ("" if r.returncode == 0 else "\n" + r.stderr.decode("utf-8", "replace")[-1500:] + out[-1500:]))
+    check(utf8, f"{name}: prints UTF-8")
+    check("✅" in out and "❌" not in out.split("Result")[0], f"{name}: report has ✅ and no ❌")
+    return out
+
+
+def load(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def lines_of(path):
+    with open(path, encoding="utf-8") as f:
+        return [ln.split("|", 1)[1].strip() for ln in f if ln.strip() and not ln.startswith("#")]
+
+
+def short_podcast(root):
+    d = os.path.join(root, "podcasts", "p1")
+    os.makedirs(d)
+    shutil.copy(os.path.join(FIX, "zakham-script.txt"), os.path.join(d, "script.txt"))
+    pod = {"name": "zakham-p1", "script": "podcasts/p1/script.txt", "avatars": os.path.join(AVATARS, "avatars.json"),
+           "avatar": "host-01", "product_name": "زخم", "dialect": "Saudi Gulf Arabic", "quality": "360p",
+           "media_plan": [{"id": "m01", "beat": "hook", "prompt": "Premium stylized 3D explainer animation: a cup of "
+                           "Arabic coffee, dark spheres cover the glowing lights of a brain. Slow push-in."}],
+           "clips": "podcasts/p1/clips"}
+    with open(os.path.join(d, "pod.json"), "w", encoding="utf-8") as f:
+        json.dump(pod, f, ensure_ascii=False, indent=1)
+    out = run("skills/short-podcast/scripts/plan.py", os.path.join("podcasts", "p1", "pod.json"), cwd=root)
+    plan = load(os.path.join(d, "flow-avatar.json"))
+    lines = lines_of(os.path.join(FIX, "zakham-script.txt"))
+    check(len(plan["scenes"]) == len(lines), f"short-podcast: {len(lines)} avatar clips planned")
+    lost = [ln for ln, sc in zip(lines, plan["scenes"]) if f'"{ln}"' not in sc["prompt"]]
+    check(not lost, "short-podcast: every Arabic line reaches its Flow prompt exactly" + (f": lost {lost}" if lost else ""))
+    check(all(os.path.isabs(p) for p in plan["outputs"]), "short-podcast: clip outputs are full paths")
+    with open(os.path.join(d, "plan.txt"), encoding="utf-8") as f:
+        check("Result: 0 ❌" in f.read(), "short-podcast: plan.txt written in UTF-8")
+    check("زخم" in out, "short-podcast: the report shows the Arabic product name")
+
+
+def animation(root):
+    d = os.path.join(root, "stories", "s1")
+    os.makedirs(d)
+    os.makedirs(os.path.join(root, "characters"))
+    shutil.copy(os.path.join(FIX, "zakham-story.json"), os.path.join(d, "story.json"))
+    shutil.copy(os.path.join(AVATARS, "animation", "anim-02-young-red-shemagh-arms-crossed.webp"),
+                os.path.join(root, "characters", "fahd.jpeg"))
+    shutil.copy(os.path.join(AVATARS, "host-01-clean.jpeg"), os.path.join(root, "product.jpg"))
+    out = run("skills/animation/scripts/plan.py", os.path.join("stories", "s1", "story.json"), cwd=root)
+    story = load(os.path.join(FIX, "zakham-story.json"))
+    plan = load(os.path.join(d, "flow-clips.json"))
+    check(len(plan["scenes"]) == len(story["shots"]), f"animation: {len(story['shots'])} clips planned")
+    said = [x["text"] for s in story["shots"] for x in s.get("say", [])]
+    lost = [t for t in said if t not in out]
+    check(not lost, "animation: every Arabic line shows in the report exactly" + (f": lost {lost}" if lost else ""))
+
+
+def cloning(root):
+    d = os.path.join(root, "broll")
+    os.makedirs(d)
+    shutil.copy(os.path.join(FIX, "zakham-shots.json"), os.path.join(d, "zakham-shots.json"))
+    if not os.path.exists(os.path.join(root, "product.jpg")):
+        shutil.copy(os.path.join(AVATARS, "host-01-clean.jpeg"), os.path.join(root, "product.jpg"))
+    run("skills/cloning/scripts/plan_broll.py", os.path.join("broll", "zakham-shots.json"), cwd=root)
+    plan = load(os.path.join(d, "flow-zakham.json"))
+    shots = load(os.path.join(FIX, "zakham-shots.json"))["shots"]
+    check(len(plan["scenes"]) == len(shots), f"cloning: {len(shots)} b-roll clips planned")
+    with open(os.path.join(d, "zakham.md"), encoding="utf-8") as f:
+        note = f.read()
+    lost = [s["use"] for s in shots if s["use"] not in note]
+    check(not lost, "cloning: the library note keeps every Arabic use line" + (f": lost {lost}" if lost else ""))
+
+
+def kit_helpers(root):
+    p = os.path.join(root, "it's here.png")
+    c = kit.concat_path(p)
+    check(c.startswith("'") and "\\" not in c.replace("'\\''", "") and "'\\''" in c,
+          f"kit.concat_path: forward slashes, the ' escaped ({c[-22:]})")
+    check(kit.rel(p).endswith("it's here.png"), "kit.rel")
+
+
+def main():
+    base = tempfile.mkdtemp()
+    root = os.path.join(base, "منتج تجربة")
+    os.makedirs(root)
+    print(f"Python {sys.version.split()[0]} on {sys.platform}, stdout {sys.stdout.encoding}, "
+          f"files {__import__('locale').getpreferredencoding(False)}; product folder {root}")
+    try:
+        for test in (short_podcast, animation, cloning, kit_helpers):
+            try:
+                test(root)
+            except Exception as e:   # one broken planner must not hide the others
+                check(False, f"{test.__name__}: {type(e).__name__}: {e}")
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+    print(f"\n{len(failed)} failed" if failed else "\nall passed")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

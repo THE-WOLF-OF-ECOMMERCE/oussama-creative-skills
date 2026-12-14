@@ -9,6 +9,9 @@ Key: the FISH_API_KEY environment variable. Model s2.1-pro-free works with no AP
 need credit. Whisper model: WHISPER_MODEL, or flow-mcp's default models folder.
 """
 import argparse, os, re, subprocess, sys, tempfile
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared", "edit-kit"))
+import kit  # noqa: E402
+kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 from fishaudio import FishAudio
 from fishaudio.types import ReferenceAudio
 
@@ -19,7 +22,7 @@ def heard(mp3):
     d = tempfile.mkdtemp()
     wav = os.path.join(d, "a.wav")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mp3, "-ar", "16000", "-ac", "1", wav], check=True)
-    out = subprocess.run(["whisper-cli", "-m", WHISPER, "-l", "ar", "-f", wav, "-np", "-nt"], capture_output=True, text=True).stdout
+    out = subprocess.run(["whisper-cli", "-m", WHISPER, "-l", "ar", "-f", wav, "-np", "-nt"], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
     return " ".join(out.split())
 
 
@@ -35,8 +38,8 @@ def main():
         sys.exit(f"Whisper model not found: {WHISPER}. Download it (see the pack README) or set WHISPER_MODEL.")
     c = FishAudio()
     w = a.work
-    ref = ReferenceAudio(audio=open(os.path.join(w, "ref.mp3"), "rb").read(), text=open(os.path.join(w, "ref.txt")).read().strip())
-    lines = [l.strip() for l in open(os.path.join(w, "solution.txt")) if l.strip()]
+    ref = ReferenceAudio(audio=open(os.path.join(w, "ref.mp3"), "rb").read(), text=open(os.path.join(w, "ref.txt"), encoding="utf-8").read().strip())
+    lines = [l.strip() for l in open(os.path.join(w, "solution.txt"), encoding="utf-8") if l.strip()]
     only = [int(x) for x in a.only.split(",") if x] or list(range(1, len(lines) + 1))
     for i in only:
         for k in range(a.variants):

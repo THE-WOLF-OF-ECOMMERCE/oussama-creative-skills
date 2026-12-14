@@ -39,7 +39,7 @@ YOUNG = ["young", "girl", "girls", "teen", "teenage", "child", "kid", "little gi
 
 
 def run(cmd, quiet=True):
-    r = subprocess.run(cmd, capture_output=quiet, text=True)
+    r = subprocess.run(cmd, capture_output=quiet, text=True, encoding="utf-8", errors="replace")
     if r.returncode:
         if quiet:
             print((r.stderr or "")[-3000:], file=sys.stderr)
@@ -54,7 +54,7 @@ def dur(p):
 
 def lufs(p):
     err = subprocess.run(["ffmpeg", "-nostats", "-hide_banner", "-i", p, "-af", "ebur128", "-f", "null", "-"],
-                         capture_output=True, text=True).stderr
+                         capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
     found = re.findall(r"I:\s+(-?[\d.]+) LUFS", err)
     return float(found[-1]) if found else -70.0
 
@@ -171,7 +171,7 @@ def heard(path):
 def speech_span(p, floor_db=-40):
     """(first, last) second of sound above floor_db: the silence Fish leaves before and after a line."""
     out = subprocess.run(["ffmpeg", "-i", p, "-af", f"silencedetect=n={floor_db}dB:d=0.12", "-f", "null", "-"],
-                         capture_output=True, text=True).stderr
+                         capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
     d, sil = dur(p), []
     for l in out.splitlines():
         if "silence_start" in l:

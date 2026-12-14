@@ -17,6 +17,8 @@ import argparse, difflib, json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIT = os.path.normpath(os.path.join(HERE, "..", "..", "..", "shared", "edit-kit"))
 sys.path.insert(0, KIT)
+import kit  # noqa: E402
+kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 
 LINE = "هذا اختبار قصير، والصوت شغال تمام."
 PILL = "الإعداد جاهز"
@@ -36,7 +38,7 @@ def fail(step, msg, fix=""):
 
 
 def run(cmd):
-    return subprocess.run(cmd, capture_output=True, text=True)
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 def lufs(path):
@@ -80,7 +82,7 @@ def main():
     spec = os.path.join(work, "pill.json")
     json.dump({"sections": [dict(out=pill, W=1080, H=1920, bg="#00000000", els=[
         dict(k="text", t=PILL, x=60, y=820, w=960, size=64, color="#1F5E43", bold=True, align="center",
-             box="#F4E7C3", pad=34, radius=44, shadow=True)])]}, open(spec, "w"), ensure_ascii=False)
+             box="#F4E7C3", pad=34, radius=44, shadow=True)])]}, open(spec, "w", encoding="utf-8"), ensure_ascii=False)
     r = run([lp2, spec])
     if r.returncode != 0 or not os.path.isfile(pill):
         fail("overlay", "lp2 could not draw the pill: " + (r.stderr.strip()[-200:] or "no output"))

@@ -4,9 +4,11 @@
 //   video tiles -> the mp4 Flow serves (360p original); image tiles -> full size (=s0, usually 1024 px).
 // Talks to Flow's own Chrome on 127.0.0.1:9333 with the page's session; reads only, never clicks.
 // flow-mcp's folder: FLOW_MCP_DIR, or ~/flow-mcp by default.
-const FLOW_MCP_DIR = process.env.FLOW_MCP_DIR || (process.env.HOME + '/flow-mcp');
-const { chromium } = require(FLOW_MCP_DIR + '/node_modules/playwright-core');
+const os = require('os');
+const path = require('path');
 const fs = require('fs');
+const FLOW_MCP_DIR = process.env.FLOW_MCP_DIR || path.join(os.homedir(), 'flow-mcp');   // os.homedir(): Mac and Windows
+const { chromium } = require(path.join(FLOW_MCP_DIR, 'node_modules', 'playwright-core'));
 (async () => {
   const [title, out] = process.argv.slice(2);
   const b = await chromium.connectOverCDP('http://127.0.0.1:9333');

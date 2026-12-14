@@ -19,6 +19,9 @@ The sounds are picked without hearing them, so the student hears them first:
 Usage (from the product folder): python3 assemble.py stories/s1/story.json [--mix]
 """
 import argparse, hashlib, json, os, subprocess, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared", "edit-kit"))
+import kit  # noqa: E402
+kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from anilib import (KIT, P, clip_path, compare, dur, folder, heard, line_path, lines, load_story, lufs, run,
@@ -382,7 +385,7 @@ def main(story, first_mix=False):
 
 def _spec(work, secs):
     p = os.path.join(work, "overlays.json")
-    json.dump({"sections": secs}, open(p, "w"), ensure_ascii=False)
+    json.dump({"sections": secs}, open(p, "w", encoding="utf-8"), ensure_ascii=False)
     return p
 
 

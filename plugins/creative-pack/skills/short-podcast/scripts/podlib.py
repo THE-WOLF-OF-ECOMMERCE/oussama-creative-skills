@@ -9,7 +9,7 @@ MODEL = "Omni 1.2 Flash"  # Flow's label; check it in Flow when a generation fai
 
 
 def run(cmd, quiet=True):
-    r = subprocess.run(cmd, capture_output=quiet, text=True)
+    r = subprocess.run(cmd, capture_output=quiet, text=True, encoding="utf-8", errors="replace")
     if r.returncode:
         if quiet:
             print((r.stderr or "")[-3000:], file=sys.stderr)
@@ -25,13 +25,13 @@ def dur(p):
 def lufs(p, ss=None, t=None):
     """Integrated loudness (LUFS) of a file, or of the stretch [ss, ss+t]."""
     cmd = ["ffmpeg", "-nostats", "-hide_banner"] + (["-ss", f"{ss:.3f}"] if ss else []) + (["-t", f"{t:.3f}"] if t else [])
-    err = subprocess.run(cmd + ["-i", p, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+    err = subprocess.run(cmd + ["-i", p, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
     found = re.findall(r"I:\s+(-?[\d.]+) LUFS", err)
     return float(found[-1]) if found else -70.0
 
 
 def load_pod(path):
-    cfg = json.load(open(path))
+    cfg = json.load(open(path, encoding="utf-8"))
     cfg["_dir"] = os.path.dirname(os.path.abspath(path))
     return cfg
 
@@ -66,7 +66,7 @@ def clip_path(clips_dir, i):
 
 def load_avatar(cfg):
     path = P(cfg["avatars"])
-    cards = json.load(open(path))
+    cards = json.load(open(path, encoding="utf-8"))
     name = cfg["avatar"]
     if name not in cards:
         raise SystemExit(f"avatar '{name}' is not in {path} (there: {', '.join(cards)})")
