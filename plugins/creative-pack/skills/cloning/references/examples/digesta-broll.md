@@ -7,6 +7,11 @@ the pack shots. 10 clips, 60 credits, every clip saved on the first attempt by `
 
 The order follows part B: no pack before the line that names it (beat 4), so the first six clips have no box.
 
+In the shot list for `scripts/plan_broll.py` the beats are: 01 `part-a`, 02 `bridge`, 03 `fixes`, 04–06 `works`,
+07–08 `product`, 09 `cta`, 10 `proof`, and 07–10 have `"pack": true`. Run on that list, plan_broll.py writes the same
+10 scenes that were first queued from a hand-written file: the same prompts, the box photo on the same 4 pack shots,
+60 credits (with `max_credits` 9; the hand-written file had 6).
+
 | # | Shot | Used on (part-b-proof.md line) | Drift found in the frame check |
 |---|---|---|---|
 | 01 | A man in a thobe on a sofa rests a hand on his stomach, tired; no pack | part A cutaway over both joins | his mouth came into frame at 3.6 s as he leaned back: used 0–3.6 s, slowed 1.6× by remix.py |

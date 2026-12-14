@@ -64,7 +64,10 @@ my-product/
   creatives/src/c1.mp4     creator videos
   creatives/tx/            transcripts (step 1)
   creatives/c1/            one work folder per video: ref, solution.txt, sol-N.mp3, remix.json
-  broll/<set>/             part B clips
+  broll/<lib>-shots.json   the shot list for a product library (step 7)
+  broll/flow-<project>.json its Flow plan file, written by plan_broll.py
+  broll/<lib>.md           the library note: each clip, the line it suits, its drift
+  broll/<lib>/             part B clips
   out/                     finished ads
 ```
 
@@ -172,8 +175,8 @@ Result on disk: `creatives/c1/sol-1.mp3 … sol-N.mp3`, all clean.
 ### 7. Part B shots: the product only
 Plan one shot per beat, about one every 3–4 s, never the same clip twice in a video. For a batch, make a product
 library once and reuse it across the videos (as in `references/products/*-broll.md`): it saves most of the credits.
-Make it first, in its own Flow project, and write `broll/<lib>.md` with one row per clip: the shot, the file, the line
-it suits and any drift (`references/examples/digesta-broll.md`).
+Make it first, in its own Flow project. The library note `broll/<lib>.md` gets one row per clip (the shot, the file, the
+line it suits); you add each clip's drift after the frame check (`references/examples/digesta-broll.md`).
 Every shot shows **the product** (used, drunk, applied, prepared, its ingredients), **its effect**, or a **body render**
 of how it works. Never the creator or an avatar talking to the camera, never an AI person looking into the lens.
 Until the line that names the product, no pack on screen (shared rule): body renders for the bridge and the usual
@@ -183,12 +186,19 @@ fixes, the ingredients alone for the mechanism. Prompts and rules: `references/b
 without the product in frame. Compliance: a render shows how the product works, never a guaranteed cure or a medical
 before/after, and never a discomforting image (swollen veins, genital anatomy, fluids).
 
-- **AI (Flow):** text-to-video, Omni 1.2 Flash, 9:16, 360p, `duration` 6, `variants` 1, `max_credits` 9, the product
-  photo in `reference_images`, 6 credits a clip. Say "N clips ≈ M credits" and **wait for the student's go-ahead**
-  before queueing. Write the scenes and their `outputs` (`broll/<lib>/NN-<shot>.mp4`) to `broll/flow-<lib>.json`
-  (`references/broll-prompts.md` shows the file), then right after `flow_generate` run in the background
-  `python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/flowq.py" watch broll/flow-<lib>.json`: it saves every clip into
-  `broll/<lib>/`.
+- **AI (Flow):** write the shot list `broll/<lib>-shots.json`: per clip its `id` (`07-pour`), `beat`, `shot`, `use`,
+  `prompt`, and `"pack": true` when the pack is in shot (format and beats: `references/broll-prompts.md`). Then plan it:
+  ```bash
+  python3 "${CLAUDE_SKILL_DIR}/scripts/plan_broll.py" broll/<lib>-shots.json
+  ```
+  It writes the Flow plan file `broll/flow-<project>.json` for the clips not on disk yet: Omni 1.2 Flash, 9:16, 360p,
+  `duration` 6, `variants` 1, `max_credits` 9, the product photo in `reference_images` on pack shots, each clip's
+  `outputs` file in `broll/<lib>/`. It adds the library note's rows, refuses a pack before the line that names it, and
+  prints "N clips ≈ M credits" (6 a clip). Fix every ❌ and run it again. Show the student that line and **wait for
+  their go-ahead**. Then `flow_new_project` with the project it printed, `flow_generate` with the file's `project` and
+  `scenes`, and right after it, in the background,
+  `python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/flowq.py" watch broll/flow-<project>.json`: it saves every clip into
+  `broll/<lib>/`. Clips added to the library later get their own project (`<lib>-NN`), and only they are queued.
 - **Competitor footage:** warn the student first: it's someone else's footage (copyright) and reused ad footage gets
   rejected. Recommend recreating the shot with Flow. If they still want it: only generic action shots with the other
   product and branding hidden, transformed (crop, speed, grade, never mirrored). Command in `references/broll-prompts.md`.
@@ -285,7 +295,7 @@ pattern, not the product's claims: every student's product gets its own facts, a
 
 ## Gotchas
 
-- **Flow finishes a clip but hangs on its download:** `node "${CLAUDE_SKILL_DIR}/scripts/flow_grab.js" "<tile title>" broll/<set>/scene-NN.mp4`
+- **Flow finishes a clip but hangs on its download:** `node "${CLAUDE_SKILL_DIR}/scripts/flow_grab.js" "<tile title>" broll/<lib>/<id>.mp4`
   (reads the open Flow project in flow-mcp's Chrome; set `FLOW_MCP_DIR` if flow-mcp isn't in `~/flow-mcp`).
 - **Flow signed out or "no project open":** the student signs in in Flow's own Chrome (`npm run login` in the flow-mcp
   folder), then `flow_new_project` and `flow_retry`.

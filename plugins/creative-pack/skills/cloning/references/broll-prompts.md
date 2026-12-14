@@ -27,13 +27,35 @@ Flow changed on 2026-12-11. What works now:
   clip, so the second starts on the last frame of the first.
 - One `flow_generate` call per library, in its own Flow project (`flow_new_project` first), with `max_credits` 9 on
   every scene (the price + 3, as in the other skills: a clip Flow quotes higher is skipped and nothing is spent).
-- Write the same scenes to `broll/flow-<lib>.json` as `{"project": <the flow_generate project>, "scenes": [...],
-  "outputs": [one file per scene]}` and, right after `flow_generate`, run
-  `python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/flowq.py" watch broll/flow-<lib>.json` in the background (shared
-  rules): it saves each clip to its file, retries failures and recovers time-outs. Without that file, use the
-  `flow_wait` loop in the same process with its `job_ids`. Digesta test (2026-12-14): 10 clips, 60 credits, every clip
-  saved on the first attempt.
-- Say the number of clips and the total credits before queueing, and wait for the student's go-ahead.
+- **Never write the Flow plan file by hand.** Write the shot list `broll/<lib>-shots.json` and run
+  `python3 "${CLAUDE_SKILL_DIR}/scripts/plan_broll.py" broll/<lib>-shots.json`. It writes `broll/flow-<project>.json`
+  (`project`, `scenes` with every Flow setting above, `outputs`: one file per clip in `broll/<lib>/`) for the clips
+  not on disk yet, adds the rows of the library note `broll/<lib>.md`, and prints the clips and credits. Right after
+  `flow_generate`, run `python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/flowq.py" watch broll/flow-<project>.json` in
+  the background (shared rules): it saves each clip to its file, retries failures and recovers time-outs. Digesta test
+  (2026-12-14): 10 clips, 60 credits, every clip saved on the first attempt.
+- Say the number of clips and the total credits before queueing (plan_broll.py prints the line), and wait for the
+  student's go-ahead.
+
+### The shot list (`broll/<lib>-shots.json`)
+```json
+{"product_photo": "product.jpg", "quality": "360p",
+ "shots": [
+  {"id": "02-render-gas", "beat": "bridge", "shot": "Body render: gas bubbles gather in the gut",
+   "use": "line 1, the bridge", "prompt": "Create a vertical 9:16 clean 3D educational animation. ..."},
+  {"id": "09-cta", "beat": "cta", "pack": true, "shot": "The box and a glass of warm drink, empty top third",
+   "use": "lines 6-7, offer and CTA", "prompt": "Create a vertical 9:16 realistic product close-up, ..."}
+ ]}
+```
+- `id`: two digits and a short name; it is the clip's file name (`broll/<lib>/09-cta.mp4`).
+- `beat`: `part-a` (a cutaway over part A's joins, product-free), `bridge`, `fixes` (why the usual fixes fail),
+  `works` (what's different, the ingredients), `product` (the name, how to use, the effect), `proof`, `cta`.
+- `pack: true` puts the product photo in `reference_images`. plan_broll.py refuses it before the `product` beat.
+- `after: "<id>"` (optional) starts the clip on the last frame of a finished clip: the "after" of a before → after pair.
+  Flow takes a first frame or references, never both, so the pack comes from the "before" clip.
+- plan_broll.py adds what a prompt lacks: the pack lock on pack shots, "Audio: quiet room tone only, no music, no
+  speech." and the no-text line. It warns when a person is in shot with no face rule, or hands with no count.
+- The real Digesta shot list: `examples/digesta-broll.md`.
 
 ### 2. Competitor ads (the student's own downloads)
 Before using any: **warn the student.** The footage belongs to someone else (copyright), and reused ad footage gets

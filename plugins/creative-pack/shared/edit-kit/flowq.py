@@ -75,7 +75,7 @@ def load_flow(path):
     n = len(d["scenes"])
     outs = d.get("outputs")
     if not outs or len(outs) != n:
-        raise SystemExit(f"{path} has no \"outputs\" for its {n} scenes: run plan.py again (it writes them)")
+        raise SystemExit(f"{path} has no \"outputs\" for its {n} scenes: run the skill's planner again: plan.py, or plan_broll.py for cloning (it writes them)")
     return d
 
 
