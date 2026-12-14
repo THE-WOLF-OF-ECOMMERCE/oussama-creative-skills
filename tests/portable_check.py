@@ -15,6 +15,7 @@ This check reads every .py file in the plugin (it never runs them) and flags:
 
 Exit 0: clean. Exit 1: findings, one line each (file:line rule what).
 KNOWN lists findings that a later step of the Windows plan removes; each one names its step.
+ALLOWED lists the ones that stay, each with its reason (Mac-only code that runs only behind kit.MAC).
 """
 import ast
 import pathlib
@@ -35,6 +36,11 @@ KNOWN = {
     ("skills/short-podcast/scripts/assemble.py", "mac-only-command"): "step 4: render.py replaces build.sh",
     ("skills/cloning/scripts/remix.py", "mac-only-command"): "step 4: render.py replaces build.sh",
     ("skills/creative-setup/scripts/smoke_test.py", "mac-only-command"): "step 5: the smoke test renders with render.py",
+}
+
+# (path relative to SRC, rule) -> why it stays
+ALLOWED = {
+    ("shared/edit-kit/lift.py", "mac-only-command"): "Apple Vision cutout, only behind kit.MAC",
 }
 
 
@@ -101,6 +107,7 @@ def main():
         check_py(path, path.relative_to(SRC).as_posix(), found)
     for path in sorted(SRC.rglob("*.js")):
         check_js(path, path.relative_to(SRC).as_posix(), found)
+    found = [f for f in found if (f[0], f[2]) not in ALLOWED]
     new = [f for f in found if (f[0], f[2]) not in KNOWN]
     known = [f for f in found if (f[0], f[2]) in KNOWN]
     for rel, line, rule, what in new:

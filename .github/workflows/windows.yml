@@ -74,6 +74,15 @@ jobs:
         run: python plugins/creative-pack/shared/edit-kit/render.py check
       - name: Overlay gallery against the Mac references
         run: python tests/render_test.py --out "${{ runner.temp }}/gallery" --refs tests/refs/plex
+      - name: Cache ffmpeg
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ci-ffmpeg
+          key: ffmpeg-${{ runner.os }}-${{ hashFiles('.github/scripts/ci_ffmpeg.py') }}
+      - name: ffmpeg (Gyan's essentials build, as winget installs it)
+        run: python .github/scripts/ci_ffmpeg.py
+      - name: Product cutouts (lift.py's check)
+        run: python tests/lift_test.py
       - name: Keep the gallery for a look
         if: always()
         uses: actions/upload-artifact@v7

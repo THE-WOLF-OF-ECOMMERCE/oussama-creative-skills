@@ -88,6 +88,7 @@ function draw({ sec, F, ICONS }) {
       webkitTextStroke: o.stroke ? `${o.stroke}px ${o.strokeColor || o.color}` : '0', filter: o.filter || 'none',
     });
     el.innerHTML = rich(t, o.stroke || 0);
+    if (o.under) el.className = 'under';   // the outline layer under the text
     return el;
   }
   function measure(el, L) {   // the widest line and the number of lines, as AppKit's boundingRect gives them
@@ -123,7 +124,8 @@ function draw({ sec, F, ICONS }) {
       if (e.shadow) box.style.boxShadow = '0 6px 18px rgba(0,0,0,0.18)';
       put(textBlock(e.t, { ...o, stroke: bold }), {});
     } else if (e.outline) {
-      put(textBlock(e.t, { ...o, color: e.outline, stroke: size * (e.ow ?? 16) / 100, filter: shadow(e.shadow, 16, 6, 0.3) }), {});
+      put(textBlock(e.t, { ...o, color: e.outline, stroke: size * (e.ow ?? 16) / 100, filter: shadow(e.shadow, 16, 6, 0.3),
+                           under: true }), {});
       put(textBlock(e.t, { ...o, stroke: bold }), {});
     } else {
       put(textBlock(e.t, { ...o, stroke: bold, filter: shadow(e.shadow, 12, 3, 0.35) }), {});
@@ -279,6 +281,7 @@ async function imageInfo(page, p) {
       .sym.arrow { width: 0.86em; height: 0.36em; vertical-align: 0.17em; }
       .sym.check { width: 0.62em; height: 0.56em; vertical-align: -0.04em; }
       .emo { -webkit-text-stroke: 0 !important; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
+      .under .emo { visibility: hidden; }   /* Windows' vector emoji took the outline's colour and ringed the emoji */
       </style></head><body><div id="root"></div></body></html>`;
   // A fresh page for each frame size: after Chrome shrinks a page, a raster tile of the old size can come back.
   let page = null, size = '';

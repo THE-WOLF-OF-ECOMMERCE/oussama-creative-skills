@@ -165,7 +165,10 @@ def main():
     ap.add_argument("--refs")
     ap.add_argument("--make-refs")
     ap.add_argument("--max-shift", type=float, default=2.0, help="px a box edge may move")
-    ap.add_argument("--max-diff", type=float, default=1.0, help="%% of a frame's drawn pixels that may differ clearly")
+    # Windows against Mac references, both in Plex (2026-12-14): box edges 0-1 px apart, clear differences up to 4.3%
+    # of the drawn pixels (mean 4 of 255). That is anti-aliasing (each system smooths glyph edges its own way); a
+    # layout change moves box edges, which --max-shift catches.
+    ap.add_argument("--max-diff", type=float, default=6.0, help="%% of a frame's drawn pixels that may differ clearly")
     a = ap.parse_args()
     out = os.path.abspath(a.out)
     shutil.rmtree(out, ignore_errors=True)
