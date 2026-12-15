@@ -61,8 +61,6 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
       - name: Portability check
         run: python tests/portable_check.py
-      - name: Planners end to end (Arabic in, Arabic out)
-        run: python tests/offline_test.py
       - name: Cache the renderer's downloads
         uses: actions/cache@v6
         with:
@@ -88,6 +86,8 @@ jobs:
         run: python .github/scripts/ci_ffmpeg.py
       - name: Product cutouts (lift.py's check)
         run: python tests/lift_test.py
+      - name: Planners end to end (Arabic in, Arabic out; the voice hand-off needs ffmpeg)
+        run: python tests/offline_test.py
       - name: python3, as the student's Python install manager gives it (every skill runs python3)
         shell: bash
         run: |

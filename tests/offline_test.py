@@ -211,6 +211,9 @@ def voice_mcp(root):
         jobs = load(os.path.join(proj, "vo", "voice-jobs.json"))["lines"]["line-01.mp3"]
         check(jobs["text"] == text and jobs["model"] == voice.FISH_PAID and jobs["state"] == "to make",
               "voice MCP: voice-jobs.json keeps the Arabic line exactly, with the paid model")
+        if not shutil.which("ffmpeg"):
+            print("SKIP  voice MCP: saving a line needs ffmpeg (not installed here)")
+            return
         made = os.path.join(root, "made.mp3")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=220:d=1", made], check=True)
         voice.save(made, out)
