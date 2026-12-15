@@ -45,4 +45,4 @@ KAML» (good, I liked it, you put everything in). The product's claims belong to
   shots after the fear: what high sugar does after a meal, then the ingredients' studies.
 - **The disclaimer in the voice** («مع علاجه، مو بديل عنه») goes in the caption now (shared rules); showing the closed
   medicine box beside the pouch says it without words.
-- **The voice** was Gemini (flow-mcp narrate); the pack offers Gemini voices as an option next to Fish (SKILL.md step 3); the student picks.
+- **The voice** was Gemini (flow-mcp narrate); the pack offers Gemini voices as an option next to the student's voice provider (SKILL.md step 3); the student picks.

@@ -9,7 +9,7 @@
     {
       "name": "creative-pack",
       "source": "./plugins/creative-pack",
-      "description": "Make short video ads for TikTok and Meta with Google Flow, Fish Audio voices and ffmpeg: creative cloning, short podcast ads, animated story ads.",
+      "description": "Make short video ads for TikTok and Meta with Google Flow, Fish Audio or ElevenLabs voices and ffmpeg: creative cloning, short podcast ads, animated story ads.",
       "category": "productivity",
       "tags": ["ads", "video", "ugc", "tiktok", "ecommerce", "arabic"]
     }

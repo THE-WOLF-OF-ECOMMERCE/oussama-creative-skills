@@ -5,7 +5,7 @@ Usage (from the product folder):
   python3 prep_part_a.py creatives/src/c1.mp4 creatives/c1 '<keep json>' '<ref json>'   # other clean spans for the voice
 
 Needs creatives/tx/c1w.json from transcribe.py. Writes into the work folder:
-  ref.mp3      the speaker's voice from those pieces, denoised (what Fish Audio clones)
+  ref.mp3      the speaker's voice from those pieces, denoised (what the voice provider clones)
   ref.txt      the exact words of ref.mp3 (from whisper; fix obvious mistakes by hand)
   a_text.json  the words of each keep piece, for "A2:word" anchors in remix.json
 It prints part A's length and the reference length. Aim for part A ~20 s; 10-40 s of reference clones well.

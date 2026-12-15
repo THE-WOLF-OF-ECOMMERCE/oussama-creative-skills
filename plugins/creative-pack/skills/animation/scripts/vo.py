@@ -1,13 +1,14 @@
-"""vo.py <story.json> [--only 3,7] [--variants 3] [--table]: the narration in the voice the student chose (a Fish Audio
-library voice, free model, or optionally a Gemini voice), each line checked with whisper, then a timing table against
-the edit.
+"""vo.py <story.json> [--only 3,7] [--variants 3] [--table]: the narration in the voice the student chose (a voice from
+their own Fish Audio or ElevenLabs account, or optionally a Gemini voice), each line checked with whisper, then a timing
+table against the edit.
 
   stories/s1/vo/line-NN.mp3        one file per narration line, in story order (the end card's line last)
   --variants 3 --only 4            line-04-0/1/2.mp3 to pick from: copy the clean one over line-04.mp3
   --table                          only the timing table (nothing is generated)
 
-Voice: "narrator": {"voice": <Fish voice id>, "speed": 1.0} in story.json, the voice the student picked from
-voices.py's suggestions (key FISH_API_KEY). A Gemini voice instead (optional, key GEMINI_API_KEY):
+Voice: "narrator": {"voice": <voice id>, "speed": 1.0} in story.json, the voice the student picked from voices.py's
+suggestions: a Fish Audio id (key FISH_API_KEY) or "eleven:…" (key ELEVENLABS_API_KEY). A Gemini voice instead
+(optional, key GEMINI_API_KEY):
 "narrator": {"voice": "gemini:Achird", "style": "in Saudi Gulf Arabic, as a funny, warm storyteller"}; the style line
 sets the dialect and the feeling. There is no default: the character's voice is the student's choice. The report gives
 the voice's real pace in words a second: put it in "narrator": {"wps"} for plan.py.

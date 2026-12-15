@@ -8,7 +8,7 @@ trust it?"** with logical, concrete reasons: why the usual fixes fail, how this 
 what the viewer will notice, and the proof that real customers already chose it (Oussama, 2026-12-13).
 
 **Length:** the whole ad is 30–60 s. With part A at ~20 s, part B is about 25–38 s: **5 to 7 short lines**. One line
-comes out 4–8 s with Fish Audio, so keep each line to one idea and check the total before you clone.
+comes out 4–8 s in a cloned voice, so keep each line to one idea and check the total before you clone.
 
 ## Before you write: ask for the social proof
 Every part B carries social proof. Ask the student once per product, before the first script:

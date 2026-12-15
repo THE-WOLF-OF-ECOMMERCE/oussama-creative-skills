@@ -4,7 +4,7 @@
 
 1. builds the Swift renderers (edit-kit/build.sh)
 2. draws an Arabic pill in Thmanyah Sans with lp2
-3. speaks one short line with Fish Audio (FISH_API_KEY, the same free model as the cloning skill)
+3. speaks one short line with the student's voice provider (Fish Audio or ElevenLabs, through edit-kit/voice.py)
 4. checks the line with whisper.cpp
 5. composes a 9:16 1080x1920 clip with ffmpeg (push-in, faded overlay, voice at -14 LUFS, +faststart)
 6. checks the result (size, streams, loudness, whisper on the final file)
@@ -22,7 +22,6 @@ kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 
 LINE = "هذا اختبار قصير، والصوت شغال تمام."
 PILL = "الإعداد جاهز"
-MODEL = "s2.1-pro-free"  # keep in step with skills/cloning/scripts/clone_lines.py
 
 
 def ok(step, msg):
@@ -89,23 +88,20 @@ def main():
     ok("overlay", f"lp2 drew «{PILL}»")
 
     # 3. voice
-    if not os.environ.get("FISH_API_KEY"):
-        fail("voice", "FISH_API_KEY is not set in this window", "see the FISH_API_KEY line of the setup check")
-    try:
-        from fishaudio import FishAudio
-    except ImportError:
-        fail("voice", "the Fish Audio SDK is not installed", "python3 -m pip install --user fish-audio-sdk")
+    import voice as vk
+    p = vk.provider()
+    if p is None:
+        fail("voice", "no voice key is set in this window", "creative-setup, the voice step (save_key.py), then reopen Claude Code")
+    works, line = vk.check(p)
+    if not works:
+        fail("voice", f"{vk.NAMES[p]}: {line}")
     voice = os.path.join(work, "voice.mp3")
     try:
-        audio = FishAudio().tts.convert(text=LINE, model=MODEL)
-    except Exception as e:  # the SDK's message names the problem (key, balance, model); it never holds the key
-        msg = str(e).splitlines()[0][:160] if str(e) else type(e).__name__
-        hint = "check the key at https://fish.audio/app/api-keys" if re.search(r"401|403|auth|key", msg, re.I) else \
-               "tell Oussama: the free model's name may have changed" if re.search(r"model", msg, re.I) else ""
-        fail("voice", f"Fish Audio refused: {msg}", hint)
-    open(voice, "wb").write(audio)
+        vk.speak(LINE, vk.default_voice(p), voice)
+    except SystemExit as e:   # voice.py's message names the problem (key, plan, model); it never holds the key
+        fail("voice", str(e).splitlines()[0][:200], "tell Oussama if it names the model: the provider may have renamed it")
     vd = duration(voice)
-    ok("voice", f"Fish Audio spoke {vd:.1f} s (model {MODEL})")
+    ok("voice", f"{vk.NAMES[p]} spoke {vd:.1f} s")
 
     # 4. whisper on the line
     try:

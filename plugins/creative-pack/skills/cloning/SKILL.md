@@ -1,6 +1,6 @@
 ---
 name: cloning
-description: Turn a paid creator's video into a 30-60 s ad for any product. Keep the creator's strongest ~20 s (hook and problem), then continue in their cloned voice (Fish Audio) with the solution over product-only shots and an order button, in the creator's own dialect. Use when the student sends a creator, UGC, doctor or influencer video ("creative", «كرياتيف», a TikTok) and asks to clone it, remix it, "make it for my product", or to clone the speaker's voice. Not for podcast or animated ads.
+description: Turn a paid creator's video into a 30-60 s ad for any product. Keep the creator's strongest ~20 s (hook and problem), then continue in their cloned voice (Fish Audio or ElevenLabs, the student's own account) with the solution over product-only shots and an order button, in the creator's own dialect. Use when the student sends a creator, UGC, doctor or influencer video ("creative", «كرياتيف», a TikTok) and asks to clone it, remix it, "make it for my product", or to clone the speaker's voice. Not for podcast or animated ads.
 ---
 
 # Cloning: a creator's video → an ad in their cloned voice
@@ -168,6 +168,9 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/clone_lines.py" creatives/c1               
 python3 "${CLAUDE_SKILL_DIR}/scripts/clone_lines.py" creatives/c1 --only 4 --variants 3  # a line with a slip
 cp creatives/c1/sol-4-1.mp3 creatives/c1/sol-4.mp3                                         # keep the clean take
 ```
+The clone comes from the student's voice provider (`CREATIVE_PACK_VOICE`, else the key that is set). With ElevenLabs it
+is an instant voice clone in their account (Starter plan or higher), made once per video: when the video is approved,
+`clone_lines.py creatives/c1 --forget` deletes it and frees the slot.
 Fix every slip before editing: variants, harakat, or rephrase (`references/part-b-script.md`).
 
 Result on disk: `creatives/c1/sol-1.mp3 … sol-N.mp3`, all clean.

@@ -48,6 +48,6 @@ product's claims: they belong to السكر الأمثل (a Saudi gum arabic and
   مدروسة» is the only nod to evidence. A version today would add 1–2 shots after the attempt (what happens to sugar after
   a meal, in a playful 3D look inside) and cite real studies on gum arabic or olive leaf.
 - **The disclaimer in the voice** (shot 11, «هذا مو بديل عنه») would go in the caption now (shared rules).
-- **The voice** came from Gemini through flow-mcp's narrate tool; the pack offers Gemini voices as an option next to Fish (SKILL.md step 3); the student picks.
+- **The voice** came from Gemini through flow-mcp's narrate tool; the pack offers Gemini voices as an option next to the student's voice provider (SKILL.md step 3); the student picks.
 - 61.9 s: two seconds over. Oussama's later brief: 40–60 s.
 - After this video he asked for scripts that hit the viewer's exact moments («يومه مع السكر» came next).

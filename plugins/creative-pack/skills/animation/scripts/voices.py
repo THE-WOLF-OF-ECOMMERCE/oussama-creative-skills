@@ -5,17 +5,19 @@ one say the story's first line. A calm, flat first-person voice with no music wa
 2026-12-04): a voice that carries the character's feeling is the point of hearing them first.
 
   python3 voices.py list --gender male --age middle-aged --dialect saudi [--n 12]
-      Fish Audio library voices in Arabic, most used first, filtered by their tags, title and description.
+      Arabic voices from the student's voice provider's library (Fish Audio or ElevenLabs: CREATIVE_PACK_VOICE, else
+      the key that is set), most used first, filtered by their tags, title and description.
       Skip any voice named after a real person (a celebrity, a commentator, a politician, a TV character): pick
       generic ones («عامر», «سعودي»), never an impersonation.
-      With GEMINI_API_KEY set, Gemini's prebuilt voices are listed too (gemini:<Name>), an option next to Fish.
+      With GEMINI_API_KEY set, Gemini's prebuilt voices are listed too (gemini:<Name>), an option next to them.
   python3 voices.py hear stories/s1/story.json --ids <id>,<id>,gemini:Achird [--line 1] [--speed 1.0] [--style "…"]
-      Each voice says line 1 of the story (free) → stories/s1/vo/audition/<k>-<title>.mp3, whisper-checked, with its
+      Each voice says line 1 of the story → stories/s1/vo/audition/<k>-<title>.mp3, whisper-checked, with its
       pace in words a second. A Gemini voice reads with --style (or the story's "narrator": {"style"}): the dialect and
       the feeling. Send the student the files and the table; write their choice into story.json as
       "narrator": {"voice": <id>, "speed": …, "wps": …} (plus "style" for a Gemini voice).
 
-Keys (environment): FISH_API_KEY for Fish voices, the default; GEMINI_API_KEY for Gemini voices, optional.
+Keys (environment): FISH_API_KEY or ELEVENLABS_API_KEY, the student's own account (creative-setup saves it);
+GEMINI_API_KEY for Gemini voices, optional. ElevenLabs library voices need its Starter plan or higher.
 """
 import argparse, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared", "edit-kit"))
@@ -25,8 +27,9 @@ kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from anilib import compare, folder, heard, lines, load_story, speech_span, word_count  # noqa: E402
 from tts import GEMINI_VOICES, USED, gemini_key, gemini_name, is_gemini, need_key, speak  # noqa: E402
+import voice as voices_kit  # noqa: E402  (the edit kit's voice.py: Fish Audio or ElevenLabs)
 
-DIALECTS = {   # what Fish voice tags and titles say for each market (a voice may carry none: listen)
+DIALECTS = {   # what library voice tags, titles and accents say for each market (a voice may carry none: listen)
     "saudi": ["saudi", "سعود", "khaleeji", "gulf", "خليج", "najdi", "نجد"],
     "gulf": ["gulf", "khaleeji", "خليج", "saudi", "سعود", "emirati", "اماراتي", "kuwaiti", "كويت", "qatari", "قطر"],
     "egyptian": ["egypt", "مصر", "مصري"],
@@ -37,18 +40,12 @@ DIALECTS = {   # what Fish voice tags and titles say for each market (a voice ma
 }
 
 
-def client():
-    if not os.environ.get("FISH_API_KEY"):
-        raise SystemExit("FISH_API_KEY is not set. Add your Fish Audio key (see the pack README), then restart Claude Code.")
-    from fishaudio import FishAudio
-    return FishAudio()
-
-
 def cmd_list(a):
-    if not os.environ.get("FISH_API_KEY") and not gemini_key():
-        client()   # says how to set the Fish key
-    if os.environ.get("FISH_API_KEY"):
-        list_fish(a)
+    p = voices_kit.provider()
+    if p is None and not gemini_key():
+        voices_kit.need()   # says how to link a voice provider
+    if p:
+        list_library(a, voices_kit.need(p))
     if gemini_key():
         list_gemini()
     print("\n  Skip voices named after a real person. Pick 3-4 that fit the character (age, gender, tone, dialect) and "
@@ -62,34 +59,13 @@ def list_gemini():
         print(f"  gemini:{name:16} {word:14} {USED.get(name, '')}")
 
 
-def list_fish(a):
-    c = client()
+def list_library(a, p):
     want = DIALECTS.get(a.dialect, [a.dialect.lower()]) if a.dialect else []
-    found = 0
-    print(f"\n  {'id':32}  {'title':22} {'age':12} {'tone':34} uses")
-    for page in range(1, 7):
-        r = c.voices.list(page_size=50, page_number=page, language="ar", sort_by="task_count")
-        items = getattr(r, "items", r)
-        if not items:
-            break
-        for v in items:
-            tags = [t.lower() for t in v.tags]
-            if a.gender and a.gender not in tags:
-                continue
-            if a.age and a.age not in tags:
-                continue
-            blob = " ".join([v.title, v.description, " ".join(v.tags)]).lower()
-            if want and not any(w in blob for w in want):
-                continue
-            age = next((t for t in tags if t in ("young", "middle-aged", "old")), "-")
-            tone = ", ".join(t for t in tags if t not in ("male", "female", "neutral", "young", "middle-aged", "old",
-                                                           "arabic"))[:34]
-            print(f"  {v.id}  {v.title.strip()[:22]:22} {age:12} {tone:34} {v.task_count}")
-            found += 1
-            if found >= a.n:
-                break
-        if found >= a.n:
-            break
+    found = voices_kit.library(p, a.gender, a.age, want, a.n)
+    print(f"\n  {voices_kit.NAMES[p]} voices in Arabic, most used first:")
+    print(f"  {'id':32}  {'title':22} {'age':12} {'tone':34} uses")
+    for v in found:
+        print(f"  {v['id']}  {v['title'][:22]:22} {v['age']:12} {v['tone'][:34]:34} {v['uses']}")
     if not found:
         print("  nothing matched: try without --age, or another --dialect")
 
@@ -104,7 +80,6 @@ def cmd_hear(a):
     for vid in ids:
         need_key(vid)
     style = a.style or load_story(a.story).get("narrator", {}).get("style", "")
-    c = client() if any(not is_gemini(v) for v in ids) else None
     out_dir = os.path.join(folder(cfg, "vo", "vo"), "audition")
     os.makedirs(out_dir, exist_ok=True)
     print(f"\n  line {a.line}: {text}\n")
@@ -113,14 +88,8 @@ def cmd_hear(a):
         print('  ⚠️  no style for the Gemini voices: give one with --style ("in Saudi Gulf Arabic, as a funny, warm '
               'storyteller"), or they read in no particular dialect.\n')
     for k, vid in enumerate(ids):
-        if is_gemini(vid):
-            title = "gemini-" + gemini_name(vid)
-        else:
-            try:
-                title = c.voices.get(vid).title.strip()
-            except Exception:
-                title = vid[:8]
-        safe = re.sub(r"[^\w؀-ۿ]+", "-", title).strip("-")[:24] or vid[:8]
+        title = "gemini-" + gemini_name(vid) if is_gemini(vid) else voices_kit.title(vid)
+        safe = re.sub(r"[^\w؀-ۿ]+", "-", title).strip("-")[:24] or f"voice-{k + 1}"
         p = os.path.join(out_dir, f"{k + 1}-{safe}.mp3")
         try:
             speak(text, vid, p, a.speed, style if is_gemini(vid) else "")

@@ -1,6 +1,6 @@
 ---
 name: animation
-description: Make a 35-60 s 3D animated story ad that teaches. A character tells their own story in the first person, in the market's dialect - the problem in their daily life, what they tried that didn't work, what the problem really is and why it happens, then the product shown in use and life after - with real scientific studies for the ingredients (sources sent with the video), a sound effect on every beat and a music bed. Silent Omni clips come from Google Flow, drawn from the characters' images, the voice is one the student chooses (a Fish Audio library voice, or optionally a Gemini voice), sounds come from Openverse, and the edit runs locally. Use when the student asks for an "animation", «انيميشن», «أنيميشن», «كرتون», a 3D or cartoon story, "anim story", "dir liya animation", or a story ad with characters. Not for a talking expert (short-podcast) or a creator's video (cloning).
+description: Make a 35-60 s 3D animated story ad that teaches. A character tells their own story in the first person, in the market's dialect - the problem in their daily life, what they tried that didn't work, what the problem really is and why it happens, then the product shown in use and life after - with real scientific studies for the ingredients (sources sent with the video), a sound effect on every beat and a music bed. Silent Omni clips come from Google Flow, drawn from the characters' images, the voice is one the student chooses (a library voice from their Fish Audio or ElevenLabs account, or optionally a Gemini voice), sounds come from Openverse, and the edit runs locally. Use when the student asks for an "animation", «انيميشن», «أنيميشن», «كرتون», a 3D or cartoon story, "anim story", "dir liya animation", or a story ad with characters. Not for a talking expert (short-podcast) or a creator's video (cloning).
 ---
 
 # Animation: a 3D story that teaches, told by the one who lived it
@@ -46,8 +46,8 @@ These come from Oussama's spec for animation ads (2026-12-13) and his animated a
   no music) was rejected: «عيان بزاف». A first-person voice is only as good as what carries it: a sound effect on every
   beat and a music bed, always (assemble.py stops without music); a voice with feeling that fits the character, chosen
   by ear (step 3); lines with the story's emotion, never a flat read.
-- **The voice is the student's choice.** Before any line is made, suggest 3-4 Fish library voices (age, gender, tone,
-  dialect) and let the student hear each one say the first line. Never a voice named after a real person. The
+- **The voice is the student's choice.** Before any line is made, suggest 3-4 library voices from the student's voice
+  provider (age, gender, tone, dialect) and let the student hear each one say the first line. Never a voice named after a real person. The
   documentary voice «ناسيونال جيوغرافيك» only if the student wants a documentary narrator (then third person, Standard
   Arabic).
 - **Proof is real scientific evidence.** Studies showing an ingredient helps with the problem: the student's own, or
@@ -138,7 +138,8 @@ TV character). `hear` makes each one say line 1 (free) and whisper-checks it. Se
 («عامر: رجل سعودي في الأربعين، حيوي ومرح»), and let them choose. Write it into story.json:
 `"narrator": {"voice": <id>, "speed": 1.0, "wps": <its pace>}`.
 
-Fish is the default. If the student has a Gemini key (`GEMINI_API_KEY`, optional, creative-setup step 4b), `list` also
+`list` shows the library of the student's voice provider (Fish Audio, or ElevenLabs: `eleven:…` ids; its library needs
+the Starter plan or higher). If the student has a Gemini key (`GEMINI_API_KEY`, optional, in creative-setup), `list` also
 shows Gemini's 30 voices (`gemini:Achird`…): add one or two to the audition with `--style` («in Saudi Gulf Arabic, as a
 funny, warm storyteller»), the dialect and the feeling it reads with. The sugar stories' voices were Gemini (Achird,
 Sulafat, Gacrux). A chosen Gemini voice goes in as `"voice": "gemini:Achird", "style": "…"`.
@@ -172,7 +173,7 @@ made in Flow (free 9:16 images, with an up-to-date flow-mcp), set `"frames": "st
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scripts/vo.py" stories/s1/story.json
 ```
-Fish Audio, the chosen voice, free model. Every line is whisper-checked (wanted against heard), the timing table shows
+The chosen voice, from the student's provider (or Gemini). Every line is whisper-checked (wanted against heard), the timing table shows
 each line against the next one, and the report gives the voice's real pace (put it in `"wps"`). A line that comes out
 wrong: `--only 4 --variants 3`, keep the clean one. A word that fails every time: rephrase it (shared rules). Fix
 overlaps by shortening the line, moving `at`, or giving the shot a longer `use`.

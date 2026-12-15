@@ -17,7 +17,7 @@ This pack makes short paid ads only. An educational ad is a short ad that explai
 | Job | Tool | Defaults |
 |---|---|---|
 | AI images and video clips | Google Flow through the `flow` MCP server (flow-mcp) | Images are free. Video: model "Omni 1.2 Flash", 9:16, 360p, 1 variant, `duration` 6 sent every time (without it Flow keeps the last length it was set to), 1 credit a second at 360p (6 per clip; 720p is 3 a second, by flow-mcp's price table). Model labels change: check the exact name in Flow instead of silently falling back. |
-| Voices | Fish Audio, Python SDK `fish-audio-sdk`, key in `FISH_API_KEY`. Optional: Gemini TTS, key in `GEMINI_API_KEY` | Free model `s2.1-pro-free`. Instant clones from 20–40 s of one clean speaker. Library voices for narrators. Fish is the default; Gemini's prebuilt voices are an option for animation narrators, with a style line for the dialect and feeling. |
+| Voices | The student's own voice provider, through `${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/voice.py`: Fish Audio (`FISH_API_KEY`) or ElevenLabs (`ELEVENLABS_API_KEY`); `CREATIVE_PACK_VOICE` picks one. Optional: Gemini TTS, key in `GEMINI_API_KEY` | Instant clones from 20–40 s of one clean speaker. Library voices for narrators. Fish model `s2.1-pro-free`, ElevenLabs `eleven_v4`. Gemini's prebuilt voices are an option for animation narrators, with a style line for the dialect and feeling. |
 | Word timings, voice-line checks | whisper.cpp `whisper-cli`, model `ggml-large-v3-turbo-q5_0` (path in `WHISPER_MODEL`), through `${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/words.py` | `-l ar` for Arabic |
 | Editing, mixing, checks | ffmpeg / ffprobe | 9:16, final −14 LUFS, `+faststart` |
 | Arabic text overlays, cutouts | The Swift renderers in `${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/` (macOS: AppKit, Vision). Build them once with its `build.sh`. | Thmanyah Sans, right to left, exact text |
@@ -64,7 +64,7 @@ Write every ad for a cold viewer who has never heard of the product.
 
 ## Voice-over
 
-- **Where the voice comes from.** An ad's voice is one of these: the remixed creator's cloned voice, a Fish Audio library voice, a Gemini prebuilt voice (optional, when the student has a Gemini key), or the voice Flow generates inside the clip. Use no other cloned voice.
+- **Where the voice comes from.** An ad's voice is one of these: the remixed creator's cloned voice, a library voice from the student's voice provider (Fish Audio or ElevenLabs), a Gemini prebuilt voice (optional, when the student has a Gemini key), or the voice Flow generates inside the clip. Use no other cloned voice.
 - **One voice per video.** When a real speaker opens the video, the rest is in that same speaker's cloned voice. Never add a second "expert" voice, even if it would sound more credible.
 - **Permission to clone.** The student is responsible for having the creator's permission (README and LICENSE say so). Don't ask about it during a session and don't hold the work for it.
 - **No false testimonials.** A cloned voice never claims a result the person didn't get with this product. Permission to clone the voice doesn't make the story true.
@@ -114,4 +114,4 @@ Real rejections behind these rules: "Health Misinformation", "Discomforting Cont
 ## Files and keys
 
 - Never hardcode a home path. Skills call their scripts as `${CLAUDE_SKILL_DIR}/scripts/...` and shared files as `${CLAUDE_PLUGIN_ROOT}/...`. Work files go in the student's project folder, and finished videos go in `out/`.
-- API keys come only from environment variables (`FISH_API_KEY`). Never write a key into a file, a script or a chat.
+- API keys come only from environment variables (`FISH_API_KEY`, `ELEVENLABS_API_KEY`, `GEMINI_API_KEY`), saved by creative-setup's `save_key.py` with hidden input. Never write a key into a file, a script or a chat, and never ask the student to paste one into the chat or a command.

@@ -1,14 +1,17 @@
 """tts.py: one line of narration in the student's chosen voice. Used by vo.py and voices.py.
 
-Two voice sources (shared rules, "Where the voice comes from"):
-- Fish Audio library voices, the default: the voice is a Fish id, key FISH_API_KEY.
+Voice sources (shared rules, "Where the voice comes from"):
+- The student's voice provider, through the edit kit's voice.py: a Fish Audio voice (its id, key FISH_API_KEY) or
+  an ElevenLabs voice ("eleven:<id>", key ELEVENLABS_API_KEY). CREATIVE_PACK_VOICE picks the provider.
 - Gemini TTS prebuilt voices, optional: the voice is "gemini:<Name>" (gemini:Achird), key GEMINI_API_KEY. The sugar
   stories' voices came from Gemini (Achird, Sulafat, Gacrux, 2026-11-17), each with a style line that sets the dialect
   and the feeling: "narrator": {"voice": "gemini:Achird", "style": "in Saudi Gulf Arabic, as a funny, warm storyteller"}.
 
 Keys come from the environment only, and are never printed.
 """
-import base64, json, os, subprocess, tempfile, time, urllib.error, urllib.request
+import base64, json, os, subprocess, sys, tempfile, time, urllib.error, urllib.request
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared", "edit-kit"))
+import voice as voices_kit  # noqa: E402
 
 GEMINI_MODEL = os.environ.get("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
 # Gemini's prebuilt voices and the one word Google gives each. Google tags no gender or age: hear them.
@@ -48,23 +51,20 @@ def need_key(voice):
     if is_gemini(voice):
         if not gemini_key():
             raise SystemExit("GEMINI_API_KEY is not set. It is optional: creative-setup shows how to add it, or choose a "
-                             "Fish Audio voice instead.")
-    elif not os.environ.get("FISH_API_KEY"):
-        raise SystemExit("FISH_API_KEY is not set. Add your Fish Audio key (see the pack README), then restart Claude Code.")
-
-
-_fish = None
+                             "voice from your voice provider instead.")
+    else:
+        voices_kit.need(voices_kit.of(voice))
 
 
 def speak(text, voice, out_mp3, speed=1.0, style=""):
-    """Writes one line to out_mp3. Retries three times (Fish answers 502 now and then, Gemini 429 when busy)."""
+    """Writes one line to out_mp3. Retries three times (Gemini answers 429 when busy; voice.py retries its own)."""
     last = None
     for attempt in range(3):
         try:
             if is_gemini(voice):
                 _gemini(text, gemini_name(voice), out_mp3, speed, style)
             else:
-                _fish_tts(text, voice, out_mp3, speed)
+                voices_kit.speak(text, voice, out_mp3, speed)   # retries on its own
             return
         except SystemExit:
             raise
@@ -73,15 +73,6 @@ def speak(text, voice, out_mp3, speed=1.0, style=""):
             print(f"  {type(e).__name__} {str(e)[:120]} (retrying)")
             time.sleep(4 * (attempt + 1))
     raise SystemExit(f"the voice failed three times: {type(last).__name__} {str(last)[:160]}")
-
-
-def _fish_tts(text, voice, out_mp3, speed):
-    global _fish
-    if _fish is None:
-        from fishaudio import FishAudio
-        _fish = FishAudio()
-    with open(out_mp3, "wb") as f:
-        f.write(_fish.tts.convert(text=text, reference_id=voice, model="s2.1-pro-free", speed=speed))
 
 
 def _gemini(text, name, out_mp3, speed, style):

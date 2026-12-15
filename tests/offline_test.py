@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs the pack's three planners end to end on made-up inputs. Offline and free: no Flow, no Fish, no credits.
+"""Runs the pack's three planners end to end on made-up inputs. Offline and free: no Flow, no voice provider, no credits.
 
 It proves that Arabic goes in and comes out unchanged whatever the PC's code page is. CI runs it on Windows, and it
 runs on a Mac too. The planners read the student's Arabic lines, print a report full of Arabic and symbols through a
@@ -133,6 +133,38 @@ def kit_helpers(root):
     check(kit.rel(p).endswith("it's here.png"), "kit.rel")
 
 
+def voice_choice(root):
+    """The one setting that picks the voice provider, with no network: which key is set, CREATIVE_PACK_VOICE, ids."""
+    import voice
+    keep = {k: os.environ.pop(k, None) for k in ("FISH_API_KEY", "ELEVENLABS_API_KEY", "CREATIVE_PACK_VOICE")}
+    try:
+        check(voice.provider() is None, "voice: no key set → no provider")
+        try:
+            voice.need()
+            check(False, "voice: need() stops when no key is set")
+        except SystemExit as e:
+            check("creative-setup" in str(e), "voice: need() says to run creative-setup when no key is set")
+        os.environ["ELEVENLABS_API_KEY"] = "x"
+        check(voice.provider() == "elevenlabs", "voice: only the ElevenLabs key set → ElevenLabs")
+        os.environ["FISH_API_KEY"] = "x"
+        check(voice.provider() == "fish", "voice: both keys set → Fish first")
+        os.environ["CREATIVE_PACK_VOICE"] = "elevenlabs"
+        check(voice.provider() == "elevenlabs", "voice: CREATIVE_PACK_VOICE=elevenlabs wins")
+        del os.environ["ELEVENLABS_API_KEY"]
+        try:
+            voice.need()
+            check(False, "voice: need() stops when the chosen provider has no key")
+        except SystemExit as e:
+            check("ELEVENLABS_API_KEY" in str(e), "voice: need() names the missing ELEVENLABS_API_KEY")
+        check([voice.of(v) for v in ("a8f186ac", "fish:a8", "eleven:abc", "eleven:o/v", "gemini:Achird")]
+              == ["fish", "fish", "elevenlabs", "elevenlabs", "gemini"], "voice: voice ids map to their provider")
+    finally:
+        for k, v in keep.items():
+            os.environ.pop(k, None)
+            if v is not None:
+                os.environ[k] = v
+
+
 def main():
     base = tempfile.mkdtemp()
     root = os.path.join(base, "منتج تجربة")
@@ -140,7 +172,7 @@ def main():
     print(f"Python {sys.version.split()[0]} on {sys.platform}, stdout {sys.stdout.encoding}, "
           f"files {__import__('locale').getpreferredencoding(False)}; product folder {root}")
     try:
-        for test in (short_podcast, animation, cloning, kit_helpers):
+        for test in (short_podcast, animation, cloning, kit_helpers, voice_choice):
             try:
                 test(root)
             except Exception as e:   # one broken planner must not hide the others

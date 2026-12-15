@@ -23,8 +23,8 @@ HOW TO USE THIS TEMPLATE (delete this comment in the real skill)
 5. Safety scan before committing: no API keys, tokens, passwords, personal paths (/Users/<name>), customer
    data, watermarked or unlicensed assets, or video/audio files.
 6. Scope: paid ad creatives only. Build from ad sources (ad scripts, ad prompts, ad notes, approved or rejected
-   ads), never from tutorial videos. Voices: the remixed creator's clone, a Fish Audio library voice,
-   or Flow's in-clip voice. No other cloned voice.
+   ads), never from tutorial videos. Voices: the remixed creator's clone, a library voice from the student's
+   provider (Fish Audio or ElevenLabs), a Gemini voice (optional), or Flow's in-clip voice. No other cloned voice.
 -->
 
 # <Skill title>
