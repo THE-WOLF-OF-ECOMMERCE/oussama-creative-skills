@@ -47,7 +47,10 @@ def run(cmd, timeout=300):
     except subprocess.TimeoutExpired as e:
         tail = lambda b: [l for l in (b.decode("utf-8", "replace") if isinstance(b, bytes) else b or "").splitlines()
                           if l.strip()][-8:]
-        seen = [l for l in tail(e.stdout) if l.split("=")[0] in ("frame", "out_time", "progress", "speed")]
+        seen = [l for l in tail(e.stdout) if l.split("=")[0] in ("frame", "fps", "stream_0_0_q", "out_time", "speed")]
+        seen = [l for l in ((e.stdout.decode("utf-8", "replace") if isinstance(e.stdout, bytes) else e.stdout or "")
+                            .split("progress=")[-2:][0].splitlines()) if l.split("=")[0] in
+                ("frame", "fps", "stream_0_0_q", "out_time", "dup_frames", "drop_frames", "speed")] or seen
         fail(os.path.basename(cmd[0]), f"didn't finish in {timeout} s: {' '.join(cmd[1:6])} …"
              + "".join(f"\n    {'':<10} {l}" for l in seen + tail(e.stderr)),
              "run the test again; if it stops at the same step, send Oussama these lines")
