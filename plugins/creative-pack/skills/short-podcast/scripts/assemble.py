@@ -421,7 +421,7 @@ def main(pod):
         gain += -14.0 - got
     out = P(cfg["out"])
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    run(["ffmpeg", "-v", "error", "-y", "-i", vid, "-i", fin, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac",
+    run(["ffmpeg", "-v", "error", "-y", "-i", vid, "-i", fin, "-map", "0:v", "-map", "1:a", "-c:v", "copy", *kit.AAC,
          "-b:a", "192k", "-ar", "48000", "-t", f"{total:.3f}", "-movflags", "+faststart", out])
     if events:
         open(os.path.splitext(out)[0] + ".srt", "w", encoding="utf-8").write("\n".join(srt))

@@ -119,25 +119,6 @@ jobs:
         run: python3 plugins/creative-pack/skills/creative-setup/scripts/smoke_test.py --dir "${{ runner.temp }}/setup-test"
         env:
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
-      - name: AAC on the smoke test's voice, several ways (diagnostic; never fails)
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 6
-        run: python .github/scripts/ffmpeg_probe.py --audio "${{ runner.temp }}/setup-test/work"
-      - name: The voice files of a run that stalled (2026-12-15), for the same AAC check (diagnostic)
-        if: always()
-        continue-on-error: true
-        uses: actions/download-artifact@v8
-        with:
-          name: smoke-work-Windows
-          run-id: 49649402498
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/stalled-run
-      - name: AAC on the stalled run's voice (diagnostic; never fails)
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 6
-        run: python .github/scripts/ffmpeg_probe.py --audio "${{ runner.temp }}/stalled-run"
       - name: Keep the smoke test's work files when it fails (to replay a stall locally)
         if: failure()
         uses: actions/upload-artifact@v7

@@ -227,7 +227,7 @@ def main(cfg_path):
     ins += ["-i", vo]
     partb = os.path.join(W, "partB.mp4")
     run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", ";".join(fc), "-map", f"[{last}]", "-map", f"{base + len(ovs)}:a",
-         "-t", f"{LB:.3f}", "-r", str(FPS), "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "48000", "-ac", "2", partb])
+         "-t", f"{LB:.3f}", "-r", str(FPS), "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", *kit.AAC, "-ar", "48000", "-ac", "2", partb])
 
     # 4. part A (original up to the cut) + join, whoosh on the join, click on the order pill
     parta = os.path.join(W, "partA.mp4")
@@ -252,7 +252,7 @@ def main(cfg_path):
         vk[k] = cur
     fa += "".join(f"[{vk[k]}][a{k}]" for k in range(len(keep))) + f"concat=n={len(keep)}:v=1:a=1[va][aa];[aa]loudnorm=I=-16:TP=-1.5[ab]"
     run(["ffmpeg", "-v", "error", "-y", "-i", src, *cov_in, "-filter_complex", fa, "-map", "[va]", "-map", "[ab]",
-         "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "48000", "-ac", "2", parta])
+         "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", *kit.AAC, "-ar", "48000", "-ac", "2", parta])
     # part A styling: same grade as part B, b-roll cutaways dissolving in/out over the speaker (voice kept), then the
     # part A pills and captions. "a_shots": [[clip, seconds_into_clip, from_anchor, to_anchor], ...]
     if cfg.get("a_text") or cfg.get("a_shots") or cfg.get("a_pills") or cfg.get("a_grade"):
@@ -327,7 +327,7 @@ def main(cfg_path):
 
     # 7. picture + sound
     run(["ffmpeg", "-v", "error", "-y", "-i", vid, "-i", fin, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-         "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", f"{total:.3f}", "-movflags", "+faststart", out])
+         *kit.AAC, "-b:a", "192k", "-ar", "48000", "-t", f"{total:.3f}", "-movflags", "+faststart", out])
     cut = cut - lead  # where part B's picture starts in the final video
     print("FINAL", out, f"{total:.2f}s  (original {cut:.1f}s + solution {LB:.1f}s)")
     if not 30 <= total <= 60:

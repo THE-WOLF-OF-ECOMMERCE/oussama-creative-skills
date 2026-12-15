@@ -336,7 +336,7 @@ def main(story, first_mix=False):
     else:
         out = P(cfg.get("out") or os.path.join("out", cfg["name"] + "-v1.mp4"))
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    run(["ffmpeg", "-v", "error", "-y", "-i", vid, "-i", fin, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac",
+    run(["ffmpeg", "-v", "error", "-y", "-i", vid, "-i", fin, "-map", "0:v", "-map", "1:a", "-c:v", "copy", *kit.AAC,
          "-b:a", "192k", "-ar", "48000", "-t", f"{total:.3f}", "-movflags", "+faststart", out])
 
     # 7. timeline and checks -------------------------------------------------------------------------------------------

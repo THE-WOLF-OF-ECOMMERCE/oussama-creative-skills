@@ -12,6 +12,7 @@ This check reads every .py file in the plugin (it never runs them) and flags:
   mac-only-command  a command list that starts with bash, python3, open, say, swiftc, ...
   console-utf8      a script (any .py but the libraries in LIBS) that never calls kit.setup()
   js-home           process.env.HOME in a .js file (Windows has USERPROFILE; use os.homedir())
+  aac-coder         an AAC encode without -aac_coder (use *kit.AAC: the default coder hung on Windows)
 
 Exit 0: clean. Exit 1: findings, one line each (file:line rule what).
 KNOWN lists findings that a later step of the Windows plan removes; each one names its step.
@@ -90,6 +91,12 @@ def check_py(path, rel, out):
             if isinstance(cmd, ast.List) and cmd.elts and isinstance(cmd.elts[0], ast.Constant) and \
                     cmd.elts[0].value in MAC_ONLY:
                 out.append((rel, node.lineno, "mac-only-command", f"runs \"{cmd.elts[0].value}\""))
+    for node in ast.walk(tree):   # an AAC encode written out in a command list
+        if isinstance(node, ast.List):
+            v = [e.value if isinstance(e, ast.Constant) else None for e in node.elts]
+            for i in range(len(v) - 1):
+                if v[i] in ("-c:a", "-acodec", "-codec:a") and v[i + 1] == "aac" and "-aac_coder" not in v:
+                    out.append((rel, node.lineno, "aac-coder", "use *kit.AAC (ffmpeg's fast AAC coder)"))
     if path.name not in LIBS and not calls_setup:
         out.append((rel, 1, "console-utf8", "a script must call kit.setup() before it prints"))
 

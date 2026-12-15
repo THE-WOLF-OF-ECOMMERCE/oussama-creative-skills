@@ -157,8 +157,8 @@ def main():
           f"eq=contrast=1.05:saturation=1.08,noise=alls=4:allf=t,format=yuv420p[bg];"
           f"[1:v]format=rgba,fade=in:st=0.25:d=0.25:alpha=1,fade=out:st={D - 0.5:.2f}:d=0.25:alpha=1[ov];"
           f"[bg][ov]overlay=0:0:shortest=1,format=yuv420p[v]")
-    # Two passes: the picture, then the sound. In one pass with the sound, ffmpeg 9.1 on a 2-core Windows runner
-    # stalled at 0.3 s on most runs (2026-12-15), while the same picture alone took 3 s there.
+    # Two passes, as the skills render: the picture, then the sound (AAC with kit.AAC's coder; the default one hung
+    # on Windows on some voice tracks).
     silent = os.path.join(work, "video.mp4")
     r = run(["ffmpeg", "-nostdin", "-v", "warning", "-progress", "pipe:1", "-stats_period", "2", "-y",
              "-f", "lavfi", "-i", f"gradients=s=1080x1920:c0=0x1F5E43:c1=0x2E7D5B:x0=0:y0=0:x1=1080:y1=1920:d={D}:r=30:speed=0.01",
@@ -169,7 +169,7 @@ def main():
         fail("video", "ffmpeg could not compose the clip: " + r.stderr.strip()[-300:], "doctor.py, step 4")
     r = run(["ffmpeg", "-nostdin", "-v", "warning", "-progress", "pipe:1", "-stats_period", "2", "-y",
              "-i", silent, "-i", track, "-map", "0:v", "-map", "1:a", "-t", str(D), "-c:v", "copy",
-             "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", final], timeout=180)
+             *kit.AAC, "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", final], timeout=180)
     if r.returncode != 0:
         fail("video", "ffmpeg could not add the voice to the clip: " + r.stderr.strip()[-300:], "doctor.py, step 4")
 

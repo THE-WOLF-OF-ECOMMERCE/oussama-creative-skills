@@ -23,6 +23,10 @@ WINDOWS = os.name == "nt"
 MAC = sys.platform == "darwin"
 HOME = os.path.expanduser("~")
 CACHE = os.path.join(HOME, ".cache", "creative-pack")   # the pack's own downloads, the same place on both systems
+# Every AAC encode: ffmpeg's own encoder with its fast coder. The default coder (twoloop) hung on some voice tracks
+# with ffmpeg 9.1 on a Windows PC (0.4 s in 3 minutes, 2026-12-15), where the fast one took 0.1 s; at 192k
+# ffmpeg's docs call fast "better and much faster". tests/portable_check.py flags an AAC encode without it.
+AAC = ["-c:a", "aac", "-aac_coder", "fast"]
 
 
 def tool_dirs():
