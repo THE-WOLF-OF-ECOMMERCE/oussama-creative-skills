@@ -114,6 +114,10 @@ jobs:
         run: python3 plugins/creative-pack/skills/creative-setup/scripts/doctor.py --ci
         env:
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+      - name: ffmpeg stage timings on this runner (diagnostic; never fails)
+        continue-on-error: true
+        timeout-minutes: 9
+        run: python .github/scripts/ffmpeg_probe.py
       - name: Smoke test (overlay, a Fish voice line, whisper, ffmpeg at -14 LUFS)
         timeout-minutes: 12
         run: python3 plugins/creative-pack/skills/creative-setup/scripts/smoke_test.py --dir "${{ runner.temp }}/setup-test"
