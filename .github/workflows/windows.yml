@@ -54,6 +54,10 @@ jobs:
           python-version: "3.13"
       - name: Code page
         run: python -c "import locale, sys; print(sys.version, locale.getpreferredencoding(False), sys.stdout.encoding)"
+      - name: Voice key (the repository secret; never printed)
+        run: python .github/scripts/ci_keys.py
+        env:
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
       - name: Portability check
         run: python tests/portable_check.py
       - name: Planners end to end (Arabic in, Arabic out)

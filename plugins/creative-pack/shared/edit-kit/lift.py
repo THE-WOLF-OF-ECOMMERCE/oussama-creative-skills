@@ -3,7 +3,7 @@
 
 - A photo that is already a cutout (a PNG or WebP with a real transparent background, from any tool): checked and
   cropped. This is how it works on Windows: the student makes the cutout once per product (Paint's "Remove
-  background" on Windows 11, remove.bg, Canva, or another tool; the skills explain it) and gives that file.
+  background" on Windows 11, Canva's paid BG Remover, or another tool; the skills explain it) and gives that file.
 - Any other photo on a Mac: Apple Vision cuts it out (lift.swift, built by build.sh), then the same check.
 - Any other photo on Windows: stops and says how to make the cutout. Exit 2.
 
@@ -30,11 +30,11 @@ PAD = 2           # px kept round the product when cropping
 HOW = ("{photo} has no transparent background, and on Windows the pack can't remove it for you. (If the picture "
        "shows a grey-and-white checkerboard, that pattern is drawn into it: it isn't transparent.) Make the cutout once "
        "for this product and give that file instead:\n"
-       "  1. Paint (Windows 11): open the photo, Image > Remove background, then File > Save as > PNG.\n"
+       "  1. Paint (Windows 11, free): open the photo, Image > Remove background, then File > Save as > PNG.\n"
        "     Windows 10's Paint doesn't have Remove background: use one of the others.\n"
-       "  2. remove.bg in the browser: upload the photo, download the PNG.\n"
-       "  3. Canva: Edit photo > BG Remover, then download as PNG with a transparent background.\n"
-       "  4. Another tool, Nano Banana for example: whatever makes a PNG whose background is really transparent.\n"
+       "  2. Canva, on a paid plan or its free trial (the remover and the transparent download aren't on the free\n"
+       "     plan): select the photo, Edit > BG Remover, then Share > Download > PNG with Transparent background on.\n"
+       "  3. Another tool you already use: whatever saves a PNG whose background is really transparent.\n"
        "Then run lift.py again on the PNG.")
 
 
