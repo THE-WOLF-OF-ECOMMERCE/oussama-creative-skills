@@ -1,20 +1,19 @@
 ---
 name: creative-setup
-description: Get a student's Mac ready for the creative pack. Checks every tool, account and key the ad skills need (Command Line Tools, Homebrew, ffmpeg, whisper and its model, Python with the Fish Audio SDK, Node, Chrome, flow-mcp connected and signed in to Google Flow, the Thmanyah font, FISH_API_KEY), fixes what's missing one step at a time with the student's OK, then proves it all works with a tiny test render. Use first, before any other skill in the pack; when a skill's Step 0 check shows ❌; or when the student says "setup", "install", "it doesn't work", "Flow isn't connected", «ما يشتغل», «كيف أركّب».
+description: The first thing a student does after installing the pack - a guided setup checklist in simple Arabic, on Windows or a Mac. It lists everything the ad skills need (the apps, flow-mcp, the Flow sign-in, the editing tools, the fonts, the student's own voice provider and key), then goes through it one item at a time - explains it, asks before every install, checks it worked, ticks it off - and ends with a test video. Use first, before any other skill in the pack; when a skill's Step 0 check shows ❌; or when the student says "setup", "install", "it doesn't work", "Flow isn't connected", «ما يشتغل», «كيف أركّب», «التثبيت», «الإعداد».
 ---
 
-# Creative setup: check the Mac, fix what's missing, prove it works
+# Creative setup: a guided checklist, one item at a time
 
-This is the first thing every student runs. A student who isn't connected to Flow or is missing one tool fails at
-the first step of every other skill, so this skill finds every gap, closes it with the student, and ends with a
-render that uses every tool.
+A student who isn't connected to Flow, or is missing one tool, fails at the first step of every other skill. This
+skill is step 1 of the pack: it shows the student the whole checklist, closes every gap with them, and ends with a
+test video that uses every tool. It works the same on Windows and on a Mac; only the install commands differ.
 
 ```
-1. CHECK   doctor.sh prints a ✅ / ❌ table with the fix for each ❌
-2. FIX     one ❌ at a time, top to bottom: explain, show the exact command, ask, run, check again
-3. FLOW    Google account and access → flow-mcp → connected to Claude Code → signed in → flow_status
-4. KEYS    Fish Audio key, set in the student's own Terminal: never in the chat
-5. PROVE   smoke_test.py: renderers + Arabic overlay + Fish voice + whisper + ffmpeg 9:16 at -14 LUFS
+0. PYTHON     the setup scripts need it: check it before anything else
+1. LIST       the opening message: the full checklist, in simple Arabic, with ✅ / ⬜ from doctor.py
+2. ITEMS      one item at a time: what it is and why → ask → install → doctor.py --step N → ✅ → the list again
+3. TEST       smoke_test.py → «اكتمل التجهيز ✅» and the skill to start with
 ```
 
 **Shared rules first:** read `${CLAUDE_PLUGIN_ROOT}/shared/creative-rules.md` before step 1. For this skill the
@@ -22,71 +21,110 @@ parts that matter are the Tools table, the Flow notes and "Files and keys".
 
 ## When to use
 
-- A student is new to the pack: run it before their first ad.
+- A student has just installed the pack: run it before their first ad.
 - Another skill's Step 0 check printed a ❌: it sends the student here.
-- Something stopped working (Flow signed out, a tool missing after a macOS update, a new Mac).
-- Not for: making an ad → `cloning` (and the other ad skills).
+- Something stopped working (Flow signed out, a tool missing after an update, a new computer).
+- Not for: making an ad → `cloning`, `short-podcast`, `animation`.
 
 ## Rules for this skill
 
-- **Ask before every command that installs or changes something.** Show the exact command, say in one line what it
-  is for, and wait for a yes. Checking (`doctor.sh`, `flow_status`) needs no permission.
-- **One missing piece at a time,** in the order `doctor.sh` prints them: later items need earlier ones (Homebrew
-  needs the Command Line Tools; whisper, Node and ffmpeg need Homebrew; flow-mcp needs Node). Re-run `doctor.sh`
-  after each fix and show the new line.
-- **Never ask for a key in the chat, and never print one.** The student types it into their own Terminal (step 4).
-  If a student pastes a key into the chat anyway, tell them to delete that key on the service's site and make a new
-  one, and don't use the pasted one.
-- **Never type a password.** Commands that ask for the Mac password (the Homebrew installer, `sudo`) are run by the
-  student in the Terminal app. Give them the command and wait for them to say it finished.
-- **Speak the student's language** (their dialect), keep each message short, and give commands in code blocks they
-  can copy.
-- **Don't open Chrome, Flow or Finder yourself.** The one exception is `npm run login` in step 3, which opens
+- **Talk to the student in simple Arabic,** short messages, no jargon. Tool names stay in English (ffmpeg, Node.js).
+  Commands go in code blocks. Everything you say to the student in this skill is Arabic; the messages below are the
+  wording to use.
+- **Ask before every install,** one command at a time: say in one line what it installs and why, show the exact
+  command, wait for a yes. Checking (`doctor.py`, `flow_status`, `fetch.py status`) needs no permission.
+- **One item at a time,** in the checklist's order: later items need earlier ones (flow-mcp needs Node and Git; the
+  overlay renderer needs Node and Chrome). After each item run `doctor.py --step N`, and tick it off only when it
+  shows no ❌.
+- **Keys go through `save_key.py` only.** It opens a small window with a hidden field on the student's screen; the
+  key goes from there to the student's computer and nowhere else. Never ask for a key in the chat, never put one in a
+  command, never print one. If a student pastes a key into the chat anyway, tell them to delete that key on the
+  provider's site and make a new one, and don't use the pasted one.
+- **Never type a password.** The Mac password (Homebrew's installer, `sudo`) is typed by the student in the Terminal
+  app. On Windows, an install may show a Windows "Do you want to allow this app to make changes?" window: the student
+  clicks **Yes**.
+- **Restart when the table says so.** A new tool's path, a new key or a new MCP server only reaches Claude Code when
+  it starts again: the student quits Claude Code (and VS Code) completely, opens it again and types
+  `/creative-pack:creative-setup`; the checklist picks up where it stopped.
+- **Don't open Chrome, Flow or Finder yourself.** The one exception is `npm run login` (item 3), which opens
   flow-mcp's own Chrome window; ask first.
-- **Spend no Flow credits.** Checking Flow uses `flow_status`, which is free.
+- **Spend no Flow credits.** `flow_status` is free; the test video uses no Flow.
 
 ## Process
 
-### 1. Run the check
+### 0. Python first
+
+The checklist itself runs in Python, so check it before anything else, without running anything that installs.
+
+- **Mac:** `xcode-select -p`. If it fails, the Command Line Tools are missing, and `python3` is only Apple's
+  placeholder that opens an install window. Explain (simple Arabic: «أدوات المطوّر من Apple: فيها Python وGit»), ask,
+  then `xcode-select --install`: a window opens, the student clicks **Install** and waits 5–15 minutes.
+- **Windows:** `python3 --version`. If it prints nothing, an error, or "Microsoft Store", install Python's own
+  install manager (it gives the `python3` command every skill uses; the Store's Python doesn't):
+  ```bash
+  winget install -e --id Python.PythonInstallManager --accept-package-agreements --accept-source-agreements
+  ```
+  then `py install 3.13`, then the student restarts Claude Code. No `winget`? The student installs **App Installer**
+  from the Microsoft Store (https://apps.microsoft.com/detail/9NBLGGH4NNS1) first.
+
+### 1. The opening message: the whole checklist
+
+Run the check, then open with the full list. Mark each item ✅ when `doctor.py` shows no ❌ in its step, ⬜ otherwise.
+
 ```bash
-bash "${CLAUDE_SKILL_DIR}/scripts/doctor.sh"
+python3 "${CLAUDE_SKILL_DIR}/scripts/doctor.py"
 ```
-Copy the table into your reply as it is (in a code block), so the student sees it. Then say how many ❌ there are
-and that you will fix them one at a time. If there are none, go to step 3 to confirm Flow with `flow_status`, then
-to step 5.
 
-`⚠️` lines never block: offer them at the end. `➖` lines are not needed yet.
+Say (fill in the marks; leave out item 6's note if the student wants voices):
 
-### 2. Fix one ❌ at a time
+> لإكمال تجهيز المهارات نحتاج 7 أشياء. سنمرّ عليها واحدًا واحدًا، وأسألك قبل أي تثبيت:
+>
+> ⬜ 1) **البرامج الأساسية:** Python وGit وNode.js وGoogle Chrome
+> ⬜ 2) **flow-mcp:** الأداة التي تجعل Claude يشغّل Google Flow ويصنع المقاطع
+> ⬜ 3) **تسجيل الدخول في Flow** بحساب Google
+> ⬜ 4) **أدوات المونتاج:** ffmpeg (المونتاج)، whisper (يتأكد من كل كلمة في الصوت)، وأداة رسم النصوص العربية
+> ⬜ 5) **الخطوط:** خط ثمانية (Thmanyah Sans) للنصوص العربية، وخط الإيموجي على Windows
+> ⬜ 6) **مزوّد الصوت ومفتاحك:** Fish Audio أو ElevenLabs، بحسابك أنت (لا تحتاجه إذا ستصنع إعلانات «بودكاست قصير» فقط)
+> ⬜ 7) **التفعيل:** فيديو تجربة قصير يثبت أن كل شيء يعمل
+>
+> نبدأ بالرقم X.
 
-For each ❌, top to bottom: one line on what it is for, the exact fix from the table, ask, run it (or hand it to the
-student when it needs their password or a window), then run `doctor.sh` again.
+Don't paste doctor's table to the student: it is for you. Show them only the line of an item when it fails, in
+simple words.
 
-| Check | Fix | Who runs it |
+### 2. One item at a time
+
+For each item that isn't ✅, in order:
+
+1. **Explain** in one or two simple Arabic lines what it is and why the ads need it (the wording is under each item
+   below).
+2. **Ask** before each install command, with the command in a code block.
+3. **Run** it (or hand it to the student when it needs their password, a window, or their own account).
+4. **Check:** `python3 "${CLAUDE_SKILL_DIR}/scripts/doctor.py" --step N`. A ❌ left: fix it (its `fix:` line),
+   or restart if it says so.
+5. **Tick it off** and show the list again with the new ✅, then go to the next item.
+
+If a command fails, show its last lines, explain them simply, and try the obvious fix once. If it still fails, stop
+and tell the student to send the message to Oussama.
+
+#### Item 1. The apps · البرامج الأساسية
+> «هذه برامج مجانية تحتاجها كل المهارات: Python يشغّل أدوات الحزمة، وGit ينزّل flow-mcp، وNode.js يشغّل flow-mcp
+> ورسم النصوص، وGoogle Chrome هو المتصفح الذي يفتح فيه Flow.»
+
+| | Mac | Windows |
 |---|---|---|
-| Command Line Tools | `xcode-select --install`: a window opens; the student clicks **Install** and waits 5–15 min | Claude may start it; the student clicks |
-| Homebrew | `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`, then the two "Next steps" lines it prints | **The student**, in Terminal (password) |
-| Homebrew "not on your PATH" / "window started before it" | the `shellenv` line from the table, then quit and reopen Claude Code | student, then restart |
-| ffmpeg · whisper-cli · Node.js | `brew install ffmpeg` · `brew install whisper-cpp` · `brew install node` (one command per ❌) | Claude, after a yes |
-| Whisper model | the `curl` line from the table (574 MB, a few minutes) | Claude, after a yes; run it in the background and tell the student it's downloading |
-| Fish Audio SDK | `python3 -m pip install --user fish-audio-sdk` (the table adds `--break-system-packages` when python3 is Homebrew's) | Claude, after a yes |
-| Google Chrome | `brew install --cask google-chrome`, or the student downloads it from google.com/chrome | either |
-| flow-mcp, Flow in Claude Code, Flow sign-in | step 3 | |
-| Thmanyah Sans font | the student downloads it free from https://font.thmanyah.com/ (the official site; its licence allows commercial use), double-clicks each `.otf` and clicks **Install** | **the student** |
-| FISH_API_KEY | step 4 | **the student** |
-| Edit-kit tools (⚠️) | `bash "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/build.sh"` (about a minute) | Claude, after a yes |
-| GitHub (⚠️) | `brew install gh`, `gh auth login`, `gh auth setup-git`: needed only for pack updates | the student (it opens a browser to sign in) |
+| Base | Command Line Tools (step 0), then Homebrew: the student runs `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"` in the **Terminal app** (it asks for the Mac password), then the two "Next steps" lines it prints, then restarts Claude Code | winget (step 0) |
+| Python | comes with the Command Line Tools | step 0 |
+| Git | comes with the Command Line Tools | comes with Claude Code; else `winget install -e --id Git.Git` |
+| Node.js 22+ | `brew install node` | `winget install -e --id OpenJS.NodeJS.LTS` |
+| Google Chrome | `brew install --cask google-chrome` | `winget install -e --id Google.Chrome` |
+| GitHub (⚠️, for updates) | `brew install gh`, then `gh auth login` and `gh auth setup-git` (the student signs in in the browser) | `winget install -e --id GitHub.cli`, then the same |
 
-Some fixes only take effect in a new window (Homebrew's PATH, a new key, a new MCP server). When the table says
-"quit Claude Code (and VS Code) completely and open it again", tell the student to do exactly that and to run
-`/creative-pack:creative-setup` again afterwards: the check picks up where they left off.
+On Windows add `--accept-package-agreements --accept-source-agreements` to every winget line (doctor prints them
+that way), and restart Claude Code after Node.js or Git.
 
-If a command fails, show the last lines of its output, explain them simply, and try the obvious fix once. If it
-still fails, stop and tell the student to send the output to Oussama.
-
-### 3. Flow: account, access, connection
-
-Go through these in order, skipping what the check shows is already done.
+#### Item 2. flow-mcp · الأداة التي تشغّل Flow
+> «flow-mcp أداة مجانية تجعل Claude يستعمل Google Flow نيابة عنك: يرسل الطلبات وينزّل المقاطع. نثبّتها مرة واحدة.»
 
 **a. Account and access.** Ask the student:
 - Do you have a Google account (a Gmail) for Flow? Flow needs the user to be **18 or older** and in a **supported
@@ -96,117 +134,160 @@ Go through these in order, skipping what the check shows is already done.
   plan adds more each month (Plus 200, Pro 1,000). Images are free; an Omni Flash clip at 360p costs about one credit
   per second, so about 6 for the clips the pack makes. Without a plan, video can be unavailable at peak hours
   (about 2–5 PM UTC). Prices change: the student checks Google's own pages before buying anything.
-- If they have never used Flow: ask them to open https://labs.google/flow in their own browser, sign in, and say
-  whether it lets them in. If it says Flow isn't available, setup can't go further for Flow: tell them to send that
-  message to Oussama.
+- Never used Flow? They open https://labs.google/flow in their own browser and sign in. If it says Flow isn't
+  available, setup can't go further for Flow: they send that message to Oussama.
 
-**b. Install flow-mcp** (the free tool that drives Flow for Claude). Ask, then run:
+**b. Install it** in the home folder (not Desktop, Documents, Downloads or a OneDrive folder: macOS protects the first
+three, and OneDrive moves files). Ask, then run:
 ```bash
 cd ~ && git clone https://github.com/GTAI-1/flow-mcp.git && cd flow-mcp && npm install && npm run build
 ```
-It goes in the home folder, not Desktop, Documents or Downloads: macOS protects those folders and can refuse to
-start the tool from there.
 
-**c. Connect it to Claude Code.** Ask, then run:
+**c. Connect it to Claude Code** with the exact line doctor prints in "Flow in Claude Code" (it has the right path
+for this computer), for example on a Mac:
 ```bash
 claude mcp add flow -s user -- node "$HOME/flow-mcp/dist/index.js"
 ```
-Then the student quits Claude Code (and VS Code) completely, reopens it, and runs `/creative-pack:creative-setup`
-again. New tools only load when Claude Code starts.
+Then the student restarts Claude Code and types `/creative-pack:creative-setup` again.
 
-**d. Sign in, once.** Ask, then run:
+#### Item 3. The Flow sign-in · تسجيل الدخول في Flow
+> «الآن تفتح نافذة Chrome خاصة بـ flow-mcp. سجّل فيها الدخول بحساب Google، وافتح مشروعًا في Flow، واترك النافذة
+> مفتوحة. الأداة لا ترى كلمة السر أبدًا.»
+
+Ask, then run `cd ~/flow-mcp && npm run login`. When the student says they're in, call `flow_status` (free) and tell
+them what it reports: signed in or not, the plan, the credits left. Signed out → run the login again. "We noticed
+some unusual activity" is Google's bot check: stop, tell the student, try later. Never work around it.
+
+#### Item 4. The editing tools · أدوات المونتاج
+> «ffmpeg يركّب الفيديو والصوت. whisper يسمع كل جملة ويتأكد أن الصوت قال الكلمات الصحيحة، ويحتاج ملفًا كبيرًا
+> (574 ميغا) ننزّله مرة واحدة. وأداة الرسم ترسم النصوص العربية فوق الفيديو.»
+
+| | Mac | Windows |
+|---|---|---|
+| ffmpeg | `brew install ffmpeg` | `winget install -e --id Gyan.FFmpeg` |
+| whisper-cli | `brew install whisper-cpp` | `python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/fetch.py" whisper` (whisper.cpp's own build, pinned, into the pack's folder) |
+| Whisper model | `python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/fetch.py" model` | the same |
+| Overlay renderer | `python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/render.py" setup` | the same |
+| Mac cutout tools (⚠️) | `bash "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/build.sh"` (about a minute) | not needed |
+
+Run the model download in the background and tell the student it is downloading; it resumes if it stops. On Windows,
+if whisper-cli "won't start: Microsoft's Visual C++ runtime is missing":
+`winget install -e --id Microsoft.VCRedist.2015+.x64`.
+
+#### Item 5. The fonts · الخطوط
+> «النصوص في الإعلانات بخط ثمانية. الخط مجاني ويسمح بالإعلانات، لكن رخصته تمنع أن نرسله نحن، فتنزّله أنت من
+> موقعه الرسمي.»
+
+The student downloads Thmanyah Sans from https://font.thmanyah.com/ (the site asks for an email), unzips it, and
+installs every `.otf` file (the Regular one is a must): on a Mac double-click each and click **Install**; on Windows
+right-click each and choose **Install**. The renderer stops if the font is missing: it never draws in another
+font.
+
+Windows only, the emoji (ask, then run):
 ```bash
-cd ~/flow-mcp && npm run login
+python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/fetch.py" emoji
 ```
-A separate Chrome window opens (flow-mcp's own, not the student's everyday Chrome). The student signs in to Google
-there, opens or creates a Flow project, and leaves the window open. The tool never sees their password.
+> «وهذا خط الإيموجي من Google (Noto)، حتى تظهر الإيموجي في الإعلانات بشكل جميل وواحد على كل الأجهزة. مجاني ورخصته
+> تسمح بذلك، ونحفظ نص رخصته بجانبه.»
 
-**e. Confirm.** Call the `flow_status` tool (free). Tell the student what it reports: signed in or not, the plan, the
-credits left. Signed out → back to d. If Flow shows "We noticed some unusual activity", that is Google's bot check:
-stop, tell the student, and try again later. Never work around it.
+The Mac keeps Apple's emoji.
 
-### 4. Fish Audio key
+#### Item 6. The voice provider and key · مزوّد الصوت ومفتاحك
+First ask which ads the student will make. **Only short-podcast?** It needs no voice key (Flow makes the voice inside
+each clip): mark item 6 «لا تحتاجه الآن» and go to item 7. Cloning or animation need one.
 
-The voice skills read the key from the `FISH_API_KEY` environment variable only. The key never goes into the chat, a
-file in the project, or a script.
+> «الصوت يأتي من حسابك أنت عند واحد من مزوّدين، تختار أنت:
+> - **Fish Audio:** يستنسخ صوت صانع المحتوى، وفيه أصوات عربية كثيرة.
+> - **ElevenLabs:** نفس الشيء، أصوات وجودة ممتازة.
+> المفتاح يبقى على جهازك فقط.»
 
-1. The student signs in at https://fish.audio, opens **API Keys** (https://fish.audio/app/api-keys) and creates a
-   key. It is shown only once: they copy it.
-2. In the **Terminal app** (not in Claude Code's chat), they run this line and paste the key when it asks. Nothing
-   shows while they paste; that is normal.
+Then the terms, clearly (checked on the providers' own pages, 2026-12-15; prices change, so the student checks the
+pricing page before paying):
+
+> - **Fish Audio:** حسب شروط Fish Audio، الاستخدام التجاري (والإعلانات تجارية) لأصحاب الاشتراك المدفوع؛ ما تصنعه
+>   بالخطة المجانية للاستخدام الشخصي فقط. الأسعار: https://fish.audio/pricing
+> - **ElevenLabs:** الخطة المجانية لغير التجاري فقط، ولا تستنسخ الأصوات. الإعلانات تحتاج خطة **Starter أو أعلى**
+>   (فيها الرخصة التجارية واستنساخ الصوت). الأسعار: https://elevenlabs.io/pricing
+> - في الحالتين: استنساخ صوت شخص يحتاج إذنه، وأنت مسؤول عن هذا الإذن.
+
+Then, for the provider the student chose:
+1. They make a key on the provider's site: Fish Audio → https://fish.audio/app/api-keys; ElevenLabs →
+   elevenlabs.io → Developers → API Keys (give it Text to Speech, Voices: write, and User: read). The key shows once:
+   they copy it.
+2. Ask, then run (a small window opens on their screen with a hidden field; they paste the key there and press
+   **Save**):
    ```bash
-   read -s "k?Fish Audio key: " && echo "export FISH_API_KEY='$k'" >> ~/.zshrc && unset k && echo saved
+   python3 "${CLAUDE_SKILL_DIR}/scripts/save_key.py" fish          # or: elevenlabs
    ```
-3. They quit Claude Code (and VS Code) completely, reopen it, and run `/creative-pack:creative-setup` again. The
-   check now shows `FISH_API_KEY  set (hidden)`.
+   > «ستفتح نافذة صغيرة: الصق المفتاح فيها واضغط Save. لا تلصقه هنا في المحادثة.»
 
-The voice model the pack uses is Fish Audio's free one, so the test and the ads spend no Fish credit. If the
-smoke test says the model was refused, tell the student to send the message to Oussama: Fish may have renamed its
-free model.
+   It tries the key with the provider (free), saves it only if it works, and sets the pack to use that provider.
+   No window (an SSH session)? The student runs the same line in their own terminal: it asks there, hidden.
+3. Fish Audio only, its SDK (ask first): `python3 -m pip install --user fish-audio-sdk` (doctor adds
+   `--break-system-packages` when the Mac's python3 is Homebrew's).
+4. The student restarts Claude Code. `doctor.py --step 6` then shows the provider, the plan and, for ElevenLabs, a ⚠️
+   if the plan is Free.
 
-### 4b. Gemini key (optional)
+Both keys saved? The last one saved is used; `save_key.py use fish` (or `elevenlabs`) switches.
+Optional extra for animation: Google's Gemini voices, with a free key from https://aistudio.google.com/apikey and
+`save_key.py gemini`. Offer it, never push it.
 
-Fish Audio is the pack's voice source and stays the default. A Gemini key adds Google's 30 prebuilt voices as an
-option in the animation skill (the sugar stories used three of them). Ask whether the student wants them; if not, skip
-this step: the check shows `➖ GEMINI_API_KEY`, which never blocks.
+### 3. The test, and done
 
-1. The student opens https://aistudio.google.com/apikey, signs in with Google and clicks **Create API key**, then
-   copies the whole key.
-2. In the **Terminal app** (never in the chat):
-   ```bash
-   read -s "k?Gemini key: " && echo "export GEMINI_API_KEY='$k'" >> ~/.zshrc && unset k && echo saved
-   ```
-3. They quit Claude Code (and VS Code) completely and reopen it. The check now shows `GEMINI_API_KEY  set (hidden)`.
-
-Google may limit how many lines a free key makes in a day. When Gemini says its quota is used up, wait, or pick a
-Fish voice.
-
-### 5. Prove it works
-
-When the check shows no ❌, ask, then run the smoke test in the student's project folder:
+When the check shows no ❌, ask, then run the test in the student's project folder (add `--no-voice` if they skipped
+item 6):
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scripts/smoke_test.py"
 ```
-It builds the renderers, draws an Arabic pill in Thmanyah Sans, speaks one line with Fish Audio, checks it with
-whisper, composes a 4-second 1080×1920 clip with ffmpeg at −14 LUFS, and checks the result. About 10–60 seconds
-(the first run compiles the renderers). It spends no Flow credits.
+It draws an Arabic pill in Thmanyah Sans, speaks one line with the student's voice provider (or a test tone), checks
+it with whisper, builds a 4-second 1080×1920 video at −14 LUFS and checks the result. 10–60 seconds, no Flow credits.
+A ❌ names the step and the fix: fix it and run the test again.
 
-Result on disk: `setup-test/out/smoke-test.mp4`. Give the student the path; they can delete `setup-test/` afterwards.
+Then close with the whole list ticked and one recommendation:
 
-A ❌ in the test names the step and the fix. Fix it, then run the test again.
+> ✅ 1) البرامج الأساسية · ✅ 2) flow-mcp · ✅ 3) Flow · ✅ 4) أدوات المونتاج · ✅ 5) الخطوط · ✅ 6) الصوت · ✅ 7) التفعيل
+>
+> **اكتمل التجهيز ✅** فيديو التجربة هنا: `setup-test/out/smoke-test.mp4` (تقدر تحذف مجلد setup-test بعدها).
+> في Flow عندك الآن N كريدت (خطة …).
+> **ابدأ بـ** /creative-pack:<skill>
 
-### 6. Done
-
-Tell the student, in a few lines: what was installed, that Flow is connected (the plan and credits from
-`flow_status`), where the test video is, and that every skill in the pack starts with the same check, so if
-something breaks later, the skill sends them back here.
+Pick the skill from what the student said they want: a creator's video they have permission to clone → `cloning`;
+an expert explaining the product → `short-podcast` (also the one to start with when they have no voice key); a 3D
+story → `animation`. Not sure → `short-podcast`.
 
 ## Output
 
-- A Mac where `doctor.sh` shows no ❌ and `flow_status` shows a signed-in session.
-- `setup-test/out/smoke-test.mp4`: a 4-second 9:16 test clip with an Arabic pill and a Fish Audio voice line.
-- A short message to the student: what changed, the Flow plan and credits, the test video's path.
+- A computer where `doctor.py` shows no ❌ and `flow_status` shows a signed-in session.
+- `setup-test/out/smoke-test.mp4`: a 4-second 9:16 test video with an Arabic pill and a voice line (or a test tone).
+- The closing message: the ticked list, the Flow credits, the test video's path, the skill to start with.
 
 ## Quality checklist
 
-- [ ] `doctor.sh` run last shows `0 ❌`
-- [ ] `flow_status` says signed in, with the plan and credits read back to the student
+- [ ] The opening message listed all 7 items before anything was installed
+- [ ] Every install was explained, shown and approved before it ran; each item was checked with `doctor.py --step N`
+- [ ] `doctor.py` run last shows `0 ❌`; `flow_status` says signed in, with the plan and credits read back
 - [ ] The smoke test printed PASS
-- [ ] No key appeared in the chat, a file or a command you ran; no password was typed by you
-- [ ] Every install command was shown and approved before it ran
+- [ ] Keys went through `save_key.py` only: no key in the chat, a file, a command you ran or your output
+- [ ] The voice provider's terms were stated (commercial use needs a paid plan) before the key was saved
+- [ ] The closing message has «اكتمل التجهيز ✅» and one skill to start with
 
 ## Gotchas
 
-- **The Thmanyah font fails silently.** Without it the renderers fall back to the system font and nothing errors, so
-  only the check notices. Don't skip that line.
+- **The Thmanyah font:** the renderer refuses to draw without it (it never falls back to another font), and it
+  needs the Regular file: bold text is drawn from it.
 - **On a Mac without the Command Line Tools, `python3`, `git` and `swiftc` in /usr/bin are placeholders** that open
   Apple's install window when run. Install the tools first; don't run those commands to "test" them.
-- **Homebrew's python3** refuses plain `pip install`. The check spots it and gives the `--user
-  --break-system-packages` form, which installs into the student's own folder only.
+- **Homebrew's python3** refuses plain `pip install`. doctor gives the `--user --break-system-packages` form, which
+  installs into the student's own folder only.
+- **Windows: `python3` opens the Microsoft Store** when only the Store's stub is there. Python's install manager
+  (step 0) gives the real command.
 - **A new key or tool "doesn't work" right after setup** because the open window started before it. Quit Claude Code
-  and VS Code completely and reopen.
+  and VS Code completely and reopen. On Windows, a key saved by `save_key.py` is in the student's own environment
+  variables: apps opened after it see it, apps already open don't.
+- **Windows: OneDrive.** Keep flow-mcp and the ad project folders outside OneDrive (it moves and locks files). A video
+  open in a player can't be overwritten: close it before a re-render.
 - **flow-mcp inside Desktop, Documents or Downloads** can be blocked by macOS privacy protection. Keep it in `~/flow-mcp`.
 - **A clip times out:** If the [flow-mcp PR](https://github.com/GTAI-1/flow-mcp/pull/61) isn't merged yet, clips that share a title may time out; flowq.py recovers them with no extra credits.
   <!-- Maintainers: remove this line once GTAI-1/flow-mcp#61 is merged. -->
-- **Paths:** the check also honours `FLOW_MCP_DIR` (flow-mcp somewhere else), `WHISPER_MODEL` (the model somewhere
-  else) and `CREATIVE_PACK_BIN` (where the renderers are built).
+- **Paths:** the check also honours `FLOW_MCP_DIR` (flow-mcp somewhere else), `FLOW_MCP_HOME`, `WHISPER_MODEL` (the
+  model somewhere else) and `CREATIVE_PACK_BIN` (where the Mac's Swift tools are built).

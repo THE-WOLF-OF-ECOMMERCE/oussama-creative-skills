@@ -35,12 +35,13 @@ KNOWN = {
     ("skills/animation/scripts/assemble.py", "mac-only-command"): "step 4: render.py replaces build.sh",
     ("skills/short-podcast/scripts/assemble.py", "mac-only-command"): "step 4: render.py replaces build.sh",
     ("skills/cloning/scripts/remix.py", "mac-only-command"): "step 4: render.py replaces build.sh",
-    ("skills/creative-setup/scripts/smoke_test.py", "mac-only-command"): "step 5: the smoke test renders with render.py",
 }
 
 # (path relative to SRC, rule) -> why it stays
 ALLOWED = {
     ("shared/edit-kit/lift.py", "mac-only-command"): "Apple Vision cutout, only behind kit.MAC",
+    ("skills/creative-setup/scripts/save_key.py", "mac-only-command"): "macOS's own hidden-input dialog, only behind kit.MAC",
+    ("skills/creative-setup/scripts/doctor.py", "mac-only-command"): "checks that `python3` works on Windows (the skills run it)",
 }
 
 

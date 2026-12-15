@@ -88,6 +88,36 @@ jobs:
         run: python .github/scripts/ci_ffmpeg.py
       - name: Product cutouts (lift.py's check)
         run: python tests/lift_test.py
+      - name: python3, as the student's Python install manager gives it (every skill runs python3)
+        shell: bash
+        run: |
+          if ! python3 -c "import sys" 2>/dev/null; then
+            d="$(dirname "$(python -c 'import sys; print(sys.executable)')")"
+            cp "$d/python.exe" "$d/python3.exe"
+          fi
+          python3 --version
+      - name: The voice SDK (Fish Audio)
+        run: python3 -m pip install --user --quiet fish-audio-sdk
+      - name: Cache whisper and its model
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/creative-pack/whisper
+            ~/.flow-mcp/models
+          key: whisper-${{ runner.os }}-${{ hashFiles('plugins/creative-pack/shared/edit-kit/fetch.py') }}
+      - name: Setup downloads (fetch.py, pinned with SHA-256)
+        run: |
+          python3 plugins/creative-pack/shared/edit-kit/fetch.py emoji
+          python3 plugins/creative-pack/shared/edit-kit/fetch.py whisper
+          python3 plugins/creative-pack/shared/edit-kit/fetch.py model
+      - name: Setup check (doctor.py; the Flow rows are skipped on CI)
+        run: python3 plugins/creative-pack/skills/creative-setup/scripts/doctor.py --ci
+        env:
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+      - name: Smoke test (overlay, a Fish voice line, whisper, ffmpeg at -14 LUFS)
+        run: python3 plugins/creative-pack/skills/creative-setup/scripts/smoke_test.py --dir "${{ runner.temp }}/setup-test"
+        env:
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
       - name: Keep the gallery for a look
         if: always()
         uses: actions/upload-artifact@v7

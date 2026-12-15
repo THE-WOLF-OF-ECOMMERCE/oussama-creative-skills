@@ -5,7 +5,7 @@ the queue, cancels, retries, lists and downloads. It never queues a new clip: qu
 the student's go-ahead.
 
   python3 flowq.py check
-      Is flow-mcp up, signed in to Flow, in a project? Is a job stuck? (doctor.sh runs this.)
+      Is flow-mcp up, signed in to Flow, in a project? Is a job stuck? (doctor.py runs this.)
   python3 flowq.py watch <flow-*.json> [--retries 2] [--trash-ok]
       Run it in the background right after flow_generate. It copies each finished clip to its file (the flow json's
       "outputs"), retries a failed clip or upload up to --retries times, and prints one line for everything that

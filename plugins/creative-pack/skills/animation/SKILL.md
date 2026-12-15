@@ -102,7 +102,7 @@ my-product/
 
 ### 0. Check the setup
 ```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/creative-setup/scripts/doctor.sh" --for animation
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/creative-setup/scripts/doctor.py" --for animation
 ```
 If any line shows ❌, stop and send the student to `/creative-pack:creative-setup`. Then call `flow_status` (free)
 and note the credits left. `mkdir -p characters stories/s1/clips stories/s1/vo stories/s1/sounds out`
@@ -314,7 +314,7 @@ claims: every student's product gets its own facts, angle and proof.
 - **"We noticed some unusual activity":** Google's bot check. Stop, tell the student, resume later in smaller batches.
 - **"Flow has no "9:16" option for the current mode/model"** (or "1:1") on an image: not a refusal by Flow. Flow's
   December update (2026-12-07) moved the image shape into a menu, and a flow-mcp older than that can't pick any shape.
-  doctor.sh shows "flow-mcp … behind": update it (its fix line), then /mcp → flow → Reconnect. "flow-mcp running …
+  doctor.py shows "flow-mcp … behind": update it (its fix line), then /mcp → flow → Reconnect. "flow-mcp running …
   old code" means the update is built but the server hasn't restarted yet. The updated flow-mcp made a 9:16 image
   (2026-12-13).
 - **"Flow has no "6s" option"** (or "8s", "10s") on a clip: the same thing for video length. Omni 1.2 Flash's length

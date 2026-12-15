@@ -165,6 +165,35 @@ def voice_choice(root):
                 os.environ[k] = v
 
 
+def key_store(root):
+    """save_key.py's store, with a test variable (never a real key): the registry on Windows, a private file on a Mac."""
+    if not kit.WINDOWS:
+        os.environ["CREATIVE_PACK_KEYS_HOME"] = root
+    sys.path.insert(0, os.path.join(PACK, "skills", "creative-setup", "scripts"))
+    import importlib
+    import save_key
+    importlib.reload(save_key)   # it reads CREATIVE_PACK_KEYS_HOME when it loads
+    name = "CREATIVE_PACK_TEST_VAR"
+    try:
+        save_key.set_var(name, "abc-123_x.y")
+        check(save_key.saved_value(name) == "abc-123_x.y", "save_key: a value is saved and read back")
+        save_key.set_var(name, "second")
+        check(save_key.saved_value(name) == "second", "save_key: saving again replaces it")
+        if not kit.WINDOWS:
+            check(oct(os.stat(save_key.KEYFILE).st_mode & 0o777) == "0o600", "save_key: the keys file is private (600)")
+            with open(save_key.PROFILE, encoding="utf-8") as f:
+                check(f.read().count(".creative-pack-keys") == 2, "save_key: ~/.zshrc loads the keys file, once")
+        try:
+            save_key.clean("not a key")
+            check(False, "save_key: refuses text that isn't a key")
+        except SystemExit:
+            check(True, "save_key: refuses text that isn't a key")
+    finally:
+        save_key.set_var(name, None)
+        check(save_key.saved_value(name) is None, "save_key: remove deletes it")
+        os.environ.pop("CREATIVE_PACK_KEYS_HOME", None)
+
+
 def main():
     base = tempfile.mkdtemp()
     root = os.path.join(base, "منتج تجربة")
@@ -172,7 +201,7 @@ def main():
     print(f"Python {sys.version.split()[0]} on {sys.platform}, stdout {sys.stdout.encoding}, "
           f"files {__import__('locale').getpreferredencoding(False)}; product folder {root}")
     try:
-        for test in (short_podcast, animation, cloning, kit_helpers, voice_choice):
+        for test in (short_podcast, animation, cloning, kit_helpers, voice_choice, key_store):
             try:
                 test(root)
             except Exception as e:   # one broken planner must not hide the others

@@ -6,6 +6,7 @@
 // job.json (written by render.py):
 //   {"font": {"path": "...", "ascent": 1.0, "descent": 0.25, "gap": 0.0},   the font's own metrics, in em
 //    "icons": "<edit-kit>/icons", "chrome": "" (or an executable path),
+//    "emoji": null (or the emoji font file: Noto Color Emoji on Windows, loaded before the system's emoji fonts),
 //    "sections": [{"kind": "layers"|"caption"|"cta", "out": "/abs.png", "W": 1080, "H": 1920, ...}]}
 //
 // The font file is read into memory and handed to Chrome as data. It is never written anywhere: its licence forbids
@@ -267,6 +268,9 @@ async function imageInfo(page, p) {
 
 (async () => {
   const font = `data:font/otf;base64,${fs.readFileSync(job.font.path).toString('base64')}`;
+  const emojiFace = job.emoji
+    ? `@font-face { font-family: PackEmoji; src: url('data:font/ttf;base64,${fs.readFileSync(job.emoji).toString('base64')}'); }`
+    : '';
   const F = job.font;
   const launch = { headless: true, args: ['--force-color-profile=srgb', '--font-render-hinting=none', '--disable-lcd-text', '--disable-partial-raster'] };
   if (job.chrome) launch.executablePath = job.chrome; else launch.channel = 'chrome';
@@ -274,13 +278,14 @@ async function imageInfo(page, p) {
   const html = `<!doctype html><html><head><style>
       @font-face { font-family: PackFont; src: url('${font}');
         ascent-override: ${F.ascent * 100}%; descent-override: ${F.descent * 100}%; line-gap-override: ${F.gap * 100}%; }
+      ${emojiFace}
       html, body { margin: 0; background: transparent; }
       #root { position: relative; overflow: hidden; font-family: PackFont; font-kerning: normal; }
       #root div { box-sizing: content-box; }
       .sym { display: inline-block; overflow: visible; margin: 0 0.06em; }
       .sym.arrow { width: 0.86em; height: 0.36em; vertical-align: 0.17em; }
       .sym.check { width: 0.62em; height: 0.56em; vertical-align: -0.04em; }
-      .emo { -webkit-text-stroke: 0 !important; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
+      .emo { -webkit-text-stroke: 0 !important; font-family: ${job.emoji ? 'PackEmoji, ' : ''}'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
       .under .emo { visibility: hidden; }   /* Windows' vector emoji took the outline's colour and ringed the emoji */
       </style></head><body><div id="root"></div></body></html>`;
   // A fresh page for each frame size: after Chrome shrinks a page, a raster tile of the old size can come back.
@@ -292,6 +297,8 @@ async function imageInfo(page, p) {
     size = `${W}x${H}`;
     await page.setContent(html);
     await page.evaluate(() => document.fonts.load('40px PackFont'));
+    // The emoji font too, before any text is measured: loaded lazily, it would arrive after the box was sized.
+    if (job.emoji) await page.evaluate(() => document.fonts.load('40px PackEmoji', '\u{1F525}'));
     if (!(await page.evaluate(() => document.fonts.check('40px PackFont')))) {
       throw new Error(`Chrome could not load the font ${job.font.path}`);
     }

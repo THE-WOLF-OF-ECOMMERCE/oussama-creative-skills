@@ -21,7 +21,7 @@ Flow changed on 2026-12-11. What works now:
   `reference_images`**. 6 credits per clip.
 - **Stills (Nano Banana 3 / Pro)** are free, and vertical clips come from text-to-video above. An image that fails
   with "Flow has no "9:16" option" is not Flow refusing: a flow-mcp older than Flow's December image menu
-  (2026-12-07) can't pick any shape. Update flow-mcp (doctor.sh shows it); an up-to-date one made a 9:16 image
+  (2026-12-07) can't pick any shape. Update flow-mcp (doctor.py shows it); an up-to-date one made a 9:16 image
   (2026-12-13).
 - **A before → after pair:** make the "before" clip first, then pass it (the finished .mp4) as `first_frame` of the "after"
   clip, so the second starts on the last frame of the first.

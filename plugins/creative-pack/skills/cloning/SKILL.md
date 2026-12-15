@@ -74,7 +74,7 @@ my-product/
 ### 0. Check the setup, then prepare the product folder
 Before anything that spends credits or time, run the pack's setup check:
 ```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/creative-setup/scripts/doctor.sh"
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/creative-setup/scripts/doctor.py" --for cloning
 ```
 If any line shows ❌, stop. Show the student the ❌ lines and send them to `/creative-pack:creative-setup`, which
 fixes them one at a time; come back here when the check shows no ❌. `⚠️` and `➖` lines don't block.

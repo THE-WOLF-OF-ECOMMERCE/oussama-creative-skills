@@ -20,7 +20,10 @@ What it needs:
   it's missing; it never draws in another font. CREATIVE_PACK_FONT=<file> picks another font file (CI uses IBM Plex
   Sans Arabic, because Thmanyah's licence allows it only on the user's own devices).
   The font is read into memory only, never copied: its licence forbids making it extractable.
-Other settings: CREATIVE_PACK_CHROME=<chrome executable>, CREATIVE_PACK_NODE_MODULES=<folder with playwright-core>.
+- Emoji: Apple's on a Mac. On Windows, Noto Color Emoji (vector, OFL 1.1), which `fetch.py emoji` downloads at a
+  pinned version; without it Chrome falls back to Windows' own emoji (doctor.py flags it).
+Other settings: CREATIVE_PACK_CHROME=<chrome executable>, CREATIVE_PACK_NODE_MODULES=<folder with playwright-core>,
+CREATIVE_PACK_EMOJI=<emoji font file> (any system; "none" turns the Windows one off).
 """
 import json
 import os
@@ -136,6 +139,22 @@ def find_font(family=FAMILY):
                       "for an email first), open the Regular file and click Install. Then run this again.")
 
 
+def find_emoji():
+    """The emoji font file to load before the system's emoji fonts, or None for the system's own."""
+    env = os.environ.get("CREATIVE_PACK_EMOJI")
+    if env:
+        if env.lower() == "none":
+            return None
+        if not os.path.isfile(env):
+            raise RenderError(f"CREATIVE_PACK_EMOJI points to {env}, which doesn't exist")
+        return os.path.abspath(env)
+    if kit.WINDOWS:
+        import fetch
+        if fetch.emoji_ok():
+            return fetch.EMOJI
+    return None
+
+
 # --- node, playwright-core, chrome ------------------------------------------------------------------------------------
 def find_playwright():
     env = os.environ.get("CREATIVE_PACK_NODE_MODULES")
@@ -182,7 +201,7 @@ def _run(sections):
     if not pw:
         raise RenderError("playwright-core isn't installed: run `python3 render.py setup` (creative-setup does it).")
     font = find_font()
-    job = dict(font=font, playwright=pw, icons=os.path.join(HERE, "icons"),
+    job = dict(font=font, playwright=pw, icons=os.path.join(HERE, "icons"), emoji=find_emoji(),
                chrome=os.environ.get("CREATIVE_PACK_CHROME", ""), sections=sections)
     fd, path = tempfile.mkstemp(suffix=".json", prefix="render-")
     try:

@@ -2,7 +2,7 @@
 
 Claude Code skills that make short video ads for e-commerce (COD) products: TikTok and Meta ads, vertical 9:16, with voices and on-screen text in your market's dialect.
 
-> **Mac only (v1).** This version runs on macOS only. Windows and Linux aren't supported yet: see [ROADMAP.md](ROADMAP.md).
+> **Windows 10/11 and macOS.** Windows support is new: tell Oussama about anything that doesn't work. Linux isn't supported.
 >
 > **For enrolled students only.** These skills are licensed for your personal use. Don't share, resell or redistribute them: see [LICENSE](LICENSE).
 
@@ -14,10 +14,10 @@ One plugin, **creative-pack**, with these skills:
 
 | Skill | What it does |
 |---|---|
-| `creative-setup` | **Run this first.** Checks your Mac for every tool, account and key the ad skills need, installs what's missing with your OK, connects Google Flow, and ends with a short test video. |
-| `cloning` | Takes a creator's video you paid for, keeps their hook and problem, then continues in **their cloned voice** with your product's solution over product shots. |
-| `short-podcast` | A 40–60 s podcast-style ad: one AI expert avatar (yours, AI-made or consented) teaches the viewer about their problem and the ingredients that help, then recommends your product with your real proof. Clips come from Google Flow; no Fish Audio key needed. |
-| `animation` | A 35–60 s 3D animated story ad that teaches: a character tells their own story in the first person (the problem, what they tried, what the problem really is, the product shown in use, life after), with real studies for the ingredients (a sources list goes with the video), a voice the student picks (Fish Audio, or optionally Gemini), sound effects and music. Clips come from Google Flow. |
+| `creative-setup` | **Run this first.** A guided checklist in simple Arabic: it lists everything the ad skills need, installs what's missing one item at a time with your OK, connects Google Flow, links your voice provider, and ends with a short test video. Windows and Mac. |
+| `cloning` | Takes a creator's video you paid for, keeps their hook and problem, then continues in **their cloned voice** (from your own Fish Audio or ElevenLabs account) with your product's solution over product shots. |
+| `short-podcast` | A 40–60 s podcast-style ad: one AI expert avatar (yours, AI-made or consented) teaches the viewer about their problem and the ingredients that help, then recommends your product with your real proof. Clips come from Google Flow; no voice key needed. |
+| `animation` | A 35–60 s 3D animated story ad that teaches: a character tells their own story in the first person (the problem, what they tried, what the problem really is, the product shown in use, life after), with real studies for the ingredients (a sources list goes with the video), a voice the student picks (Fish Audio or ElevenLabs, or optionally Gemini), sound effects and music. Clips come from Google Flow. |
 
 ## 1. Install the pack, then run `/creative-pack:creative-setup`
 
@@ -25,7 +25,23 @@ Four short steps. After step d, Claude does the rest of the setup with you.
 
 **a. Claude Code.** Install it and sign in (it needs a paid Claude plan): https://claude.com/claude-code
 
-**b. Let your Mac download this private pack.** Accept the GitHub invitation to this repo (check your email). Then open the **Terminal** app and run these one at a time:
+**b. Let your computer download this private pack.** Accept the GitHub invitation to this repo (check your email). Then:
+
+*On Windows*, open **Windows Terminal** (or PowerShell) and run these one at a time. If Windows asks "Do you want to allow this app to make changes?", click **Yes**.
+
+```powershell
+winget install -e --id Git.Git
+winget install -e --id GitHub.cli
+```
+
+Close the window, open a new one, and run:
+
+```powershell
+gh auth login
+gh auth setup-git
+```
+
+*On a Mac*, open the **Terminal** app and run these one at a time:
 
 ```bash
 xcode-select --install
@@ -59,9 +75,11 @@ gh auth setup-git
 /creative-pack:creative-setup
 ```
 
-It prints a ✅ / ❌ list of everything the ads need, then fixes each ❌ with you, one at a time: it shows you the exact command and asks before running it. It also connects Google Flow, helps you save your Fish Audio key without ever pasting it into the chat, and ends with a 4-second test video. Some steps ask you to quit and reopen Claude Code: do it, then type `/creative-pack:creative-setup` again and it continues where it stopped.
+It starts with the whole checklist (the apps, flow-mcp, the Flow sign-in, the editing tools, the fonts, your voice provider and key, a test), then goes through it one item at a time: it explains each one, shows you the exact command and asks before installing anything. It connects Google Flow, saves your voice key through a small window with a hidden field (never the chat), and ends with a 4-second test video. Some steps ask you to quit and reopen Claude Code: do it, then type `/creative-pack:creative-setup` again and it continues where it stopped.
 
-Every ad skill starts with the same check. If something breaks later (Flow signed out, a tool missing after a macOS update), the skill stops and sends you back to `/creative-pack:creative-setup`.
+Every ad skill starts with the same check. If something breaks later (Flow signed out, a tool missing after a system update), the skill stops and sends you back to `/creative-pack:creative-setup`.
+
+The full student guide, in Arabic: [docs/GUIDE-ar.md](docs/GUIDE-ar.md).
 
 ## 2. Make your first ad
 
@@ -86,30 +104,26 @@ What's new in each version: [CHANGELOG.md](CHANGELOG.md).
 
 You don't need to do this by hand: `/creative-pack:creative-setup` does it with you. This is the list for reference.
 
-| Tool | What it's for | How it's installed | Cost | Account or key |
-|---|---|---|---|---|
-| Xcode Command Line Tools | Builds the Arabic text and cutout renderers; includes git and Python | `xcode-select --install` | Free | None |
-| Homebrew | Installs the tools below | brew.sh installer | Free | None |
-| ffmpeg | All video editing, mixing and loudness checks | `brew install ffmpeg` | Free | None |
-| whisper.cpp + speech model | Checks every voice line word by word | `brew install whisper-cpp` + a 574 MB download | Free | None |
-| Python + Fish Audio SDK | Voices (cloning, animation) | `python3 -m pip install --user fish-audio-sdk` | Free | None |
-| [Fish Audio](https://fish.audio) | The creator's cloned voice and narrator voices | Sign up at fish.audio | The skills use the free model `s2.1-pro-free`; instant clones worked without a balance (Dec 2026) | API key in `FISH_API_KEY` |
-| [Gemini API](https://aistudio.google.com/apikey) (optional) | Gemini's prebuilt voices as an option for animation narrators | Create a key in Google AI Studio | A free key works; Google may limit lines per day | API key in `GEMINI_API_KEY` |
-| Node.js 22+ | Runs Flow MCP | `brew install node` | Free | None |
-| Google Chrome | Flow MCP drives its own Chrome window | google.com/chrome | Free | None |
-| [Flow MCP](https://github.com/GTAI-1/flow-mcp) | Connects Claude to Google Flow | `git clone` into `~/flow-mcp`, `npm install`, `npm run build`, `claude mcp add`, `npm run login` | Free | Your Google sign-in, once |
-| [Google Flow](https://labs.google/flow) | AI images and video clips | Nothing to install | 50 free credits a day; a Google AI plan adds more (Pro: 1,000 a month). Images are free; a clip at 360p costs about 6 credits | A Google account. You must be 18+ and in a supported country (Morocco and the Gulf countries are) |
-| [Thmanyah Sans](https://font.thmanyah.com/) | All Arabic text in the videos | Download, double-click each `.otf`, **Install** | Free, commercial use allowed by its licence | None |
-| GitHub CLI | Downloads the pack and its updates | `brew install gh` | Free | Your GitHub account |
-| HyperFrames *(optional)* | Another way to find sound effects and music for `animation` (its own `sounds.py` searches Openverse without it) | `npx hyperframes skills update` | Free | None |
+| Tool | What it's for | Mac | Windows | Cost | Account or key |
+|---|---|---|---|---|---|
+| Base tools | Install the rest | Xcode Command Line Tools (`xcode-select --install`, includes git and Python) and Homebrew | winget (built in), Python's install manager (`Python.PythonInstallManager`, then `py install 3.13`), Git | Free | None |
+| ffmpeg | All video editing, mixing and loudness checks | `brew install ffmpeg` | `winget install Gyan.FFmpeg` | Free | None |
+| whisper.cpp + speech model | Checks every voice line word by word | `brew install whisper-cpp` | `fetch.py whisper` (whisper.cpp's own build, pinned) | Free; the model is a 574 MB download (`fetch.py model`) | None |
+| Node.js 22+ | Runs Flow MCP and the overlay renderer | `brew install node` | `winget install OpenJS.NodeJS.LTS` | Free | None |
+| Google Chrome | Flow MCP's window, and the overlay renderer | `brew install --cask google-chrome` | `winget install Google.Chrome` | Free | None |
+| Overlay renderer | Draws the Arabic text, pills and buttons (headless Chrome) | `render.py setup` | the same | Free | None |
+| [Flow MCP](https://github.com/GTAI-1/flow-mcp) | Connects Claude to Google Flow | `git clone` into your home folder, `npm install`, `npm run build`, `claude mcp add`, `npm run login` | the same | Free | Your Google sign-in, once |
+| [Google Flow](https://labs.google/flow) | AI images and video clips | Nothing to install | the same | 50 free credits a day; a Google AI plan adds more (Pro: 1,000 a month). Images are free; a clip at 360p costs about 6 credits | A Google account. You must be 18+ and in a supported country (Morocco and the Gulf countries are) |
+| [Thmanyah Sans](https://font.thmanyah.com/) | All Arabic text in the videos | Download, double-click each `.otf`, **Install** | Download, right-click each `.otf`, **Install** | Free, commercial use allowed by its licence | None |
+| Noto Color Emoji | Emoji in the overlays (the Mac uses Apple's) | not needed | `fetch.py emoji` (pinned, with its OFL licence) | Free | None |
+| Your voice provider: [Fish Audio](https://fish.audio) **or** [ElevenLabs](https://elevenlabs.io) | The creator's cloned voice (cloning) and narrator voices (animation). Not needed for short-podcast | Fish: `pip install fish-audio-sdk`; ElevenLabs: nothing | the same | Ads are commercial use: Fish Audio licenses it to paid plans (its free plan is personal use only); ElevenLabs needs Starter or higher (its Free plan is non-commercial and can't clone). Check their pricing pages | Your own API key, saved with `save_key.py` |
+| [Gemini API](https://aistudio.google.com/apikey) (optional) | Gemini's prebuilt voices as an option for animation narrators | Create a key in Google AI Studio | the same | A free key works; Google may limit lines per day | Your own key, saved with `save_key.py gemini` |
+| GitHub CLI | Downloads the pack and its updates | `brew install gh` | `winget install GitHub.cli` | Free | Your GitHub account |
+| HyperFrames *(optional)* | Another way to find sound effects and music for `animation` (its own `sounds.py` searches Openverse without it) | `npx hyperframes skills update` | the same | Free | None |
 
-**Your Fish Audio key** never goes into a chat, a file you share, or this repo. The setup has you save it from the Terminal app, where the key stays hidden as you paste it:
+`fetch.py` and `render.py` are in the pack's `shared/edit-kit` folder; `save_key.py` is in `skills/creative-setup/scripts`. The setup runs them for you.
 
-```bash
-read -s "k?Fish Audio key: " && echo "export FISH_API_KEY='$k'" >> ~/.zshrc && unset k && echo saved
-```
-
-Then quit and reopen Claude Code (and VS Code) so it sees the key.
+**Your API keys** never go into a chat, a file you share, or this repo. The setup saves each one with `save_key.py`: a small window opens with a hidden field, you paste the key there and press **Save**. It checks the key with the provider first, then keeps it on your computer only (on a Mac in a private file loaded by `~/.zshrc`; on Windows in your own user environment variables). Then quit and reopen Claude Code (and VS Code) so it sees the key.
 
 **Checking your setup at any time:** in Claude Code, ask *"run the creative setup check"*, or type `/creative-pack:creative-setup`.
 
@@ -124,7 +138,7 @@ No skill in this pack needs Remotion. If you use it on your own: as of December 
 - **Health and body products:** no cure, treatment or "pain gone" claims, and no uncomfortable close-ups. TikTok rejects these.
 - **Real proof only:** reviews and order numbers must be real.
 - **Disclaimers:** Claude asks whether your landing page carries the disclaimer. If it doesn't, Claude writes it into the ad caption it gives you.
-- **Keys stay on your computer**, in `FISH_API_KEY` (and `GEMINI_API_KEY` if you add it), never in a file you share.
+- **Keys stay on your computer**, in `FISH_API_KEY` or `ELEVENLABS_API_KEY` (and `GEMINI_API_KEY` if you add it), never in a file you share.
 
 ## Troubleshooting
 
@@ -136,8 +150,10 @@ No skill in this pack needs Remotion. If you use it on your own: as of December 
 | A Flow clip times out | If the [flow-mcp PR](https://github.com/GTAI-1/flow-mcp/pull/61) isn't merged yet, clips that share a title may time out; flowq.py recovers them with no extra credits. <!-- Maintainers: remove this row once GTAI-1/flow-mcp#61 is merged. --> |
 | Flow says it isn't available | Flow works only in Google's supported countries, and a VPN doesn't change that. Send the message to Oussama. |
 | `/plugin marketplace add` fails | Run `gh auth login` and `gh auth setup-git` again, and check that you accepted the GitHub invitation. |
-| "FISH_API_KEY not set" right after saving it | Quit Claude Code (and VS Code) completely and open it again. |
-| You're on Windows or Linux | Not supported in v1. See [ROADMAP.md](ROADMAP.md). |
+| A key "isn't set" right after saving it | Quit Claude Code (and VS Code) completely and open it again. |
+| Windows: `python3` opens the Microsoft Store | Install Python's install manager: `winget install -e --id Python.PythonInstallManager`, then `py install 3.13`, then reopen Claude Code. |
+| Windows: a video won't re-render, or files go missing | Close the video in your player before a re-render, and keep your ad folders outside OneDrive. |
+| You're on Linux | Not supported. |
 
 ## Licence
 

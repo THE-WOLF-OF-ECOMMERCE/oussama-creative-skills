@@ -85,12 +85,12 @@ my-product/
 Before anything that spends credits or time, run the pack's setup check:
 
 ```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/creative-setup/scripts/doctor.sh" --for short-podcast
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/creative-setup/scripts/doctor.py" --for short-podcast
 ```
 
 If any line shows ❌, stop. Show the student the ❌ lines and send them to `/creative-pack:creative-setup`, which
 fixes them one at a time. Come back to this skill when the check shows no ❌. `⚠️` and `➖` lines don't block.
-(`--for short-podcast` shows the Fish Audio lines as ➖: this format uses the voice Flow makes inside each clip.)
+(`--for short-podcast` shows the voice provider as ➖: this format uses the voice Flow makes inside each clip.)
 
 Then call `flow_status` (free) and note the plan and the credits left: you'll need them in step 4.
 
@@ -319,7 +319,7 @@ claims: every student's product gets its own facts, angle and proof.
   the first time-out, finds the clip in Flow, whisper-matches it to its line and saves it, then queues the rest again.
   Never re-queue a timed-out clip by hand before `flowq.py recover` has looked for it: the re-queue costs credits for a
   clip you already paid for.
-- **flow-mcp stuck** (a job "running" long after 12 minutes, `doctor.sh` shows "Flow queue ❌ stuck"): tell the student
+- **flow-mcp stuck** (a job "running" long after 12 minutes, `doctor.py` shows "Flow queue ❌ stuck"): tell the student
   to type /mcp, choose flow and Reconnect (or quit and reopen Claude Code), then run `flowq.py recover`.
 - **Flow refuses a line's wording:** it was the CTA in the real run. `plan.py --reword N` prints a safer take; the
   student approves it before it is queued.

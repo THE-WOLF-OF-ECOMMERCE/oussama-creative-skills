@@ -1,16 +1,16 @@
 """One tiny render that touches every tool the ad skills use, to prove the setup works end to end.
 
-    python3 "${CLAUDE_SKILL_DIR}/scripts/smoke_test.py" [--dir setup-test]
+    python3 "${CLAUDE_SKILL_DIR}/scripts/smoke_test.py" [--dir setup-test] [--no-voice]
 
-1. builds the Swift renderers (edit-kit/build.sh)
-2. draws an Arabic pill in Thmanyah Sans with lp2
-3. speaks one short line with the student's voice provider (Fish Audio or ElevenLabs, through edit-kit/voice.py)
-4. checks the line with whisper.cpp
-5. composes a 9:16 1080x1920 clip with ffmpeg (push-in, faded overlay, voice at -14 LUFS, +faststart)
-6. checks the result (size, streams, loudness, whisper on the final file)
+1. draws an Arabic pill in Thmanyah Sans with the overlay renderer (edit-kit/render.py: headless Chrome)
+2. speaks one short line with the student's voice provider (Fish Audio or ElevenLabs, through edit-kit/voice.py).
+   With no voice key (a student who makes short-podcast ads only) or --no-voice, a test tone stands in for the voice.
+3. checks the line with whisper.cpp
+4. composes a 9:16 1080x1920 clip with ffmpeg (push-in, faded overlay, voice at -14 LUFS, +faststart)
+5. checks the result (size, streams, loudness, whisper on the final file)
 
-Spends no Flow credits. Writes to <dir>/work and <dir>/out/smoke-test.mp4 in the current folder.
-Never prints the key.
+The same on a Mac and on Windows. Spends no Flow credits. Writes to <dir>/work and <dir>/out/smoke-test.mp4 in the
+current folder. Never prints the key.
 """
 import argparse, difflib, json, os, re, subprocess, sys
 
@@ -63,57 +63,62 @@ def heard(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default="setup-test")
-    d = os.path.abspath(ap.parse_args().dir)
+    ap.add_argument("--no-voice", action="store_true", help="a test tone instead of a voice line")
+    args = ap.parse_args()
+    d = os.path.abspath(args.dir)
     work, out = os.path.join(d, "work"), os.path.join(d, "out")
     os.makedirs(work, exist_ok=True)
     os.makedirs(out, exist_ok=True)
     print("\n Creative pack: smoke test (no Flow credits)\n")
 
-    # 1. renderers
-    r = run(["bash", os.path.join(KIT, "build.sh")])
-    if r.returncode != 0:
-        fail("renderers", (r.stderr.strip().splitlines() or ["build failed"])[-1], "run the setup check (doctor.sh) and fix Command Line Tools")
-    lp2 = os.path.join(r.stdout.strip().splitlines()[-1], "lp2")
-    ok("renderers", "built")
-
-    # 2. overlay
+    # 1. overlay
+    import render
     pill = os.path.join(work, "pill.png")
-    spec = os.path.join(work, "pill.json")
-    json.dump({"sections": [dict(out=pill, W=1080, H=1920, bg="#00000000", els=[
-        dict(k="text", t=PILL, x=60, y=820, w=960, size=64, color="#1F5E43", bold=True, align="center",
-             box="#F4E7C3", pad=34, radius=44, shadow=True)])]}, open(spec, "w", encoding="utf-8"), ensure_ascii=False)
-    r = run([lp2, spec])
-    if r.returncode != 0 or not os.path.isfile(pill):
-        fail("overlay", "lp2 could not draw the pill: " + (r.stderr.strip()[-200:] or "no output"))
-    ok("overlay", f"lp2 drew «{PILL}»")
-
-    # 3. voice
-    import voice as vk
-    p = vk.provider()
-    if p is None:
-        fail("voice", "no voice key is set in this window", "creative-setup, the voice step (save_key.py), then reopen Claude Code")
-    works, line = vk.check(p)
-    if not works:
-        fail("voice", f"{vk.NAMES[p]}: {line}")
-    voice = os.path.join(work, "voice.mp3")
     try:
-        vk.speak(LINE, vk.default_voice(p), voice)
-    except SystemExit as e:   # voice.py's message names the problem (key, plan, model); it never holds the key
-        fail("voice", str(e).splitlines()[0][:200], "tell Oussama if it names the model: the provider may have renamed it")
-    vd = duration(voice)
-    ok("voice", f"{vk.NAMES[p]} spoke {vd:.1f} s")
+        render.layers({"sections": [dict(out=pill, W=1080, H=1920, bg="#00000000", els=[
+            dict(k="text", t=PILL, x=60, y=820, w=960, size=64, color="#1F5E43", bold=True, align="center",
+                 box="#F4E7C3", pad=34, radius=44, shadow=True)])]})
+    except SystemExit as e:
+        fail("overlay", str(e).splitlines()[0][:200], "run the setup check (doctor.py) and fix steps 4 and 5")
+    if not os.path.isfile(pill) or os.path.getsize(pill) < 1000:
+        fail("overlay", "the renderer wrote no pill", "run the setup check (doctor.py) and fix steps 4 and 5")
+    ok("overlay", f"drew «{PILL}» in {render.find_font()['family']}")
 
-    # 4. whisper on the line
+    # 2. voice
+    import voice as vk
+    prov = None if args.no_voice else vk.provider()
+    voice = os.path.join(work, "voice.mp3")
+    if prov is None:
+        r = run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=330:d=2.5", "-af", "volume=-12dB", voice])
+        if r.returncode != 0:
+            fail("voice", "ffmpeg could not make the test tone: " + r.stderr.strip()[-200:], "doctor.py, step 4")
+        print(f" ➖ {'voice':<10} no voice key: a test tone instead (short-podcast needs no voice key)", flush=True)
+    else:
+        works, line = vk.check(prov)
+        if not works:
+            fail("voice", f"{vk.NAMES[prov]}: {line}")
+        try:
+            vk.speak(LINE, vk.default_voice(prov), voice)
+        except SystemExit as e:   # voice.py's message names the problem (key, plan, model); it never holds the key
+            fail("voice", str(e).splitlines()[0][:200], "tell Oussama if it names the model: the provider may have renamed it")
+        ok("voice", f"{vk.NAMES[prov]} spoke {duration(voice):.1f} s")
+    vd = duration(voice)
+
+    # 3. whisper on the line
     try:
         h = heard(voice)
     except SystemExit as e:
         fail("whisper", str(e).splitlines()[0])
     except Exception as e:
-        fail("whisper", f"whisper-cli failed: {e}", "brew install whisper-cpp")
-    score = difflib.SequenceMatcher(None, letters(LINE), letters(h)).ratio()
-    if score < 0.6:
-        fail("whisper", f"heard «{h}» ({score:.0%} match)", "play setup-test/work/voice.mp3: if the voice is fine, whisper's model may be damaged; download it again")
-    ok("whisper", f"heard «{h}» ({score:.0%} match)")
+        fail("whisper", f"whisper-cli failed: {e}", "doctor.py, step 4")
+    if prov is None:
+        ok("whisper", "whisper-cli ran with its model")
+    else:
+        score = difflib.SequenceMatcher(None, letters(LINE), letters(h)).ratio()
+        if score < 0.6:
+            fail("whisper", f"heard «{h}» ({score:.0%} match)", "play setup-test/work/voice.mp3: if the voice is fine, "
+                 "whisper's model may be damaged; download it again (fetch.py model)")
+        ok("whisper", f"heard «{h}» ({score:.0%} match)")
 
     # 5. compose: gradient with a slow push-in, the pill faded in and out, the voice at -14 LUFS
     D = round(vd + 0.9, 2)
@@ -123,7 +128,7 @@ def main():
         r = run(["ffmpeg", "-v", "error", "-y", "-i", voice, "-af",
                  f"adelay=300|300,apad,atrim=0:{D},volume={gain:.2f}dB,alimiter=limit=0.84:level=false", "-ar", "48000", track])
         if r.returncode != 0:
-            fail("loudness", "ffmpeg could not build the voice track: " + r.stderr.strip()[-200:], "brew install ffmpeg")
+            fail("loudness", "ffmpeg could not build the voice track: " + r.stderr.strip()[-200:], "doctor.py, step 4")
         L = lufs(track)
         if abs(L + 14) <= 0.5:
             break
@@ -140,7 +145,7 @@ def main():
              "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
              "-movflags", "+faststart", final])
     if r.returncode != 0:
-        fail("video", "ffmpeg could not compose the clip: " + r.stderr.strip()[-300:], "brew install ffmpeg")
+        fail("video", "ffmpeg could not compose the clip: " + r.stderr.strip()[-300:], "doctor.py, step 4")
 
     # 6. check the result
     p = json.loads(run(["ffprobe", "-v", "error", "-show_streams", "-of", "json", final]).stdout or "{}")
@@ -153,10 +158,11 @@ def main():
     if abs(L + 14) > 1:
         fail("loudness", f"{L:.1f} LUFS (should be -14 ± 1)")
     ok("loudness", f"{L:.1f} LUFS")
-    h2 = heard(final)
-    if difflib.SequenceMatcher(None, letters(LINE), letters(h2)).ratio() < 0.6:
-        fail("final", f"the voice is missing from the final clip (heard «{h2}»)")
-    ok("final", "the voice made it into the clip")
+    if prov is not None:
+        h2 = heard(final)
+        if difflib.SequenceMatcher(None, letters(LINE), letters(h2)).ratio() < 0.6:
+            fail("final", f"the voice is missing from the final clip (heard «{h2}»)")
+        ok("final", "the voice made it into the clip")
 
     print(f"\n PASS: everything works. Watch it: {final}\n")
 

@@ -90,7 +90,7 @@ Failed jobs cost nothing (they stop before Start generation).
 
 **Where the run needed a hand, and what changed in the pack**
 
-- Flow images failed ("Flow has no "1:1" option"): the local flow-mcp predates Flow's December image menu. doctor.sh now
+- Flow images failed ("Flow has no "1:1" option"): the local flow-mcp predates Flow's December image menu. doctor.py now
   flags an out-of-date flow-mcp; the old "Flow refuses vertical images" note was this, and is corrected.
 - The 10 s and 8 s clips failed ("no "10s" option"): the same old flow-mcp can't set Omni 1.2 Flash's length. The
   solution shot became two 6 s shots (s06 the drink, s06b the balloon filling) and s07 became 6 s.
@@ -112,5 +112,5 @@ Failed jobs cost nothing (they stop before Start generation).
 
   The same test showed that Flow keeps the last length it was set to: after the 8 s clip its composer stayed on 8 s,
   and flow-mcp sets the length only when `duration` is sent. plan.py now sends it with every clip. The server has to
-  restart on the new code (/mcp → flow → Reconnect); doctor.sh shows when it hasn't ("flow-mcp running").
+  restart on the new code (/mcp → flow → Reconnect); doctor.py shows when it hasn't ("flow-mcp running").
 - Whisper still marks the ingredient lines ⚠️ (merged names) and «لعيالي» heard «العيال»: a listen decides.

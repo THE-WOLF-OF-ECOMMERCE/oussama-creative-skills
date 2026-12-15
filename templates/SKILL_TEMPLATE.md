@@ -67,7 +67,7 @@ Don't start generating until you have: <the minimum set>.
 Before anything that spends credits or time, run the pack's setup check:
 
 ```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/creative-setup/scripts/doctor.sh"
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/creative-setup/scripts/doctor.py"
 ```
 
 If any line shows ❌, stop. Show the student the ❌ lines and send them to `/creative-pack:creative-setup`, which
