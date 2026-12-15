@@ -1,12 +1,21 @@
 # Roadmap
 
-## v1 (now): macOS only
+## v1 (0.1.0, 14 Dec 2026): macOS only
 
-The text overlays, captions and cutouts are drawn by Swift renderers that use Apple's AppKit and Vision, so the pack runs on a Mac only.
+The first release ran on a Mac only: Swift renderers built on Apple's AppKit and Vision drew the text overlays, captions and cutouts.
 
-## v2: Windows and Linux
+## Next release: Windows and Mac (being prepared)
 
-- Port the Swift renderers to cross-platform tools (Python and ffmpeg): text overlays and karaoke captions in Thmanyah Sans (right to left), cards, CTA pills, product cutouts and person masks. After the port, remove the macOS check from `shared/edit-kit/build.sh` and the Mac-only notes in the README.
+Done on main:
+- The overlays, captions, cards and CTA pills are drawn by `render.py` (headless Chrome) on both systems. The Swift renderers are a Mac fallback only.
+- `lift.py` cuts the product out of a plain background on both systems, with Apple Vision as the Mac's fallback.
+- creative-setup is a guided checklist on Windows and Mac. `doctor.py`, `save_key.py` and the smoke test run in CI on Windows.
+- Students use their own voice provider (Fish Audio or ElevenLabs), linked by API key or the provider's MCP server.
+
+Before the release:
+- The first Windows student test (step 8): setup from zero on a student's PC, then one ad per skill at 360p.
+- The first real ElevenLabs test with a student: the code runs only against ElevenLabs' documented API. Oussama tests with Fish Audio, so a student who chooses ElevenLabs is the first to run it for real.
+- The first real voice-over through an MCP server (Fish Audio or ElevenLabs). Sign-in needs a browser, so the MCP route is so far tested only with a stand-in for the server.
 
 ## Later
 

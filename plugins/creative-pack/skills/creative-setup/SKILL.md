@@ -84,7 +84,7 @@ Say (fill in the marks; leave out item 6's note if the student wants voices):
 > ⬜ 3) **تسجيل الدخول في Flow** بحساب Google
 > ⬜ 4) **أدوات المونتاج:** ffmpeg (المونتاج)، whisper (يتأكد من كل كلمة في الصوت)، وأداة رسم النصوص العربية
 > ⬜ 5) **الخطوط:** خط ثمانية (Thmanyah Sans) للنصوص العربية، وخط الإيموجي على Windows
-> ⬜ 6) **مزوّد الصوت ومفتاحك:** Fish Audio أو ElevenLabs، بحسابك أنت (لا تحتاجه إذا ستصنع إعلانات «بودكاست قصير» فقط)
+> ⬜ 6) **مزوّد الصوت:** Fish Audio أو ElevenLabs، بحسابك أنت، بمفتاح أو بربط MCP (لا تحتاجه إذا ستصنع إعلانات «بودكاست قصير» فقط)
 > ⬜ 7) **التفعيل:** فيديو تجربة قصير يثبت أن كل شيء يعمل
 >
 > نبدأ بالرقم X.
@@ -192,25 +192,35 @@ python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/fetch.py" emoji
 
 The Mac keeps Apple's emoji.
 
-#### Item 6. The voice provider and key · مزوّد الصوت ومفتاحك
-First ask which ads the student will make. **Only short-podcast?** It needs no voice key (Flow makes the voice inside
-each clip): mark item 6 «لا تحتاجه الآن» and go to item 7. Cloning or animation need one.
+#### Item 6. The voice provider · مزوّد الصوت
+First ask which ads the student will make. **Only short-podcast?** It needs no voice provider (Flow makes the voice
+inside each clip): mark item 6 «لا تحتاجه الآن» and go to item 7. Cloning or animation need one.
 
 > «الصوت يأتي من حسابك أنت عند واحد من مزوّدين، تختار أنت:
 > - **Fish Audio:** يستنسخ صوت صانع المحتوى، وفيه أصوات عربية كثيرة.
-> - **ElevenLabs:** نفس الشيء، أصوات وجودة ممتازة.
-> المفتاح يبقى على جهازك فقط.»
+> - **ElevenLabs:** نفس الشيء، أصوات وجودة ممتازة.»
 
-Then the terms, clearly (checked on the providers' own pages, 2026-12-15; prices change, so the student checks the
-pricing page before paying):
+Then the terms, firmly, before anything is linked (checked on the providers' own pages, 2026-12-15; prices change,
+so the student checks the pricing page before paying). Don't soften this and don't skip it:
 
-> - **Fish Audio:** حسب شروط Fish Audio، الاستخدام التجاري (والإعلانات تجارية) لأصحاب الاشتراك المدفوع؛ ما تصنعه
->   بالخطة المجانية للاستخدام الشخصي فقط. الأسعار: https://fish.audio/pricing
+> **مهم: الإعلانات تحتاج حسابًا مدفوعًا عند المزوّد، مع Fish Audio ومع ElevenLabs.**
+> - **Fish Audio:** تحتاج اشتراكًا مدفوعًا أو رصيد API تشحنه بنفسك. شروط Fish Audio تسمح بالاستخدام التجاري
+>   (والإعلانات تجارية) للمستخدمين المدفوعين فقط، وما تصنعه بالخطة المجانية للاستخدام الشخصي فقط. الحزمة تصنع صوت
+>   الإعلانات بالموديل المدفوع s3-pro، وتكلفته قليلة (أقل من دولار للإعلان عادة، حتى مع إعادة الجمل). الموديل المجاني
+>   نستخدمه فقط في فيديو التجربة، وليس في إعلان أبدًا. الأسعار: https://fish.audio/pricing
 > - **ElevenLabs:** الخطة المجانية لغير التجاري فقط، ولا تستنسخ الأصوات. الإعلانات تحتاج خطة **Starter أو أعلى**
 >   (فيها الرخصة التجارية واستنساخ الصوت). الأسعار: https://elevenlabs.io/pricing
 > - في الحالتين: استنساخ صوت شخص يحتاج إذنه، وأنت مسؤول عن هذا الإذن.
 
-Then, for the provider the student chose:
+Then the two ways to link the account. Recommend the key: the scripts make every line themselves, and it is the way
+the pack was tested with real ads. The MCP way needs no key, but Claude makes each line with the provider's tools, one
+by one, which is slower.
+
+> «تربط حسابك بطريقة من اثنتين:
+> 1. **مفتاح API (ننصح بها):** تنسخ المفتاح من موقع المزوّد وتلصقه في نافذة صغيرة مخفية. السكربتات تصنع الصوت بنفسها.
+> 2. **ربط MCP، بدون مفتاح:** تسجّل الدخول بحسابك في المتصفح، وأنا أصنع الصوت بأدوات المزوّد جملة جملة.»
+
+**Way 1, the API key:**
 1. They make a key on the provider's site: Fish Audio → https://fish.audio/app/api-keys; ElevenLabs →
    elevenlabs.io → Developers → API Keys (give it Text to Speech, Voices: write, and User: read). The key shows once:
    they copy it.
@@ -225,10 +235,28 @@ Then, for the provider the student chose:
    No window (an SSH session)? The student runs the same line in their own terminal: it asks there, hidden.
 3. Fish Audio only, its SDK (ask first): `python3 -m pip install --user fish-audio-sdk` (doctor adds
    `--break-system-packages` when the Mac's python3 is Homebrew's).
-4. The student restarts Claude Code. `doctor.py --step 6` then shows the provider, the plan and, for ElevenLabs, a ⚠️
-   if the plan is Free.
+4. The student restarts Claude Code. `doctor.py --step 6` then shows the provider and the plan: for Fish Audio the
+   plan and the API credit, for ElevenLabs the plan and the characters left. A ⚠️ on the plan means the account
+   can't make ads yet: say so plainly (the terms above), and that the test video still works.
 
-Both keys saved? The last one saved is used; `save_key.py use fish` (or `elevenlabs`) switches.
+**Way 2, the MCP server (no key):** Fish Audio and ElevenLabs each host an MCP server; the student signs in with
+their own account in the browser, and Claude Code keeps that sign-in.
+1. Ask, then run (it adds the provider's server to Claude Code for all the student's projects, and picks the
+   provider; no key is typed or saved):
+   ```bash
+   python3 "${CLAUDE_SKILL_DIR}/scripts/save_key.py" mcp fish      # or: mcp elevenlabs
+   ```
+2. The student restarts Claude Code, types `/mcp`, chooses **fish-audio** (or **elevenlabs**), then
+   **Authenticate**, and signs in in the browser (Fish asks which team to use: their own).
+   > «اكتب /mcp واختر fish-audio ثم Authenticate، وسجّل الدخول بحسابك في المتصفح.»
+3. `doctor.py --step 6` shows «through MCP: signed in». Then call the server's balance tool (Fish:
+   `get_credit_balance`) and tell the student their plan. A free plan: repeat the terms above, plainly.
+4. How the skills use it: a voice script that would make lines lists them in `voice-jobs.json` and stops with exit 4.
+   You make each line with the server's speech tool, save it with `voice.py save`, and run the script again (the
+   shared rules, "Voices through an MCP server").
+
+Both linked? A key is used before MCP. Both keys saved? The last one saved is used; `save_key.py use fish` (or
+`elevenlabs`) switches.
 Optional extra for animation: Google's Gemini voices, with a free key from https://aistudio.google.com/apikey and
 `save_key.py gemini`. Offer it, never push it.
 
@@ -239,9 +267,11 @@ item 6):
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scripts/smoke_test.py"
 ```
-It draws an Arabic pill in Thmanyah Sans, speaks one line with the student's voice provider (or a test tone), checks
-it with whisper, builds a 4-second 1080×1920 video at −14 LUFS and checks the result. 10–60 seconds, no Flow credits.
-A ❌ names the step and the fix: fix it and run the test again.
+It draws an Arabic pill in Thmanyah Sans, speaks one line with the student's voice provider (Fish's free model: a
+test, not an ad) or a test tone, checks it with whisper, builds a 4-second 1080×1920 video at −14 LUFS and checks the
+result. 10–60 seconds, no Flow credits. A ❌ names the step and the fix: fix it and run the test again. Linked through
+MCP, the test stops with exit 4 and the one line to make: make it with the server's speech tool (the free model if the
+tool takes a model), save it with the `voice.py save` line it prints, and run the test again.
 
 Then close with the whole list ticked and one recommendation:
 
@@ -268,7 +298,8 @@ story → `animation`. Not sure → `short-podcast`.
 - [ ] `doctor.py` run last shows `0 ❌`; `flow_status` says signed in, with the plan and credits read back
 - [ ] The smoke test printed PASS
 - [ ] Keys went through `save_key.py` only: no key in the chat, a file, a command you ran or your output
-- [ ] The voice provider's terms were stated (commercial use needs a paid plan) before the key was saved
+- [ ] The voice provider's terms were stated firmly (ads need a paid plan, Fish and ElevenLabs alike) before the
+      account was linked, by key or MCP
 - [ ] The closing message has «اكتمل التجهيز ✅» and one skill to start with
 
 ## Gotchas
@@ -284,6 +315,9 @@ story → `animation`. Not sure → `short-podcast`.
 - **A new key or tool "doesn't work" right after setup** because the open window started before it. Quit Claude Code
   and VS Code completely and reopen. On Windows, a key saved by `save_key.py` is in the student's own environment
   variables: apps opened after it see it, apps already open don't.
+- **MCP voices:** Fish Audio's audio links are permanent and open to anyone who has the link: never post them;
+  `voice.py save` keeps the file and that's all the pack needs. ElevenLabs' links expire after about 2 hours: save
+  each line as soon as it's made. Sign-in lives in Claude Code: a student who signs out in /mcp must sign in again.
 - **Windows: OneDrive.** Keep flow-mcp and the ad project folders outside OneDrive (it moves and locks files). A video
   open in a player can't be overwritten: close it before a re-render.
 - **flow-mcp inside Desktop, Documents or Downloads** can be blocked by macOS privacy protection. Keep it in `~/flow-mcp`.

@@ -16,8 +16,10 @@ one say the story's first line. A calm, flat first-person voice with no music wa
       the feeling. Send the student the files and the table; write their choice into story.json as
       "narrator": {"voice": <id>, "speed": …, "wps": …} (plus "style" for a Gemini voice).
 
-Keys (environment): FISH_API_KEY or ELEVENLABS_API_KEY, the student's own account (creative-setup saves it);
-GEMINI_API_KEY for Gemini voices, optional. ElevenLabs library voices need its Starter plan or higher.
+The student's own account, by key (FISH_API_KEY or ELEVENLABS_API_KEY, saved by creative-setup) or through the
+provider's MCP server. Through MCP, list prints the search for Claude to run with the server's own search tool, and
+hear lists the lines in vo/audition/voice-jobs.json for Claude to make (both exit 4). GEMINI_API_KEY for Gemini
+voices, optional. ElevenLabs library voices need its Starter plan or higher.
 """
 import argparse, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared", "edit-kit"))
@@ -26,7 +28,7 @@ kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from anilib import compare, folder, heard, lines, load_story, speech_span, word_count  # noqa: E402
-from tts import GEMINI_VOICES, USED, gemini_key, gemini_name, is_gemini, need_key, speak  # noqa: E402
+from tts import GEMINI_VOICES, USED, gemini_key, gemini_name, is_gemini, make_lines, need_key, speak  # noqa: E402
 import voice as voices_kit  # noqa: E402  (the edit kit's voice.py: Fish Audio or ElevenLabs)
 
 DIALECTS = {   # what library voice tags, titles and accents say for each market (a voice may carry none: listen)
@@ -44,12 +46,23 @@ def cmd_list(a):
     p = voices_kit.provider()
     if p is None and not gemini_key():
         voices_kit.need()   # says how to link a voice provider
-    if p:
-        list_library(a, voices_kit.need(p))
+    mcp = p and voices_kit.via(voices_kit.need(p)) == "mcp"
+    if p and not mcp:
+        list_library(a, p)
     if gemini_key():
         list_gemini()
+    if mcp:
+        want = DIALECTS.get(a.dialect, [a.dialect.lower()]) if a.dialect else []
+        print(f"\n  MCP: {voices_kit.NAMES[p]} is linked through Claude Code's MCP server \"{voices_kit.mcp_server(p)}\", "
+              f"not a key: search its library with {voices_kit.TOOLS[p]['search']}.\n  Arabic voices"
+              + (f", {a.gender}" if a.gender else "") + (f", {a.age}" if a.age else "")
+              + (f", whose tags, title or description say one of: {', '.join(want)}" if want else "")
+              + f"; most used first; up to {a.n}. Write ids as " + ("fish:<id>" if p == "fish" else "eleven:<id>")
+              + ", then voices.py hear.")
     print("\n  Skip voices named after a real person. Pick 3-4 that fit the character (age, gender, tone, dialect) and "
           "run: voices.py hear <story.json> --ids …")
+    if mcp:
+        raise voices_kit.Handoff()   # exit 4: Claude has a search to run with the MCP server's tool
 
 
 def list_gemini():
@@ -82,17 +95,27 @@ def cmd_hear(a):
     style = a.style or load_story(a.story).get("narrator", {}).get("style", "")
     out_dir = os.path.join(folder(cfg, "vo", "vo"), "audition")
     os.makedirs(out_dir, exist_ok=True)
+    titles = {}
+    for k, vid in enumerate(ids):
+        title = "gemini-" + gemini_name(vid) if is_gemini(vid) else voices_kit.title(vid)
+        safe = re.sub(r"[^\w؀-ۿ]+", "-", title).strip("-")[:24] or f"voice-{k + 1}"
+        titles[vid] = (title, os.path.join(out_dir, f"{k + 1}-{safe}.mp3"))
+    mcp = [(text, v, titles[v][1], a.speed) for v in ids
+           if not is_gemini(v) and voices_kit.via(voices_kit.of(v)) == "mcp"]
+    if mcp:
+        make_lines(mcp)   # through MCP: one list for Claude (exit 4 until the lines are saved)
     print(f"\n  line {a.line}: {text}\n")
     print(f"  {'#':2} {'voice':22} {'score':5}  {'w/s':4}  file")
     if any(is_gemini(v) for v in ids) and not style:
         print('  ⚠️  no style for the Gemini voices: give one with --style ("in Saudi Gulf Arabic, as a funny, warm '
               'storyteller"), or they read in no particular dialect.\n')
     for k, vid in enumerate(ids):
-        title = "gemini-" + gemini_name(vid) if is_gemini(vid) else voices_kit.title(vid)
-        safe = re.sub(r"[^\w؀-ۿ]+", "-", title).strip("-")[:24] or f"voice-{k + 1}"
-        p = os.path.join(out_dir, f"{k + 1}-{safe}.mp3")
+        title, p = titles[vid]
         try:
-            speak(text, vid, p, a.speed, style if is_gemini(vid) else "")
+            if not any(j[1] == vid for j in mcp):
+                speak(text, vid, p, a.speed, style if is_gemini(vid) else "")
+        except voices_kit.Handoff:
+            raise
         except SystemExit as e:
             print(f"  {k + 1:2} {title[:22]:22} {e}")
             continue

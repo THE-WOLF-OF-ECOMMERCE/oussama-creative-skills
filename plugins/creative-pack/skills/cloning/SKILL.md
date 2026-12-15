@@ -85,9 +85,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/lift.py" product.jpg pack-cutout.
 mkdir -p creatives/src creatives/tx broll out
 ```
 Open `pack-cutout.png` and check the cutout is clean. lift.py removes a plain background (white, near-white, one
-colour) on any system and uses Apple Vision first on a Mac. If it refuses (exit 2: the background isn't plain), show
-the student its message: it lists the other ways (Paint on Windows 11, Adobe's free remover, Canva on a paid plan), or
-ask for a photo on a plain background.
+colour) on any system; on a Mac, a photo whose background isn't plain goes to Apple Vision next. If it refuses (exit 2),
+show the student its message: it lists the other ways (Paint on Windows 11, Adobe's free remover, Canva on a paid
+plan), or ask for a photo on a plain background.
 
 Result on disk: `pack-cutout.png`, the empty folders.
 
@@ -170,9 +170,13 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/clone_lines.py" creatives/c1               
 python3 "${CLAUDE_SKILL_DIR}/scripts/clone_lines.py" creatives/c1 --only 4 --variants 3  # a line with a slip
 cp creatives/c1/sol-4-1.mp3 creatives/c1/sol-4.mp3                                         # keep the clean take
 ```
-The clone comes from the student's voice provider (`CREATIVE_PACK_VOICE`, else the key that is set). With ElevenLabs it
-is an instant voice clone in their account (Starter plan or higher), made once per video: when the video is approved,
+The clone comes from the student's voice provider (`CREATIVE_PACK_VOICE`, else the one linked), in its paid model: ads
+need a paid plan (shared rules, "A paid voice plan"). With an ElevenLabs key it is an instant voice clone in their
+account (Starter plan or higher), made once per video: when the video is approved,
 `clone_lines.py creatives/c1 --forget` deletes it and frees the slot.
+Linked through an MCP server instead of a key, the first run stops (exit 4) and says how to clone the speaker with the
+server's clone tool from `ref.mp3`; run it again with `--voice fish:<the clone's id>` (or `eleven:`), then make the
+listed lines as the shared rules say ("Voices through an MCP server") and run it once more for the whisper check.
 Fix every slip before editing: variants, harakat, or rephrase (`references/part-b-script.md`).
 
 Result on disk: `creatives/c1/sol-1.mp3 … sol-N.mp3`, all clean.

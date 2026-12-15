@@ -3,8 +3,10 @@
     python3 "${CLAUDE_SKILL_DIR}/scripts/smoke_test.py" [--dir setup-test] [--no-voice]
 
 1. draws an Arabic pill in Thmanyah Sans with the overlay renderer (edit-kit/render.py: headless Chrome)
-2. speaks one short line with the student's voice provider (Fish Audio or ElevenLabs, through edit-kit/voice.py).
-   With no voice key (a student who makes short-podcast ads only) or --no-voice, a test tone stands in for the voice.
+2. speaks one short line with the student's voice provider (Fish Audio or ElevenLabs, through edit-kit/voice.py), with
+   Fish's free model s3-pro-free (a test, not an ad). Linked through an MCP server instead of a key, the test stops
+   (exit 4) with the line for Claude to make with the server's tools; run it again once the line is saved.
+   With no voice provider (a student who makes short-podcast ads only) or --no-voice, a test tone stands in.
 3. checks the line with whisper.cpp
 4. composes a 9:16 1080x1920 clip with ffmpeg (push-in, faded overlay, voice at -14 LUFS, +faststart)
 5. checks the result (size, streams, loudness, whisper on the final file)
@@ -92,16 +94,19 @@ def main():
         r = run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=330:d=2.5", "-af", "volume=-12dB", voice])
         if r.returncode != 0:
             fail("voice", "ffmpeg could not make the test tone: " + r.stderr.strip()[-200:], "doctor.py, step 4")
-        print(f" ➖ {'voice':<10} no voice key: a test tone instead (short-podcast needs no voice key)", flush=True)
+        print(f" ➖ {'voice':<10} no voice provider: a test tone instead (short-podcast needs none)", flush=True)
     else:
-        works, line = vk.check(prov)
-        if not works:
-            fail("voice", f"{vk.NAMES[prov]}: {line}")
-        try:
-            vk.speak(LINE, vk.default_voice(prov), voice)
+        how = vk.via(prov)
+        works, line = vk.check(prov) if how == "key" else vk.check_mcp(prov) if how == "mcp" else (False, "not linked")
+        if works is False:
+            fail("voice", f"{vk.NAMES[prov]}: {line}", "creative-setup, the voice step")
+        try:   # the free model: this is a test, not an ad
+            vk.speak(LINE, vk.default_voice(prov), voice, model=vk.FISH_FREE if prov == "fish" else None)
+        except vk.Handoff:
+            raise   # MCP: the line is listed for Claude to make; exit 4
         except SystemExit as e:   # voice.py's message names the problem (key, plan, model); it never holds the key
             fail("voice", str(e).splitlines()[0][:200], "tell Oussama if it names the model: the provider may have renamed it")
-        ok("voice", f"{vk.NAMES[prov]} spoke {duration(voice):.1f} s")
+        ok("voice", f"{vk.NAMES[prov]} spoke {duration(voice):.1f} s" + (" (through MCP)" if how == "mcp" else ""))
     vd = duration(voice)
 
     # 3. whisper on the line

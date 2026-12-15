@@ -4,13 +4,14 @@
 In this order:
 - A photo that is already a cutout (a PNG or WebP with a real transparent background, from any tool): checked and
   cropped.
-- On a Mac, any other photo: Apple Vision cuts it out (lift.swift, built by build.sh), then the same check.
 - A photo on a plain background (white, near-white or one solid colour, as most supplier and AliExpress photos are):
-  the background colour is keyed out, on a Mac and on Windows. Only the background that touches the photo's edge is
-  removed, so a white label inside the product stays. The edges are softened and cleaned of the background's colour,
-  and specks are dropped. This is the Windows path for any photo, and the Mac's when Vision fails or with --plain.
-- Anything else: stops, says why the background isn't plain, and lists the other ways to make the cutout (Paint on
-  Windows 11, Adobe's free remover, Canva). Exit 2.
+  the background colour is keyed out, the same on a Mac and on Windows. Only the background that touches the photo's
+  edge is removed, so a white label inside the product stays. The edges are softened and cleaned of the background's
+  colour, and specks are dropped.
+- On a Mac, when the background isn't plain (or that cutout fails the check): Apple Vision cuts it out (lift.swift,
+  built by build.sh), then the same check. --plain skips Vision.
+- Anything else: stops, says why, and lists the other ways to make the cutout (Paint on Windows 11, Adobe's free
+  remover, Canva). Exit 2.
 
 A photo counts as a cutout when at least 1% of it is really transparent (a grey-and-white checkerboard drawn into the
 picture isn't). The check after any cutout: the product is there, and at least 64 px on its short side.
@@ -320,29 +321,40 @@ def lift(photo, out, allow_vision=True):
     try:
         a = alpha(photo, w, h) if has_alpha(fmt) else None
         already = a is not None and measure(a, w, h)[0] >= 0.01
-        if not already:
-            tmp = tempfile.mkdtemp(prefix="lift-")
-            src = os.path.join(tmp, "cut.png")
-            why = vision(photo, src) if kit.MAC and allow_vision else "skip"
-            how = "Apple Vision"
+        if already:
+            why, box = verdict(w, h, a)
             if why:
-                if why != "skip":
-                    print(f"lift.py: {why}; trying the plain-background cutout")
-                why = plain(photo, src)
-                how = "plain background removed"
-            if why:
-                print(f"lift.py: {photo}: {why}. (A grey-and-white checkerboard in the picture is drawn into it: "
-                      "it isn't transparent.)\n" + HOW)
-                return 2
-            w, h, fmt = probe(src)
-            a = alpha(src, w, h)
-        why, box = verdict(w, h, a)
-        if why:
-            print(f"lift.py: {photo}: {why}.")
+                print(f"lift.py: {photo}: {why}.")
+                return 1
+            cw, ch = crop(src, box, w, h, out)
+            print(f"lift.py: {kit.rel(out)}: {cw}x{ch} px, the product cut out ({how})")
+            return 0
+        tmp = tempfile.mkdtemp(prefix="lift-")
+        ways = [("plain background removed", plain)]
+        if kit.MAC and allow_vision:   # Vision only when the plain-background cutout can't do it
+            ways.append(("Apple Vision", vision))
+        made, refused = None, []
+        for k, (how, cut) in enumerate(ways):
+            src = os.path.join(tmp, f"cut-{k}.png")
+            why = cut(photo, src)
+            if not why:
+                pw, ph, _ = probe(src)
+                ca = alpha(src, pw, ph)
+                why, box = verdict(pw, ph, ca)
+                if not why:
+                    cw, ch = crop(src, box, pw, ph, out)
+                    print(f"lift.py: {kit.rel(out)}: {cw}x{ch} px, the product cut out ({how})")
+                    return 0
+                made = f"{how}: {why}"
+            refused.append(f"{how}: {why}")
+            if k + 1 < len(ways):
+                print(f"lift.py: {why}; trying {ways[k + 1][0]}")
+        if made:
+            print(f"lift.py: {photo}: {'; '.join(refused)}.")
             return 1
-        cw, ch = crop(src, box, w, h, out)
-        print(f"lift.py: {kit.rel(out)}: {cw}x{ch} px, the product cut out ({how})")
-        return 0
+        print(f"lift.py: {photo}: {'; '.join(r.split(': ', 1)[1] for r in refused)}. (A grey-and-white checkerboard in "
+              "the picture is drawn into it: it isn't transparent.)\n" + HOW)
+        return 2
     finally:
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)

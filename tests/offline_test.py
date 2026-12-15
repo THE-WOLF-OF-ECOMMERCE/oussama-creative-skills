@@ -136,14 +136,17 @@ def kit_helpers(root):
 def voice_choice(root):
     """The one setting that picks the voice provider, with no network: which key is set, CREATIVE_PACK_VOICE, ids."""
     import voice
-    keep = {k: os.environ.pop(k, None) for k in ("FISH_API_KEY", "ELEVENLABS_API_KEY", "CREATIVE_PACK_VOICE")}
+    keep = {k: os.environ.pop(k, None) for k in ("FISH_API_KEY", "ELEVENLABS_API_KEY", "CREATIVE_PACK_VOICE",
+                                                 "CLAUDE_CONFIG_DIR")}
+    os.environ["CLAUDE_CONFIG_DIR"] = os.path.join(root, "no-claude-config")   # no MCP server either
     try:
         check(voice.provider() is None, "voice: no key set → no provider")
         try:
             voice.need()
             check(False, "voice: need() stops when no key is set")
         except SystemExit as e:
-            check("creative-setup" in str(e), "voice: need() says to run creative-setup when no key is set")
+            check("creative-setup" in str(e) and "MCP" in str(e),
+                  "voice: need() says to run creative-setup (key or MCP) when nothing is linked")
         os.environ["ELEVENLABS_API_KEY"] = "x"
         check(voice.provider() == "elevenlabs", "voice: only the ElevenLabs key set → ElevenLabs")
         os.environ["FISH_API_KEY"] = "x"
@@ -155,10 +158,76 @@ def voice_choice(root):
             voice.need()
             check(False, "voice: need() stops when the chosen provider has no key")
         except SystemExit as e:
-            check("ELEVENLABS_API_KEY" in str(e), "voice: need() names the missing ELEVENLABS_API_KEY")
+            check("ELEVENLABS_API_KEY" in str(e) and "MCP" in str(e),
+                  "voice: need() names the missing ELEVENLABS_API_KEY and the MCP way")
         check([voice.of(v) for v in ("a8f186ac", "fish:a8", "eleven:abc", "eleven:o/v", "gemini:Achird")]
               == ["fish", "fish", "elevenlabs", "elevenlabs", "gemini"], "voice: voice ids map to their provider")
     finally:
+        for k, v in keep.items():
+            os.environ.pop(k, None)
+            if v is not None:
+                os.environ[k] = v
+
+
+def voice_mcp(root):
+    """A voice provider linked through its MCP server (no key): found in Claude Code's settings, and the hand-off:
+    the lines are listed for Claude (exit 4), saved with voice.save, taken by the next run, then made again."""
+    import voice
+    keep = {k: os.environ.pop(k, None) for k in ("FISH_API_KEY", "ELEVENLABS_API_KEY", "CREATIVE_PACK_VOICE",
+                                                 "CLAUDE_CONFIG_DIR")}
+    cfg = os.path.join(root, "claude-config")
+    proj = os.path.join(root, "مشروع")
+    os.makedirs(cfg)
+    os.makedirs(proj)
+    here = os.getcwd()
+    os.environ["CLAUDE_CONFIG_DIR"] = cfg
+    try:
+        with open(os.path.join(cfg, ".claude.json"), "w", encoding="utf-8") as f:
+            json.dump({"mcpServers": {"fish-audio": {"type": "http", "url": "https://api.fish.audio/mcp"}}}, f)
+        check(voice.provider() == "fish" and voice.via("fish") == "mcp" and voice.mcp_server("fish") == "fish-audio",
+              "voice MCP: a Fish Audio MCP server (user scope) links Fish, with no key")
+        os.chdir(proj)
+        with open(os.path.join(proj, ".mcp.json"), "w", encoding="utf-8") as f:
+            json.dump({"mcpServers": {"voices": {"type": "http", "url": "https://api.elevenlabs.io/v1/mcp"}}}, f)
+        check(voice.mcp_server("elevenlabs") == "voices", "voice MCP: a project's .mcp.json links ElevenLabs")
+        os.remove(os.path.join(proj, ".mcp.json"))
+        with open(os.path.join(cfg, "settings.json"), "w", encoding="utf-8") as f:
+            json.dump({"enabledPlugins": {"elevenlabs@elevenlabs": True}}, f)
+        check(voice.mcp_server("elevenlabs") == "plugin:elevenlabs:elevenlabs", "voice MCP: ElevenLabs' plugin links it")
+        os.environ["FISH_API_KEY"] = "x"
+        check(voice.via("fish") == "key", "voice MCP: a key is used before MCP")
+        del os.environ["FISH_API_KEY"]
+
+        text, out = "جملة للتجربة، بصوت المزوّد.", os.path.join(proj, "vo", "line-01.mp3")
+        def handoff():
+            import contextlib, io
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):   # the hand-off's instructions, for Claude
+                    voice.make_lines([(text, "fish:abc", out, 1.1)])
+                return None
+            except voice.Handoff as e:
+                return e.code
+        check(handoff() == 4, "voice MCP: the first run lists the line and stops with exit 4")
+        jobs = load(os.path.join(proj, "vo", "voice-jobs.json"))["lines"]["line-01.mp3"]
+        check(jobs["text"] == text and jobs["model"] == voice.FISH_PAID and jobs["state"] == "to make",
+              "voice MCP: voice-jobs.json keeps the Arabic line exactly, with the paid model")
+        made = os.path.join(root, "made.mp3")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=220:d=1", made], check=True)
+        voice.save(made, out)
+        check(handoff() is None and os.path.isfile(out), "voice MCP: after voice.save, the next run takes the line")
+        check(load(os.path.join(proj, "vo", "voice-jobs.json"))["lines"]["line-01.mp3"]["state"] == "used",
+              "voice MCP: the line is marked used")
+        check(handoff() == 4, "voice MCP: a later run asks for a new take")
+        try:
+            import contextlib, io
+            with contextlib.redirect_stdout(io.StringIO()):
+                voice.make_lines([(text, "fish:abc", os.path.join(proj, "t.mp3"), 1.0)], model=voice.FISH_FREE)
+        except voice.Handoff:
+            pass
+        check(load(os.path.join(proj, "voice-jobs.json"))["lines"]["t.mp3"]["model"] == "s3-pro-free",
+              "voice MCP: the setup test asks for the free model")
+    finally:
+        os.chdir(here)
         for k, v in keep.items():
             os.environ.pop(k, None)
             if v is not None:
@@ -201,7 +270,7 @@ def main():
     print(f"Python {sys.version.split()[0]} on {sys.platform}, stdout {sys.stdout.encoding}, "
           f"files {__import__('locale').getpreferredencoding(False)}; product folder {root}")
     try:
-        for test in (short_podcast, animation, cloning, kit_helpers, voice_choice, key_store):
+        for test in (short_podcast, animation, cloning, kit_helpers, voice_choice, voice_mcp, key_store):
             try:
                 test(root)
             except Exception as e:   # one broken planner must not hide the others

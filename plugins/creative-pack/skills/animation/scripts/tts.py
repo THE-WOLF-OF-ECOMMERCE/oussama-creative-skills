@@ -1,8 +1,9 @@
 """tts.py: one line of narration in the student's chosen voice. Used by vo.py and voices.py.
 
 Voice sources (shared rules, "Where the voice comes from"):
-- The student's voice provider, through the edit kit's voice.py: a Fish Audio voice (its id, key FISH_API_KEY) or
-  an ElevenLabs voice ("eleven:<id>", key ELEVENLABS_API_KEY). CREATIVE_PACK_VOICE picks the provider.
+- The student's voice provider, through the edit kit's voice.py: a Fish Audio voice (its id) or an ElevenLabs voice
+  ("eleven:<id>"), linked by the student's API key or the provider's MCP server. CREATIVE_PACK_VOICE picks the
+  provider. Through MCP, Claude makes the lines with the server's tools (make_lines lists them, exit 4).
 - Gemini TTS prebuilt voices, optional: the voice is "gemini:<Name>" (gemini:Achird), key GEMINI_API_KEY. The sugar
   stories' voices came from Gemini (Achird, Sulafat, Gacrux, 2026-11-17), each with a style line that sets the dialect
   and the feeling: "narrator": {"voice": "gemini:Achird", "style": "in Saudi Gulf Arabic, as a funny, warm storyteller"}.
@@ -54,6 +55,17 @@ def need_key(voice):
                              "voice from your voice provider instead.")
     else:
         voices_kit.need(voices_kit.of(voice))
+
+
+def make_lines(jobs, style=""):
+    """jobs: [(text, voice, out_mp3, speed)]. Gemini voices speak one by one; provider voices go to voice.py together,
+    so a provider linked through MCP gets one list for Claude (exit 4 until the lines are saved)."""
+    for text, voice, out, speed in jobs:
+        if is_gemini(voice):
+            speak(text, voice, out, speed, style)
+    rest = [j for j in jobs if not is_gemini(j[1])]
+    if rest:
+        voices_kit.make_lines(rest)   # retries on its own
 
 
 def speak(text, voice, out_mp3, speed=1.0, style=""):

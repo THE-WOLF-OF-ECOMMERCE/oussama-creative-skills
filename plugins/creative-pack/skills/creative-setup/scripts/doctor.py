@@ -441,6 +441,9 @@ def step_voice(a):
     import voice
     from save_key import saved
     save = lambda p: py(os.path.join(HERE, "save_key.py"), p)
+    mcp_add = lambda p: (py(os.path.join(HERE, "save_key.py"), "mcp", p) + "\nThen quit and reopen Claude Code. "
+                         + voice.SIGN_IN.format(name=voice.MCP[p][0], who=voice.NAMES[p]))
+    ad = a.skill in ("cloning", "animation")
     if a.skill == "short-podcast":
         row(s, "skip", "Voice provider", "not needed for short-podcast (its voices come from Flow)")
         return
@@ -451,42 +454,77 @@ def step_voice(a):
             row(s, "bad", "Voice provider", f"{voice.NAMES[later[0]]} key saved, but this window started before it",
                 "Quit Claude Code (and VS Code) completely and open it again.")
         else:
-            row(s, "bad", "Voice provider", "no voice key yet: link your own Fish Audio or ElevenLabs account",
-                f"creative-setup's voice step: {save('fish')}   or   {save('elevenlabs')}\n(a window with a hidden "
-                "field opens for the key; never paste a key into the chat)")
-    else:
-        if a.ci or voice.key(chosen):
-            works, line = voice.check(chosen) if voice.key(chosen) else (False, "no key")
-        else:
-            works, line = False, "no key"
-        if works:
-            row(s, "ok", "Voice provider", f"{voice.NAMES[chosen]}: {line.split(' · ')[0]}")
-            if " · " in line:
-                row(s, "warn", "Voice plan", line.split(" · ", 1)[1].lstrip("⚠️ "),
-                    "Ads need a plan that allows commercial use: see the provider's pricing page.")
-        elif line == "no key" and saved(voice.KEYS[chosen]):
-            row(s, "bad", "Voice provider", f"{voice.NAMES[chosen]} key saved, but this window started before it",
-                "Quit Claude Code (and VS Code) completely and open it again.")
-        elif line == "no key":
-            row(s, "bad", "Voice provider", f"CREATIVE_PACK_VOICE asks for {voice.NAMES[chosen]}, but its key isn't set",
-                save(chosen))
-        else:
-            other = next((q for q in voice.PROVIDERS if q != chosen and voice.key(q) and voice.check(q)[0]), None)
-            fix = (f"your {voice.NAMES[other]} key works: switch to it with "
-                   + py(os.path.join(HERE, "save_key.py"), "use", other) + f"\nor save a new {voice.NAMES[chosen]} key: "
-                   if other else "") + save(chosen)
-            row(s, "bad", "Voice provider", f"{voice.NAMES[chosen]}: {line}"[:110], fix)
-        if chosen == "fish":
+            row(s, "bad", "Voice provider", "not linked yet: your own Fish Audio or ElevenLabs account, by key or MCP",
+                f"creative-setup's voice step. By API key: {save('fish')}   or   {save('elevenlabs')}\n(a window with "
+                "a hidden field opens for the key; never paste a key into the chat)\nOr through the provider's MCP "
+                f"server, no key: {py(os.path.join(HERE, 'save_key.py'), 'mcp', 'fish')}   or   "
+                f"{py(os.path.join(HERE, 'save_key.py'), 'mcp', 'elevenlabs')}")
+        voice_gemini(s, save)
+        return
+    name = voice.NAMES[chosen]
+    has_key = bool(voice.key(chosen))
+    works, line = voice.check(chosen) if has_key else (False, "no key")
+    server = voice.mcp_server(chosen)
+    status = (voice.mcp_status(server) if not a.ci else "unknown") if server and not works else None
+    if works:
+        head, *warns = line.split(" · ")
+        row(s, "ok", "Voice provider", f"{name} by API key: {head}")
+        for w in warns:
+            row(s, "warn", "Voice model" if "FISH_MODEL" in w else "Voice plan", w.replace("⚠️", "").strip(),
+                voice.PLAN_FIX[chosen] if "FISH_MODEL" not in w else
+                f"Remove the FISH_MODEL setting (the default is {voice.FISH_PAID}), then reopen Claude Code.")
+        if chosen == "fish" and ad:
             try:
-                import fishaudio  # noqa: F401
-                import importlib.metadata as m
-                row(s, "ok", "Fish Audio SDK", "fish-audio-sdk " + m.version("fish-audio-sdk"))
-            except ImportError:
-                import sysconfig
-                managed = os.path.exists(os.path.join(sysconfig.get_path("stdlib"), "EXTERNALLY-MANAGED"))
-                row(s, "bad", "Fish Audio SDK", "not installed",
-                    "python3 -m pip install --user " + ("--break-system-packages " if managed else "") + "fish-audio-sdk"
-                    + ("\n(Homebrew's python3 refuses plain installs; --user keeps it in your own folder.)" if managed else ""))
+                credit = voice.fish_wallet()["credit"]
+            except (OSError, ValueError):
+                credit = None
+            if credit is not None and credit <= 0 and not voice.free_model():
+                row(s, "bad", "Fish API credit", f"$0.00: the paid model {voice.FISH_MODEL} answers 402 without it",
+                    "Top up API credit in your fish.audio account (or take a paid plan), then run the check again.")
+    elif status == "connected":
+        row(s, "ok", "Voice provider", f"{name} through MCP ({server}): signed in")
+        row(s, "skip", "Voice plan", f"not visible from here: before the first line Claude calls {voice.TOOLS[chosen]['plan']}"
+            " (ads need a paid plan)")
+        if has_key:
+            row(s, "bad", "Voice key", f"{voice.KEYS[chosen]} is set but refused ({line.split(':')[0]}), and the "
+                "scripts use a key before MCP", f"Remove it, then reopen Claude Code: "
+                f"{py(os.path.join(HERE, 'save_key.py'), 'remove', chosen)}")
+    elif status == "sign-in":
+        row(s, "bad", "Voice provider", f"{name}'s MCP server ({server}) is added but not signed in yet",
+            voice.SIGN_IN.format(name=server, who=name))
+    elif status == "unknown":
+        row(s, "warn", "Voice provider", f"{name}'s MCP server ({server}) is added; its sign-in isn't checked here",
+            f"/mcp shows it connected; Claude can also call {voice.TOOLS[chosen]['plan']}.")
+    elif status in ("failed", "missing"):
+        row(s, "bad", "Voice provider", f"{name}'s MCP server ({server}) doesn't answer",
+            f"/mcp shows why. Or remove it (claude mcp remove {server} -s user) and add it again: {mcp_add(chosen)}")
+    elif line == "no key" and saved(voice.KEYS[chosen]):
+        row(s, "bad", "Voice provider", f"{name} key saved, but this window started before it",
+            "Quit Claude Code (and VS Code) completely and open it again.")
+    elif line == "no key":
+        row(s, "bad", "Voice provider", f"CREATIVE_PACK_VOICE asks for {name}, but it isn't linked (no key, no MCP)",
+            f"By API key: {save(chosen)}\nOr through MCP: {mcp_add(chosen)}")
+    else:
+        other = next((q for q in voice.PROVIDERS if q != chosen and voice.key(q) and voice.check(q)[0]), None)
+        fix = (f"your {voice.NAMES[other]} key works: switch to it with "
+               + py(os.path.join(HERE, "save_key.py"), "use", other) + f"\nor save a new {name} key: "
+               if other else "") + save(chosen)
+        row(s, "bad", "Voice provider", f"{name}: {line}"[:110], fix)
+    if chosen == "fish" and has_key:
+        try:
+            import fishaudio  # noqa: F401
+            import importlib.metadata as m
+            row(s, "ok", "Fish Audio SDK", "fish-audio-sdk " + m.version("fish-audio-sdk"))
+        except ImportError:
+            import sysconfig
+            managed = os.path.exists(os.path.join(sysconfig.get_path("stdlib"), "EXTERNALLY-MANAGED"))
+            row(s, "bad", "Fish Audio SDK", "not installed",
+                "python3 -m pip install --user " + ("--break-system-packages " if managed else "") + "fish-audio-sdk"
+                + ("\n(Homebrew's python3 refuses plain installs; --user keeps it in your own folder.)" if managed else ""))
+    voice_gemini(s, save)
+
+
+def voice_gemini(s, save):
     if os.environ.get("GEMINI_API_KEY"):
         row(s, "ok", "Gemini voices", "GEMINI_API_KEY set (optional extra for animation)")
     else:

@@ -4,7 +4,10 @@
   python3 save_key.py fish          Fish Audio key        → FISH_API_KEY, and CREATIVE_PACK_VOICE=fish
   python3 save_key.py elevenlabs    ElevenLabs key        → ELEVENLABS_API_KEY, and CREATIVE_PACK_VOICE=elevenlabs
   python3 save_key.py gemini        Gemini key (optional) → GEMINI_API_KEY
-  python3 save_key.py use fish|elevenlabs     only switch the voice provider (both keys already saved)
+  python3 save_key.py use fish|elevenlabs     only switch the voice provider (both already linked)
+  python3 save_key.py mcp fish|elevenlabs     link the provider through its hosted MCP server instead of a key: adds
+                                              it to Claude Code (all projects) and picks it; the student then signs in
+                                              with /mcp in the browser. No key is typed or saved.
   python3 save_key.py remove fish|elevenlabs|gemini
 
 How the key is typed: in a terminal, a hidden prompt (nothing shows while pasting). Run by Claude Code (no terminal),
@@ -25,6 +28,7 @@ import getpass
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import urllib.error
@@ -248,10 +252,37 @@ def saved(name):
 RESTART = "Quit Claude Code (and VS Code) completely and open it again, so the skills see it."
 
 
+def link_mcp(p):
+    """Adds the provider's hosted MCP server to Claude Code for all the student's projects, and picks the provider."""
+    if p not in voice.PROVIDERS:
+        raise KeyError_("say which: save_key.py mcp fish   or   save_key.py mcp elevenlabs")
+    name, url = voice.MCP[p]
+    have = voice.mcp_server(p)
+    add = ["claude", "mcp", "add", "--transport", "http", "--scope", "user", name, url]
+    if have:
+        print(f"✅ {NAMES[p]}'s MCP server is already in Claude Code ({have}).")
+        name = have
+    else:
+        claude = shutil.which("claude")
+        r = subprocess.run([claude, *add[1:]], capture_output=True, text=True, encoding="utf-8",
+                           errors="replace") if claude else None
+        if r is None or r.returncode != 0:
+            why = "the claude command isn't on this PATH" if r is None else (r.stdout + r.stderr).strip()[-200:]
+            raise KeyError_(f"couldn't add the MCP server ({why}). Run this in a terminal, then this command again:\n  "
+                            + " ".join(add))
+        print(f"✅ {NAMES[p]}'s MCP server added to Claude Code as {name} ({url}).")
+    set_var(CHOICE, p)
+    print(f"✅ voices will come from {NAMES[p]}, through MCP. Next:\n"
+          f"   1. {RESTART}\n   2. " + voice.SIGN_IN.format(name=name, who=NAMES[p]) + "\n"
+          f"   3. Run the setup check again: the voice row turns ✅ once you're signed in.")
+    print(f"   Terms: {voice.TERMS[p]}")
+    return 0
+
+
 def main(argv):
     kit.setup()
     ap = argparse.ArgumentParser(description="Save an API key with hidden input.")
-    ap.add_argument("what", choices=["fish", "elevenlabs", "gemini", "use", "remove"])
+    ap.add_argument("what", choices=["fish", "elevenlabs", "gemini", "use", "mcp", "remove"])
     ap.add_argument("provider", nargs="?")
     ap.add_argument("--from-env", metavar="NAME")
     ap.add_argument("--no-check", action="store_true")
@@ -260,11 +291,14 @@ def main(argv):
         if a.what == "use":
             if a.provider not in voice.PROVIDERS:
                 raise KeyError_("say which: save_key.py use fish   or   save_key.py use elevenlabs")
-            if not (os.environ.get(KEYS[a.provider]) or saved(KEYS[a.provider])):
-                raise KeyError_(f"no {NAMES[a.provider]} key is saved yet: save_key.py {a.provider}")
+            if not (os.environ.get(KEYS[a.provider]) or saved(KEYS[a.provider]) or voice.mcp_server(a.provider)):
+                raise KeyError_(f"{NAMES[a.provider]} isn't linked yet: save_key.py {a.provider}   (a key)   or   "
+                                f"save_key.py mcp {a.provider}   (its MCP server)")
             set_var(CHOICE, a.provider)
             print(f"✅ the pack will use {NAMES[a.provider]} for voices. {RESTART}")
             return 0
+        if a.what == "mcp":
+            return link_mcp(a.provider)
         if a.what == "remove":
             if a.provider not in KEYS:
                 raise KeyError_("say which: save_key.py remove fish|elevenlabs|gemini")

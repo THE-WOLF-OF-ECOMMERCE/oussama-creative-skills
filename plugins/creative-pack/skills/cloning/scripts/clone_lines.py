@@ -2,17 +2,20 @@
 or ElevenLabs, through the edit kit's voice.py), then check every line with whisper and print what it heard, so slips
 («اتغطي» for «اضغطي») are caught before editing.
 
-Usage: python3 clone_lines.py <work_dir> [--only 4,5] [--variants 3]
+Usage: python3 clone_lines.py <work_dir> [--only 4,5] [--variants 3] [--voice fish:<id>|eleven:<id>]
        python3 clone_lines.py <work_dir> --forget      when the video is done: deletes the ElevenLabs clone
 <work_dir> must hold: ref.mp3 (the speaker's clean speech, 10-40 s), ref.txt (its exact words), solution.txt (one line
 per row). Writes sol-1.mp3 ... sol-N.mp3. With --variants K it writes sol-I-0..K-1.mp3 for the --only lines so you can
 keep the cleanest one (copy it to sol-I.mp3).
 
-Provider: CREATIVE_PACK_VOICE (fish or elevenlabs), else the key that is set (FISH_API_KEY, ELEVENLABS_API_KEY).
-- Fish Audio: an instant clone from ref.mp3 and ref.txt with every line; nothing is stored at Fish. Model FISH_MODEL
-  (default s2.1-pro-free, no API balance needed).
-- ElevenLabs: an instant voice clone made once in the student's account (Starter plan or higher), remembered in
+Provider: CREATIVE_PACK_VOICE (fish or elevenlabs), else the one linked (by key, else through MCP).
+- Fish Audio by key: an instant clone from ref.mp3 and ref.txt with every line; nothing is stored at Fish. Model
+  FISH_MODEL (default s3-pro, the paid model: ads need a paid Fish plan or API credit).
+- ElevenLabs by key: an instant voice clone made once in the student's account (Starter plan or higher), remembered in
   <work_dir>/voice-clone.json and used for every line. It holds one of the account's voice slots: --forget deletes it.
+- Through the provider's MCP server (no key): the script stops (exit 4) and says how Claude clones the speaker with the
+  server's clone tool; run it again with --voice <the clone's id> (remembered in voice-clone.json). The lines then go
+  in one list (voice-jobs.json) for Claude to make with the server's speech tool (exit 4 until they're saved).
 Whisper model: WHISPER_MODEL, or flow-mcp's default models folder.
 """
 import argparse, os, subprocess, sys, tempfile
@@ -38,6 +41,7 @@ def main():
     ap.add_argument("--only", default="")
     ap.add_argument("--variants", type=int, default=1)
     ap.add_argument("--forget", action="store_true", help="delete the ElevenLabs clone this folder made")
+    ap.add_argument("--voice", default="", help="MCP: the id of the clone Claude made with the server's clone tool")
     a = ap.parse_args()
     w = a.work
     if a.forget:
@@ -48,16 +52,16 @@ def main():
         sys.exit(f"Whisper model not found: {WHISPER}. Download it (see the pack README) or set WHISPER_MODEL.")
     with open(os.path.join(w, "ref.txt"), encoding="utf-8") as f:
         ref_text = f.read().strip()
-    handle = voice.clone(p, os.path.join(w, "ref.mp3"), ref_text, w)
-    print(f"voice: {voice.NAMES[p]} clone of ref.mp3")
+    handle = voice.clone(p, os.path.join(w, "ref.mp3"), ref_text, w, a.voice or None)
+    print(f"voice: {voice.NAMES[p]} clone of ref.mp3" + (f" ({handle[1]}, made through MCP)" if handle[0] == "voice" else ""))
     with open(os.path.join(w, "solution.txt"), encoding="utf-8") as f:
         lines = [l.strip() for l in f if l.strip()]
     only = [int(x) for x in a.only.split(",") if x] or list(range(1, len(lines) + 1))
-    for i in only:
-        for k in range(a.variants):
-            name = f"sol-{i}.mp3" if a.variants == 1 else f"sol-{i}-{k}.mp3"
-            voice.speak_clone(lines[i - 1], handle, os.path.join(w, name))   # retries on its own
-            print(f"{name}\n  wanted: {lines[i - 1]}\n  heard:  {heard(os.path.join(w, name))}")
+    jobs = [(lines[i - 1], os.path.join(w, f"sol-{i}.mp3" if a.variants == 1 else f"sol-{i}-{k}.mp3"))
+            for i in only for k in range(a.variants)]
+    voice.speak_clone_lines(jobs, handle)   # retries on its own; through MCP, one list for Claude (exit 4)
+    for text, out in jobs:
+        print(f"{os.path.basename(out)}\n  wanted: {text}\n  heard:  {heard(out)}")
 
 
 if __name__ == "__main__":

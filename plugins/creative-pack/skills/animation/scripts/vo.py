@@ -7,7 +7,8 @@ table against the edit.
   --table                          only the timing table (nothing is generated)
 
 Voice: "narrator": {"voice": <voice id>, "speed": 1.0} in story.json, the voice the student picked from voices.py's
-suggestions: a Fish Audio id (key FISH_API_KEY) or "eleven:…" (key ELEVENLABS_API_KEY). A Gemini voice instead
+suggestions: a Fish Audio id or "eleven:…", from the student's account (by key or MCP: through MCP the script lists
+the lines in vo/voice-jobs.json and stops with exit 4; Claude makes them, then runs this again). A Gemini voice instead
 (optional, key GEMINI_API_KEY):
 "narrator": {"voice": "gemini:Achird", "style": "in Saudi Gulf Arabic, as a funny, warm storyteller"}; the style line
 sets the dialect and the feeling. There is no default: the character's voice is the student's choice. The report gives
@@ -20,7 +21,7 @@ kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from anilib import compare, heard, line_path, lines, load_story, shot_len, speech_span, word_count
-from tts import is_gemini, need_key, speak
+from tts import is_gemini, make_lines, need_key
 
 D = 0.3
 
@@ -49,16 +50,15 @@ def main():
             print('  ⚠️  no "style" for this Gemini voice: without one it reads in no particular dialect. Give it the '
                   'market\'s dialect and the feeling ("in Saudi Gulf Arabic, as a funny, warm storyteller").')
         todo = [int(x) for x in a.only.split(",") if x] or [n for n, *_ in L]
-        for n in todo:
-            text = L[n - 1][3]
-            for k in range(a.variants):
-                p = line_path(cfg, n) if a.variants == 1 else line_path(cfg, n)[:-4] + f"-{k}.mp3"
-                speak(text, voice, p, speed, style)
-                h = heard(p)
-                score, missing = compare(text, h)
-                icon = "✅" if score >= 0.9 and not missing else ("⚠️" if score >= 0.8 else "❌")
-                print(f" {icon} {os.path.basename(p)}  {score:.2f}\n    wanted: {text}\n    heard:  {h}"
-                      + (f"\n    missing: {' '.join(missing)}" if missing else ""))
+        jobs = [(L[n - 1][3], voice, line_path(cfg, n) if a.variants == 1 else line_path(cfg, n)[:-4] + f"-{k}.mp3", speed)
+                for n in todo for k in range(a.variants)]
+        make_lines(jobs, style)
+        for text, _v, p, _s in jobs:
+            h = heard(p)
+            score, missing = compare(text, h)
+            icon = "✅" if score >= 0.9 and not missing else ("⚠️" if score >= 0.8 else "❌")
+            print(f" {icon} {os.path.basename(p)}  {score:.2f}\n    wanted: {text}\n    heard:  {h}"
+                  + (f"\n    missing: {' '.join(missing)}" if missing else ""))
 
     # timing table: where each line starts in the edit, how long it speaks, and the room before the next line
     starts, t = {}, 0.0
