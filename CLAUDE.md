@@ -9,6 +9,7 @@ This file loads only when someone works inside this repo. Students who install t
 - **Scope: paid ad creatives only.** That means cloning, short podcast, animation and, later, educational ads. Nothing comes in from Oussama's community tutorial videos: not their skills, their notes, their editing style or branding, and not Oussama's own cloned voice. If a source is about tutorials, thumbnails, community branding or scripts read in Oussama's own voice, don't use it.
 - **Every rule comes from real ad work** (approved or rejected ads, ad scripts, ad prompts, ad notes). Don't invent rules. When the ad sources can't support a rule, leave it out and ask Oussama.
 - Start every new skill from `templates/SKILL_TEMPLATE.md`. Every SKILL.md reads `${CLAUDE_PLUGIN_ROOT}/shared/creative-rules.md` first.
+- Every time a skill is added or changed, update `docs/GUIDE-ar.md` (the student guide, in simple Arabic) and `CHANGELOG.md` in the same commit.
 - Before committing anything copied from a personal folder, scan it for keys, tokens, passwords and personal paths. Replace them with environment variables and relative paths, and list every replacement.
 - Copy only. Never move, change or delete anything in Oussama's original folders.
 - Don't copy third-party skills (HyperFrames or others) into the repo. List them in the README as prerequisites.
