@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """lift.py's check, on the cutouts a student may bring (CI runs it on Windows and on a Mac; needs ffmpeg).
 
-Runs lift.py with --no-vision, which is what Windows does: a real cutout is checked and cropped; anything else is
-refused with the reason or the how-to. Apple Vision itself (the Mac's own cutout) is checked by hand on a Mac.
+Runs lift.py with --no-vision, which is what Windows does: a real cutout is checked and cropped; a photo on a plain
+background is keyed out (a floor shadow removed, a white label inside the product kept); anything else is refused with
+the reason and the how-to. Apple Vision itself (the Mac's own cutout) is checked by hand on a Mac, and the
+plain-background cutout on real supplier photos in review/windows-sheets/4-cutout.
 
   python3 tests/lift_test.py      exit 0 when every case gives the expected result
 """
@@ -37,7 +39,24 @@ def main():
     png(os.path.join(d, "paint.png"), W, H, lambda x, y: pack(x, y) or (255, 255, 255, 0))
     cases.append(("a Paint-style cutout, full size", "paint.png", 0, (244, 414), "checked and cropped"))
     png(os.path.join(d, "photo.png"), W, H, lambda x, y: pack(x, y) or (200, 205, 210, 255))
-    cases.append(("a photo with its background (PNG, opaque)", "photo.png", 2, None, "Paint"))
+    cases.append(("a photo on a plain grey-blue background", "photo.png", 0, (244, 414), "plain background removed"))
+
+    def studio(x, y):   # white background, a soft floor shadow running in from the left edge, a white sticker
+        if 380 <= x < 460 and 400 <= y < 440:
+            return (255, 255, 255, 255)
+        p = pack(x, y)
+        if p:
+            return p
+        if x < 300 and 575 <= y <= 635:
+            v = round((20 + 40 * x / 300) * (1 - abs(y - 605) / 30))
+            return (255 - v, 255 - v, 255 - v, 255)
+        return (255, 255, 255, 255)
+    png(os.path.join(d, "studio.png"), W, H, studio)
+    cases.append(("a photo on white with a floor shadow and a white sticker", "studio.png", 0, (244, 414),
+                  "plain background removed"))
+    busy = lambda x, y: pack(x, y) or ((x * 7 + y * 3) % 256, (x * 3 + y * 11) % 256, (x * y) % 256, 255)
+    png(os.path.join(d, "busy.png"), W, H, busy)
+    cases.append(("a photo on a busy background", "busy.png", 2, None, "isn't plain"))
     png(os.path.join(d, "empty.png"), W, H, lambda x, y: (0, 0, 0, 0))
     cases.append(("an empty cutout", "empty.png", 1, None, "empty"))
     png(os.path.join(d, "tiny.png"), W, H, lambda x, y: (10, 10, 10, 255) if 400 <= x < 430 and 400 <= y < 440 else (0, 0, 0, 0))
@@ -65,6 +84,12 @@ def main():
                                     out], capture_output=True, text=True, encoding="utf-8")
                 got = tuple(int(v) for v in p.stdout.strip().split(","))
             ok = r.returncode == code and (size is None or got == size) and text in r.stdout
+            if ok and f == "studio.png":   # the sticker, at (380..460, 400..440) in the photo, is product
+                raw = subprocess.run(["ffmpeg", "-v", "error", "-i", out, "-f", "rawvideo", "-pix_fmt", "rgba", "-"],
+                                     capture_output=True).stdout
+                sx, sy = 420 - 300 + 2, 420 - 200 + 2       # the crop starts 2 px left of and above the pack
+                ok = raw[(sy * got[0] + sx) * 4 + 3] == 255
+                text = "the white sticker stayed opaque"
             failed += not ok
             print(f"{'PASS' if ok else 'FAIL'}  {name}: exit {r.returncode}" + (f", {got[0]}x{got[1]}" if got else "")
                   + ("" if ok else f"  (wanted exit {code}{f', {size}' if size else ''}, «{text}»)\n{r.stdout}{r.stderr}"))
