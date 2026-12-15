@@ -119,6 +119,13 @@ jobs:
         run: python3 plugins/creative-pack/skills/creative-setup/scripts/smoke_test.py --dir "${{ runner.temp }}/setup-test"
         env:
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+      - name: Keep the smoke test's work files when it fails (to replay a stall locally)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-work-${{ runner.os }}
+          path: ${{ runner.temp }}/setup-test/work
+          retention-days: 7
       - name: Keep the gallery for a look
         if: always()
         uses: actions/upload-artifact@v7
