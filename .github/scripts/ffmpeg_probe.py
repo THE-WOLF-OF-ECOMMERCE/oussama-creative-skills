@@ -61,6 +61,24 @@ def main():
                                                   "[1:v]format=rgba,fade=in:st=0.25:d=0.25:alpha=1[o];"
                                                   "[bg][o]overlay=0:0:shortest=1,format=yuv420p[v]", "-map", "[v]",
                                                   "-c:v", "libx264", "-preset", "veryfast", os.path.join(tmp, "7.mp4")])
+    # The smoke test's compose with a voice-like track: one pass (picture and sound together) against two passes
+    wav = os.path.join(tmp, "track.wav")
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=220:d=3", "-af",
+                    f"adelay=300|300,apad,atrim=0:{D + 2}", "-ar", "48000", wav], check=False)
+    T = D + 2
+    graph = (f"[0:v]{ZOOM},{LOOK},format=yuv420p[bg];[1:v]format=rgba,fade=in:st=0.25:d=0.25:alpha=1[o];"
+             "[bg][o]overlay=0:0:shortest=1,format=yuv420p[v]")
+    src = ["-f", "lavfi", "-i", GRAD.replace(f"d={D}", f"d={T}"), "-loop", "1", "-t", str(T), "-i", png]
+    for k in range(3):
+        stage(f"8.{k + 1} one pass: picture + sound", [*src, "-i", wav, "-filter_complex", graph, "-map", "[v]",
+              "-map", "2:a", "-t", str(T), "-c:v", "libx264", "-preset", "veryfast", "-c:a", "aac",
+              "-movflags", "+faststart", os.path.join(tmp, "8.mp4")], timeout=40)
+    for k in range(3):
+        stage(f"9.{k + 1} two passes: picture, then sound", [*src, "-filter_complex", graph, "-map", "[v]", "-an",
+              "-t", str(T), "-c:v", "libx264", "-preset", "veryfast", os.path.join(tmp, "9v.mp4")], timeout=40)
+        stage(f"    and the sound", ["-i", os.path.join(tmp, "9v.mp4"), "-i", wav, "-map", "0:v", "-map", "1:a",
+              "-t", str(T), "-c:v", "copy", "-c:a", "aac", "-movflags", "+faststart", os.path.join(tmp, "9.mp4")],
+              timeout=40)
     return 0
 
 
