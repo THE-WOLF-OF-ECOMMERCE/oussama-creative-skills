@@ -115,6 +115,7 @@ jobs:
         env:
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
       - name: Smoke test (overlay, a Fish voice line, whisper, ffmpeg at -14 LUFS)
+        timeout-minutes: 12
         run: python3 plugins/creative-pack/skills/creative-setup/scripts/smoke_test.py --dir "${{ runner.temp }}/setup-test"
         env:
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}

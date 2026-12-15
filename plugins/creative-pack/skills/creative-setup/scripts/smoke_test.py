@@ -38,12 +38,19 @@ def fail(step, msg, fix=""):
     sys.exit(1)
 
 
-def run(cmd):
-    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+def run(cmd, timeout=300):
+    """A tool's result. No stdin (a tool must never wait for keys), and a time limit, so a stuck tool fails the test
+    with its name instead of hanging it."""
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                              stdin=subprocess.DEVNULL, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        fail(os.path.basename(cmd[0]), f"didn't finish in {timeout} s: {' '.join(cmd[1:6])} …",
+             "run the test again; if it stops at the same step, send Oussama this line")
 
 
 def lufs(path):
-    err = run(["ffmpeg", "-nostats", "-hide_banner", "-i", path, "-af", "ebur128", "-f", "null", "-"]).stderr
+    err = run(["ffmpeg", "-nostdin", "-nostats", "-hide_banner", "-i", path, "-af", "ebur128", "-f", "null", "-"]).stderr
     return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", err)[-1])
 
 
@@ -91,7 +98,7 @@ def main():
     prov = None if args.no_voice else vk.provider()
     voice = os.path.join(work, "voice.mp3")
     if prov is None:
-        r = run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=330:d=2.5", "-af", "volume=-12dB", voice])
+        r = run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=330:d=2.5", "-af", "volume=-12dB", voice])
         if r.returncode != 0:
             fail("voice", "ffmpeg could not make the test tone: " + r.stderr.strip()[-200:], "doctor.py, step 4")
         print(f" ➖ {'voice':<10} no voice provider: a test tone instead (short-podcast needs none)", flush=True)
@@ -130,7 +137,7 @@ def main():
     # the voice track at -14 LUFS: gain, then a limiter that can eat some of it, so measure and correct (as remix.py does)
     track, gain = os.path.join(work, "voice-14.wav"), -14.0 - lufs(voice)
     for _ in range(4):
-        r = run(["ffmpeg", "-v", "error", "-y", "-i", voice, "-af",
+        r = run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", voice, "-af",
                  f"adelay=300|300,apad,atrim=0:{D},volume={gain:.2f}dB,alimiter=limit=0.84:level=false", "-ar", "48000", track])
         if r.returncode != 0:
             fail("loudness", "ffmpeg could not build the voice track: " + r.stderr.strip()[-200:], "doctor.py, step 4")
@@ -143,7 +150,7 @@ def main():
           f"eq=contrast=1.05:saturation=1.08,noise=alls=4:allf=t,format=yuv420p[bg];"
           f"[1:v]format=rgba,fade=in:st=0.25:d=0.25:alpha=1,fade=out:st={D - 0.5:.2f}:d=0.25:alpha=1[ov];"
           f"[bg][ov]overlay=0:0:shortest=1,format=yuv420p[v]")
-    r = run(["ffmpeg", "-v", "error", "-y",
+    r = run(["ffmpeg", "-nostdin", "-v", "error", "-y",
              "-f", "lavfi", "-i", f"gradients=s=1080x1920:c0=0x1F5E43:c1=0x2E7D5B:x0=0:y0=0:x1=1080:y1=1920:d={D}:r=30:speed=0.01",
              "-loop", "1", "-t", str(D), "-i", pill, "-i", track,
              "-filter_complex", fc, "-map", "[v]", "-map", "2:a", "-t", str(D),

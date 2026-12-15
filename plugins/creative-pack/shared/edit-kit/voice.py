@@ -41,6 +41,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -281,11 +282,34 @@ def _eleven_error(e):
     return ElevenHTTP(e.code, status, message)
 
 
+LINE_TIMEOUT = 150   # s for one call: a line takes seconds; a stalled connection must not hang the script
+
+
+def _deadline(fn, seconds=LINE_TIMEOUT):
+    """fn() with a hard time limit. The SDK's own timeout counts per read, so a stream that stalls can wait far longer
+    (seen with Fish's free model, which has no uptime guarantee). A stuck call is left behind in a daemon thread."""
+    box = {}
+
+    def go():
+        try:
+            box["v"] = fn()
+        except BaseException as e:   # handed back to the caller below
+            box["e"] = e
+    t = threading.Thread(target=go, daemon=True)
+    t.start()
+    t.join(seconds)
+    if t.is_alive():
+        raise TimeoutError(f"no answer in {seconds} s")
+    if "e" in box:
+        raise box["e"]
+    return box.get("v")
+
+
 def _retry(fn, what):
     last = None
     for attempt in range(3):
         try:
-            return fn()
+            return _deadline(fn)
         except ElevenHTTP as e:
             if e.code != 429 and e.code < 500:
                 hint = " Set ELEVENLABS_MODEL to a model your plan has." if "model" in e.status else ""
