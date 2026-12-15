@@ -3,6 +3,7 @@
 runners (6 frames in 180 s, 2026-12-15) but never on a Mac. Prints the CPU and one line per stage; never fails.
 
   python .github/scripts/ffmpeg_probe.py
+  python .github/scripts/ffmpeg_probe.py --audio <the smoke test's work folder>
 """
 import os
 import platform
@@ -39,7 +40,27 @@ def stage(name, args, timeout=60):
     print(f"  {name:44} {took}", flush=True)
 
 
+def audio(work):
+    """AAC on the smoke test's own voice files, several ways (the voice content stalled the encoder on the runner)."""
+    tmp = tempfile.mkdtemp()
+    wav, mp3 = os.path.join(work, "voice-14.wav"), os.path.join(work, "voice.mp3")
+    print(f"CPU: {cpu()}\nAAC on the smoke test's voice ({work}):")
+    out = lambda n: os.path.join(tmp, f"{n}.m4a")
+    stage("A voice-14.wav, aac (the default coder)", ["-i", wav, "-c:a", "aac", "-b:a", "192k", out("a")], 30)
+    stage("B voice-14.wav, aac -aac_coder fast", ["-i", wav, "-c:a", "aac", "-aac_coder", "fast", "-b:a", "192k",
+                                                  out("b")], 30)
+    stage("C voice-14.wav, aac -threads 1", ["-threads", "1", "-i", wav, "-c:a", "aac", "-b:a", "192k", out("c")], 30)
+    stage("D voice.mp3 (Fish's file), aac", ["-i", mp3, "-c:a", "aac", "-b:a", "192k", out("d")], 30)
+    stage("E voice-14.wav, aac at 128k", ["-i", wav, "-c:a", "aac", "-b:a", "128k", out("e")], 30)
+    stage("F voice-14.wav, aac -aac_pns 0", ["-i", wav, "-c:a", "aac", "-aac_pns", "0", "-b:a", "192k", out("f")], 30)
+    stage("G voice-14.wav to mp3 (libmp3lame)", ["-i", wav, "-c:a", "libmp3lame", "-b:a", "192k",
+                                                os.path.join(tmp, "g.mp3")], 30)
+    return 0
+
+
 def main():
+    if len(sys.argv) > 2 and sys.argv[1] == "--audio":
+        return audio(sys.argv[2])
     tmp = tempfile.mkdtemp()
     png = os.path.join(tmp, "pill.png")
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=0xF4E7C3@0.0:s={W}x{H},format=rgba",
