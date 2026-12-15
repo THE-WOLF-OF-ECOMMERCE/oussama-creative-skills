@@ -32,14 +32,12 @@ LIBS = {"kit.py", "words.py", "podlib.py", "anilib.py", "tts.py"}   # imported o
 
 # (path relative to SRC, rule) -> the step of the Windows plan that removes it
 KNOWN = {
-    ("skills/animation/scripts/assemble.py", "mac-only-command"): "step 4: render.py replaces build.sh",
-    ("skills/short-podcast/scripts/assemble.py", "mac-only-command"): "step 4: render.py replaces build.sh",
-    ("skills/cloning/scripts/remix.py", "mac-only-command"): "step 4: render.py replaces build.sh",
 }
 
 # (path relative to SRC, rule) -> why it stays
 ALLOWED = {
     ("shared/edit-kit/lift.py", "mac-only-command"): "Apple Vision cutout, only behind kit.MAC",
+    ("shared/edit-kit/render.py", "mac-only-command"): "the Swift fallback (CREATIVE_PACK_RENDERER=swift), only behind kit.MAC",
     ("skills/creative-setup/scripts/save_key.py", "mac-only-command"): "macOS's own hidden-input dialog, only behind kit.MAC",
     ("skills/creative-setup/scripts/doctor.py", "mac-only-command"): "checks that `python3` works on Windows (the skills run it)",
 }

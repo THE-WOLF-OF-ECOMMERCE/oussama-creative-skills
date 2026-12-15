@@ -22,6 +22,8 @@ What it needs:
   The font is read into memory only, never copied: its licence forbids making it extractable.
 - Emoji: Apple's on a Mac. On Windows, Noto Color Emoji (vector, OFL 1.1), which `fetch.py emoji` downloads at a
   pinned version; without it Chrome falls back to Windows' own emoji (doctor.py flags it).
+Fallback on a Mac: CREATIVE_PACK_RENDERER=swift draws with the Swift renderers this replaces (lp2, caption, cta, built
+by build.sh), with the same specs, until the Chrome renderer has run on every skill.
 Other settings: CREATIVE_PACK_CHROME=<chrome executable>, CREATIVE_PACK_NODE_MODULES=<folder with playwright-core>,
 CREATIVE_PACK_EMOJI=<emoji font file> (any system; "none" turns the Windows one off).
 """
@@ -226,9 +228,37 @@ def _need(path, what):
     return os.path.abspath(path)
 
 
+# --- the Mac's Swift fallback -----------------------------------------------------------------------------------------
+def swift_wanted():
+    return kit.MAC and os.environ.get("CREATIVE_PACK_RENDERER", "").strip().lower() == "swift"
+
+
+def _swift(tool, *args):
+    built = subprocess.run(["bash", os.path.join(HERE, "build.sh")], capture_output=True, text=True, encoding="utf-8",
+                           errors="replace")
+    if built.returncode:
+        raise RenderError("build.sh failed: " + built.stderr.strip()[-300:])
+    r = subprocess.run([os.path.join(built.stdout.strip().splitlines()[-1], tool), *args], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    if r.returncode:
+        raise RenderError(f"{tool} (Swift) failed: " + (r.stderr or r.stdout).strip()[-300:])
+
+
+def _spec_file(spec):
+    if isinstance(spec, str):
+        return spec
+    fd, path = tempfile.mkstemp(suffix=".json", prefix="spec-")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(spec, f, ensure_ascii=False)
+    return path
+
+
 # --- the three renderers ----------------------------------------------------------------------------------------------
 def layers(spec):
     """lp2.swift's spec, as a dict or a path to its JSON."""
+    if swift_wanted():
+        _swift("lp2", _spec_file(spec))
+        return len(spec["sections"]) if isinstance(spec, dict) else 0
     if isinstance(spec, str):
         with open(spec, encoding="utf-8") as f:
             spec = json.load(f)
@@ -247,6 +277,9 @@ def layers(spec):
 
 def captions(spec):
     """caption.swift's spec: one full-frame PNG per state, a box with one caption line, spoken words in black."""
+    if swift_wanted():
+        _swift("caption", _spec_file(spec))
+        return len(spec["states"]) if isinstance(spec, dict) else 0
     if isinstance(spec, str):
         with open(spec, encoding="utf-8") as f:
             spec = json.load(f)
@@ -259,6 +292,8 @@ def captions(spec):
 
 def cta(out_dir, icon, name, button, pressed):
     """cta.swift: cta-0.png (the button) and cta-1.png (pressed, blue, with a tap ring), 1080x1920."""
+    if swift_wanted():
+        return _swift("cta", out_dir, icon or "", name, button, pressed)
     icon = _need(icon, "CTA icon") if icon else None
     base = dict(kind="cta", W=1080, H=1920, icon=icon, name=name, button=button, pressed=pressed)
     return _run([dict(base, state=k, out=os.path.join(os.path.abspath(out_dir), f"cta-{k}.png")) for k in (0, 1)])

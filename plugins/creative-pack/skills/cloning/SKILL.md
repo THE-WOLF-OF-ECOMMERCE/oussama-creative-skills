@@ -81,11 +81,13 @@ fixes them one at a time; come back here when the check shows no ❌. `⚠️` a
 
 Then, once per product:
 ```bash
-BIN="$(bash "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/build.sh")"      # compiles the renderers the first time (~1 min)
-"$BIN/lift" product.jpg pack-cutout.png                              # the pack cut out, for the order button
+python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/lift.py" product.jpg pack-cutout.png   # the pack cut out, for the order button
 mkdir -p creatives/src creatives/tx broll out
 ```
-Open `pack-cutout.png` and check the cutout is clean. If the photo has a busy background, ask for a better one.
+Open `pack-cutout.png` and check the cutout is clean. lift.py removes a plain background (white, near-white, one
+colour) on any system and uses Apple Vision first on a Mac. If it refuses (exit 2: the background isn't plain), show
+the student its message: it lists the other ways (Paint on Windows 11, Adobe's free remover, Canva on a paid plan), or
+ask for a photo on a plain background.
 
 Result on disk: `pack-cutout.png`, the empty folders.
 

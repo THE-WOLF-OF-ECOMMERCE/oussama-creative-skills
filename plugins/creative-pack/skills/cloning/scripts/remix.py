@@ -34,9 +34,9 @@ sys.path.insert(0, KIT)
 import kit  # noqa: E402
 kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 import words  # noqa: E402
+import render  # noqa: E402  (the Arabic overlays, headless Chrome: the same on a Mac and on Windows)
 
 SFX = os.path.normpath(os.path.join(HERE, "..", "assets", "sfx"))
-LP2 = None  # set by ensure_lp2(): the compiled renderer from the shared kit
 FPS = 30
 P = lambda p: os.path.expanduser(p)
 
@@ -56,19 +56,11 @@ def lufs(p, ss=None, t=None):
     return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", err)[-1])
 
 
-def ensure_lp2():
-    """Compile the shared Swift renderers if needed (build.sh skips what is up to date) and return lp2's path."""
-    global LP2
-    bin_dir = subprocess.check_output(["bash", os.path.join(KIT, "build.sh")]).decode().strip().splitlines()[-1]
-    LP2 = os.path.join(bin_dir, "lp2")
-
-
 def main(cfg_path):
     cfg = json.load(open(cfg_path, encoding="utf-8"))
     dropped = [k for k in ("blur", "frost", "delogo", "track") if cfg.get(k)]
     if dropped:
         print(f"note: ignoring {', '.join(dropped)}: part A keeps the creator's footage exactly as it is", file=sys.stderr)
-    ensure_lp2()
     keep = cfg.get("keep") or [[0, float(cfg["cut"])]]
     vd, gap = P(cfg["voice_dir"]), float(cfg.get("gap", 0.12))
     cut = sum(b - a for a, b in keep)  # length of part A
@@ -187,7 +179,7 @@ def main(cfg_path):
                                                     align="center", outline="#000000", ow=10, shadow=True)]), ch[0][1], b, 0.06))
     spec = os.path.join(W, "ov.json")
     json.dump({"sections": secs}, open(spec, "w", encoding="utf-8"), ensure_ascii=False)
-    run([LP2, spec])
+    render.layers(spec)
 
     # 3. part B video: every shot graded + a slow push-in/out, joined by short dissolves; a clip shorter than its beat
     #    is slowed down (up to 1.8x) instead of frozen; overlays fade in/out

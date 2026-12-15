@@ -10,7 +10,7 @@ scripts read it in this order: plan.py (planning keys), vo.py (narration), check
 | `name` | `"zakham-s1"` | Flow project folders (`<name>-clips`, and `<name>-stills`) and the default output name |
 | `frames` | `"references"` | Default: each clip drawn from its cast images, with no stills to make first. `"stills"`: each clip starts from `stills/<id>.jpeg` (free vertical images; they need a flow-mcp that knows Flow's December image menu, SKILL.md step 5) |
 | `product_name` | `"زخم"` | The end card's name and the order button |
-| `product_photo` | `"product.jpg"` | Required: the product card and the end card are cut out of it (lift.swift); a reference image for the shots that show the pack |
+| `product_photo` | `"product.jpg"` | Required: the product card and the end card are cut out of it (lift.py: a plain background, or a cutout PNG); a reference image for the shots that show the pack |
 | `quality` | `"360p"` | Ask the student: `360p` or `720p` |
 | `light` | `"warm golden lamp light"` | Repeated in every clip (and still) |
 | `tone` | `"comedy short, warm and family-friendly"` | The clip prompt's style line (`prompts.md`) |

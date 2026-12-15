@@ -27,6 +27,7 @@ import vad  # noqa: E402
 
 sys.path.insert(0, KIT)
 import words  # noqa: E402
+import render  # noqa: E402  (the Arabic overlays, headless Chrome: the same on a Mac and on Windows)
 
 W, H, FPS = 1080, 1920, 30
 D_CLIP, P_CLIP = 0.30, 0.22       # dissolve between clips, pause left between their lines
@@ -161,8 +162,6 @@ def main(pod):
     os.makedirs(work, exist_ok=True)
     col = {**COLORS, **cfg.get("colors", {})}
     grade = cfg.get("grade", GRADE)
-    bin_dir = subprocess.check_output(["bash", os.path.join(KIT, "build.sh")]).decode().strip().splitlines()[-1]
-    LP2, CAP_BIN, CTA_BIN = (os.path.join(bin_dir, x) for x in ("lp2", "caption", "cta"))
 
     # 1. the talk ---------------------------------------------------------------------------------------------------
     caps = {int(k): float(v) for k, v in cfg.get("caps", {}).items()}
@@ -261,10 +260,10 @@ def main(pod):
                              els=[dict(k="icon", name="cart.fill", x=20, y=20, size=160, color=col["pill"])]))
     spec = os.path.join(work, "overlays.json")
     json.dump({"sections": secs}, open(spec, "w", encoding="utf-8"), ensure_ascii=False)
-    run([LP2, spec])
+    render.layers(spec)
     if cta:
-        run([CTA_BIN, work, icon, cta.get("name", cfg.get("product_name", "")), cta.get("button", "اطلب الآن"),
-             cta.get("pressed", "تم الطلب ✓")])
+        render.cta(work, icon, cta.get("name", cfg.get("product_name", "")), cta.get("button", "اطلب الآن"),
+                   cta.get("pressed", "تم الطلب ✓"))
         t_cta = at(cta["from"])
         press = min(t_cta + 1.0, (t_cta + total) / 2)
         ovs.append((os.path.join(work, "cta-0.png"), t_cta, press, 0.25))
@@ -305,7 +304,7 @@ def main(pod):
                 cs[key] = cspec[key]
         cjson = os.path.join(work, "captions.json")
         json.dump(cs, open(cjson, "w", encoding="utf-8"), ensure_ascii=False)
-        run([CAP_BIN, cjson])
+        render.captions(cjson)
         # timeline of states and blanks, snapped to frames
         lines, t = ["ffconcat version 1.0"], 0.0
         def put(path, d):

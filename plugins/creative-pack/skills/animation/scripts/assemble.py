@@ -5,7 +5,7 @@ build_ep2.py, 2026-12-04).
     or push-out that alternates shot by shot; 0.3 s dissolves between shots (picture and sound);
   - the product card: the student's product cut out (lift.swift) on a gradient, its words popping in one by one;
   - the end card: the product, its name, the COD line and the order button (cta.swift), dissolved in;
-  - overlays in Thmanyah (lp2.swift): the audience tag for the whole video, the hook banner, stickers and pills;
+  - overlays in Thmanyah (the edit kit's render.py): the audience tag for the whole video, the hook banner, stickers and pills;
   - sound: the clips' own sound effects under everything, the narrator's lines placed on their shots, the added
     sound effects, and the music bed ducked under the narrator; the whole at -14 LUFS with a peak limiter.
 Then it whisper-checks every narration line in the final video and prints the timeline and the loudness.
@@ -23,6 +23,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import kit  # noqa: E402
 kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 
+import render  # noqa: E402  (the Arabic overlays: headless Chrome, the same on a Mac and on Windows)
+import lift as cutout  # noqa: E402  (the product cut out of its photo)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from anilib import (KIT, P, clip_path, compare, dur, folder, heard, line_path, lines, load_story, lufs, run,
                     speech_span, uses)
@@ -72,15 +74,14 @@ def main(story, first_mix=False):
     os.makedirs(work, exist_ok=True)
     col = {**COLORS, **cfg.get("colors", {})}
     grade = cfg.get("grade", GRADE)
-    bin_dir = subprocess.check_output(["bash", os.path.join(KIT, "build.sh")]).decode().strip().splitlines()[-1]
-    LP2, CTA, LIFT = (os.path.join(bin_dir, x) for x in ("lp2", "cta", "lift"))
     photo = P(cfg["product_photo"]) if cfg.get("product_photo") else None
     cut = os.path.join(work, "product-cutout.png")
     if photo:
         if not os.path.isfile(photo):
             raise SystemExit(f"product photo not found: {photo}")
-        if not fresh(cut, photo):
-            run([LIFT, photo, cut])
+        if not fresh(cut, photo) and cutout.lift(photo, cut) != 0:
+            raise SystemExit("The product photo couldn't be cut out (the reason and the other ways are above). Give "
+                             "\"product_photo\" a photo on a plain background, or a cutout PNG made with one of them.")
 
     secs = []   # lp2 sections, rendered in one call
 
@@ -113,7 +114,7 @@ def main(story, first_mix=False):
                 raise SystemExit(f"{s['id']}: \"use\" ends at {b} s, the clip is {cd:.2f} s")
             segs.append(dict(shot=s, clip=clip, a=a, b=min(b, cd), k=k))
             k += 1
-    run([LP2, _spec(work, secs)])
+    render.layers(_spec(work, secs))
     secs.clear()
 
     for g in segs:
@@ -191,15 +192,15 @@ def main(story, first_mix=False):
                           box=col["pill"], pad=20, radius=34, shadow=True)
                 ovs.append((png(f"card-{s['id']}-pill{j}", [el]), s0 + 0.5 + j * gap, last, 0.15))
     if secs:
-        run([LP2, _spec(work, secs)])
+        render.layers(_spec(work, secs))
     icon = cut if photo else None
     if end.get("button", "اطلب الآن"):
         if not icon:
             icon = os.path.join(work, "cta-icon.png")
-            run([LP2, _spec(work, [dict(out=icon, W=200, H=200, bg="#00000000",
-                                        els=[dict(k="icon", name="cart.fill", x=20, y=20, size=160, color=col["pill"])])])])
-        run([CTA, work, icon, end.get("name", cfg.get("product_name", "")), end.get("button", "اطلب الآن"),
-             end.get("pressed", "تم الطلب ✓")])
+            render.layers(_spec(work, [dict(out=icon, W=200, H=200, bg="#00000000",
+                                            els=[dict(k="icon", name="cart.fill", x=20, y=20, size=160, color=col["pill"])])]))
+        render.cta(work, icon, end.get("name", cfg.get("product_name", "")), end.get("button", "اطلب الآن"),
+                   end.get("pressed", "تم الطلب ✓"))
         t_cta = story_end - D_CARD + 0.4
         press = min(t_cta + 1.0, total - 0.6)
         ovs.append((os.path.join(work, "cta-0.png"), t_cta, press, 0.25))

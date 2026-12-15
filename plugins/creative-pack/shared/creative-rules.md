@@ -20,7 +20,7 @@ This pack makes short paid ads only. An educational ad is a short ad that explai
 | Voices | The student's own voice provider, through `${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/voice.py`: Fish Audio (`FISH_API_KEY`) or ElevenLabs (`ELEVENLABS_API_KEY`); `CREATIVE_PACK_VOICE` picks one. Optional: Gemini TTS, key in `GEMINI_API_KEY` | Instant clones from 20–40 s of one clean speaker. Library voices for narrators. Fish model `s2.1-pro-free`, ElevenLabs `eleven_v4`. Gemini's prebuilt voices are an option for animation narrators, with a style line for the dialect and feeling. |
 | Word timings, voice-line checks | whisper.cpp `whisper-cli`, model `ggml-large-v3-turbo-q5_0` (path in `WHISPER_MODEL`), through `${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/words.py` | `-l ar` for Arabic |
 | Editing, mixing, checks | ffmpeg / ffprobe | 9:16, final −14 LUFS, `+faststart` |
-| Arabic text overlays, cutouts | The Swift renderers in `${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/` (macOS: AppKit, Vision). Build them once with its `build.sh`. | Thmanyah Sans, right to left, exact text |
+| Arabic text overlays, cutouts | `${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/render.py` (headless Chrome, the same on Windows and a Mac) and `lift.py` (the product cut out of its photo: a plain background on any system, Apple Vision first on a Mac) | Thmanyah Sans, right to left, exact text. On a Mac, `CREATIVE_PACK_RENDERER=swift` falls back to the Swift renderers |
 | Sound effects, music | Openverse (Creative Commons), HyperFrames `media-use` | Check each licence before use |
 
 Flow:
