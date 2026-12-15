@@ -471,7 +471,11 @@ def step_voice(a):
             row(s, "bad", "Voice provider", f"CREATIVE_PACK_VOICE asks for {voice.NAMES[chosen]}, but its key isn't set",
                 save(chosen))
         else:
-            row(s, "bad", "Voice provider", f"{voice.NAMES[chosen]}: {line}"[:110], save(chosen) + "   (with a new key)")
+            other = next((q for q in voice.PROVIDERS if q != chosen and voice.key(q) and voice.check(q)[0]), None)
+            fix = (f"your {voice.NAMES[other]} key works: switch to it with "
+                   + py(os.path.join(HERE, "save_key.py"), "use", other) + f"\nor save a new {voice.NAMES[chosen]} key: "
+                   if other else "") + save(chosen)
+            row(s, "bad", "Voice provider", f"{voice.NAMES[chosen]}: {line}"[:110], fix)
         if chosen == "fish":
             try:
                 import fishaudio  # noqa: F401
