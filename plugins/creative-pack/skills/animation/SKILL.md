@@ -28,7 +28,8 @@ voice-over, edit standards, ad structure and compliance. This file only adds wha
 
 - The student wants a cartoon or 3D story ad: «انيميشن», «كرتون», an animated character, couple or family, an "anim story".
 - The product has ingredients or a mechanism the story can explain (energy, sugar, sleep, joints, digestion…).
-- Not for: an expert who explains → `short-podcast`. A creator's video to remix → `cloning`.
+- Not for: an expert who explains → `short-podcast`. A creator's video to remix → `cloning`. A narrator explaining
+  over 3D anatomy, with no character story → `educational-ad`.
 
 ## The rules of this format
 

@@ -17,7 +17,7 @@ This pack makes short paid ads only. An educational ad is a short ad that explai
 | Job | Tool | Defaults |
 |---|---|---|
 | AI images and video clips | Google Flow through the `flow` MCP server (flow-mcp) | Images are free. Video: model "Omni 1.2 Flash", 9:16, 360p, 1 variant, `duration` 6 sent every time (without it Flow keeps the last length it was set to), 1 credit a second at 360p (6 per clip; 720p is 3 a second, by flow-mcp's price table). Model labels change: check the exact name in Flow instead of silently falling back. |
-| Voices | The student's own voice provider, through `${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/voice.py`: Fish Audio or ElevenLabs, linked by API key (`FISH_API_KEY`, `ELEVENLABS_API_KEY`) or through the provider's hosted MCP server (signed in with /mcp); `CREATIVE_PACK_VOICE` picks one. Optional: Gemini TTS, key in `GEMINI_API_KEY` | Instant clones from 20–40 s of one clean speaker. Library voices for narrators. Fish model `s3-pro` (paid) for every ad line; `s3-pro-free` only in the setup test. ElevenLabs `eleven_v4`. Gemini's prebuilt voices are an option for animation narrators, with a style line for the dialect and feeling. |
+| Voices | The student's own voice provider, through `${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/voice.py`: Fish Audio or ElevenLabs, linked by API key (`FISH_API_KEY`, `ELEVENLABS_API_KEY`) or through the provider's hosted MCP server (signed in with /mcp); `CREATIVE_PACK_VOICE` picks one. Gemini TTS, key in `GEMINI_API_KEY` (flow-mcp's `flow_narrate` also reads its own key file): the educational-ad narrator, optional elsewhere | Instant clones from 20–40 s of one clean speaker. Library voices for narrators. Fish model `s3-pro` (paid) for every ad line; `s3-pro-free` only in the setup test. ElevenLabs `eleven_v4`. Gemini's prebuilt voices speak the educational-ad narrator (`flow_narrate`, engine `gemini`) and are an option for animation narrators, with a style line for the dialect and feeling. |
 | Word timings, voice-line checks | whisper.cpp `whisper-cli`, model `ggml-large-v3-turbo-q5_0` (path in `WHISPER_MODEL`), through `${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/words.py` | `-l ar` for Arabic |
 | Editing, mixing, checks | ffmpeg / ffprobe | 9:16, final −14 LUFS, `+faststart` |
 | Arabic text overlays, cutouts | `${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/render.py` (headless Chrome, the same on Windows and a Mac) and `lift.py` (the product cut out of its photo: a plain background on any system, Apple Vision first on a Mac) | Thmanyah Sans, right to left, exact text. On a Mac, `CREATIVE_PACK_RENDERER=swift` falls back to the Swift renderers |
@@ -41,6 +41,7 @@ Flow:
   - A remixed creator: that speaker's own dialect.
   - An animation character telling their own story: the market's dialect. A documentary narrator (only if the
     student chose one): Standard Arabic.
+  - An educational ad's narrator: the market's dialect (simple Gulf Arabic for the Gulf).
 - Address the buyer in the right gender (اطلبي for a women's product).
 - Add harakat where the voice mispronounces a word (وابدَئي). If a word fails in a voice every time, rephrase it (تيأسي → ما تفقدي الأمل) instead of retrying.
 - A dialect sound is fine (Gulf «القوجي» for الغوجي); a different word is not.
@@ -50,7 +51,7 @@ Flow:
 
 Write every ad for a cold viewer who has never heard of the product.
 
-1. **Hook and callout (first 1–2 s).** Open on the viewer's problem. Name the audience out loud and on screen («هذا الكلام لمرضى السكر وأهاليهم»), and keep an audience tag on screen for the whole video.
+1. **Hook and callout (first 1–2 s).** Open on the viewer's problem. Name the audience out loud and on screen («هذا الكلام لمرضى السكر وأهاليهم»), and keep an audience tag on screen for the whole video. Cloning and educational-ad keep the tag optional and off by default: their skills say how to add one.
 2. **Problem.** The pain, kept short.
 3. **Education.** What happens in the body and why. Sell the mechanism, not the product: "the solution is what this blend does", ingredient by ingredient.
 4. **Product.** Name it last: what it is, how to use it, and one value line from the landing page (for example orders per month). The product appears on screen only when it's mentioned, never in hand from the first frame.
@@ -64,7 +65,7 @@ Write every ad for a cold viewer who has never heard of the product.
 
 ## Voice-over
 
-- **Where the voice comes from.** An ad's voice is one of these: the remixed creator's cloned voice, a library voice from the student's voice provider (Fish Audio or ElevenLabs), a Gemini prebuilt voice (optional, when the student has a Gemini key), or the voice Flow generates inside the clip. Use no other cloned voice.
+- **Where the voice comes from.** An ad's voice is one of these: the remixed creator's cloned voice, a library voice from the student's voice provider (Fish Audio or ElevenLabs), a Gemini prebuilt voice (the educational-ad narrator; optional elsewhere, when the student has a Gemini key), or the voice Flow generates inside the clip. Use no other cloned voice.
 - **A paid voice plan.** Ads are commercial use: Fish Audio and ElevenLabs both license it to paid plans only (Fish: a paid plan or API credit; ElevenLabs: Starter or higher). Every ad line uses Fish's paid model `s3-pro`; the free model is for the setup test only. When doctor shows ⚠️ on the voice plan or model, tell the student before making any line.
 - **Voices through an MCP server.** A student linked through the provider's MCP server has no key, so the voice scripts can't make lines: they list them in `voice-jobs.json` and stop with exit 4, printing each line's file, text, voice, model and speed. For each line, call the server's speech tool (Fish: `text_to_speech`, then `get_speech` for a long line) with that text and voice, the model when the tool takes one (never a `-free` model for an ad) and the speed when it takes one, then save it: `python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/voice.py" save "<the audio link>" "<file>"` (add `--speed` when the tool had none). Then run the same script again: it takes the saved lines and checks them with whisper as usual. Before the first line, call the server's balance tool (Fish: `get_credit_balance`) and confirm a paid plan. Never post the audio links: Fish's stay open to anyone who has them.
 - **One voice per video.** When a real speaker opens the video, the rest is in that same speaker's cloned voice. Never add a second "expert" voice, even if it would sound more credible.
@@ -78,7 +79,7 @@ Write every ad for a cold viewer who has never heard of the product.
 ## Edit standards
 
 - 9:16, at 1080×1920 unless the skill says otherwise. Keep one look from start to end: one grade (with light grain) over the whole video, and the same overlay style in every part.
-- No hard jump cuts. Use 0.3 s dissolves between clips. Inside a clip, cut pauses down to about 0.2 s with a dissolve of about 0.16 s.
+- **Transitions are a per-format rule, set by that format's winning ads.** Cloning, short-podcast and animation: no hard jump cuts, 0.3 s dissolves between clips. Educational-ad: hard cuts on the narrator's key word, as its winning ads cut (measured 2026-12-18). Inside a talking clip, cut pauses down to about 0.2 s with a dissolve of about 0.16 s.
 - **Dialogue from AI clips:**
   - Leave no dead air.
   - Switch the audio at a silent point inside each dissolve so lip sync holds.
@@ -86,7 +87,7 @@ Write every ad for a cold viewer who has never heard of the product.
   - Whisper-check the result so no word is lost.
 - Give every shot a slow push-in or push-out, alternating, so the scale matches at each join. Never freeze a frame: slow a short clip down (up to 1.8× slower) instead.
 - Use a different clip for each beat, and never the same clip twice in a video. Make extra b-roll rather than repeat one.
-- Use moving b-roll. Still images with Ken Burns moves and hard cuts were rejected ("everything came out on its own").
+- Use moving b-roll. In a short-podcast ad, still images with Ken Burns moves and hard cuts were rejected ("everything came out on its own"). Educational-ad is the exception, from its own format: 3D stills with a slow camera move, a new one every 2-3 s on the narrator's words, and Omni clips where something must move.
 - Fade overlays in and out. Use one keyword pill per beat. For social proof, use one simple badge that pops in once, with no stacked notifications, counters or sound effects.
 - Keep text clear of TikTok's on-screen buttons and bottom captions area.
 - Hide every competitor's text, logo or product in footage you reuse: blur, delogo, a frosted card, or a cutaway. (Cloning overrides this for the creator's own footage: it stays untouched, and only the other product is cut or covered.)

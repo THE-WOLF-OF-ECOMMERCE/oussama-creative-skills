@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs the pack's three planners end to end on made-up inputs. Offline and free: no Flow, no voice provider, no credits.
+"""Runs the pack's three planners end to end on made-up inputs, and cuts an educational ad's shots to a voice. Offline and free: no Flow, no voice provider, no credits.
 
 It proves that Arabic goes in and comes out unchanged whatever the PC's code page is. CI runs it on Windows, and it
 runs on a Mac too. The planners read the student's Arabic lines, print a report full of Arabic and symbols through a
@@ -123,6 +123,56 @@ def cloning(root):
         note = f.read()
     lost = [s["use"] for s in shots if s["use"] not in note]
     check(not lost, "cloning: the library note keeps every Arabic use line" + (f": lost {lost}" if lost else ""))
+
+
+def educational_ad(root):
+    """build_clips.py cuts a still and a video to the voice, every clip as long as its slot; a too-short video fails."""
+    if not shutil.which("ffmpeg"):
+        print("SKIP  educational-ad: build_clips needs ffmpeg (not installed here)")
+        return
+    d = os.path.join(root, "edu", "v1")
+    os.makedirs(d)
+    ff = lambda *a: subprocess.run(["ffmpeg", "-v", "error", "-y", *a], check=True)
+    ff("-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono", "-t", "2.5", os.path.join(d, "voice.wav"))
+    ff("-f", "lavfi", "-i", "testsrc2=s=720x1280", "-frames:v", "1", os.path.join(d, "لقطة 1.png"))
+    ff("-f", "lavfi", "-i", "testsrc2=s=640x360:r=24:d=1.2", "-pix_fmt", "yuv420p", os.path.join(d, "omni.mp4"))
+    slots = [(0.0, 0.9), (0.9, 1.5), (2.4, 0.4)]   # (at, length); the voice ends at 2.5 s, + a 0.3 s tail
+    shots = {"voice": "voice.wav", "tail": 0.3, "out": "clips", "shots": [
+        {"at": 0.0, "src": "لقطة 1.png", "move": "in"},
+        {"at": 0.9, "src": "omni.mp4", "from": 0.1},         # 1.1 s of video for 1.5 s: 1.36x slower
+        {"at": 2.4, "src": os.path.join(d, "لقطة 1.png"), "move": "down"}]}
+    with open(os.path.join(d, "shots.json"), "w", encoding="utf-8") as f:
+        json.dump(shots, f, ensure_ascii=False)
+    out = run("skills/educational-ad/scripts/build_clips.py", os.path.join("edu", "v1", "shots.json"), cwd=root)
+    clips = json.loads([ln for ln in out.splitlines() if ln.startswith("[")][0])
+    check(len(clips) == 3 and all(os.path.isabs(c) and os.path.isfile(c) for c in clips),
+          "educational-ad: 3 clips, full paths, in the ad's folder")
+    probe = lambda c: subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries",
+                                      "stream=width,height:format=duration", "-of", "json", c], capture_output=True,
+                                     text=True, encoding="utf-8", errors="replace").stdout
+    info = [json.loads(probe(c)) for c in clips]
+    sizes = {(i["streams"][0]["width"], i["streams"][0]["height"]) for i in info}
+    check(sizes == {(1080, 1920)}, f"educational-ad: every clip 1080x1920 ({sizes})")
+    lengths = [round(float(i["format"]["duration"]), 2) for i in info]
+    check(all(abs(n - want) < 0.05 for n, (_, want) in zip(lengths, slots)),
+          f"educational-ad: every clip as long as its slot ({lengths})")
+    shots["shots"][2]["at"] = 2.7                               # the video's slot grows to 1.8 s: too long even 1.6x slower
+    with open(os.path.join(d, "shots-short.json"), "w", encoding="utf-8") as f:
+        json.dump(shots, f, ensure_ascii=False)
+    r = subprocess.run([sys.executable, os.path.join(PACK, "skills", "educational-ad", "scripts", "build_clips.py"),
+                        os.path.join("edu", "v1", "shots-short.json")], cwd=root, env=env(), capture_output=True)
+    said = r.stdout.decode("utf-8", "replace")
+    check(r.returncode == 1 and "❌ shot 2" in said, "educational-ad: a video too short for its slot stops with exit 1")
+    long = "هذه جملة طويلة جدا لا تدخل في سطر واحد أبدا"
+    ff("-f", "lavfi", "-i", "color=c=black:s=1080x1920:d=1", "-pix_fmt", "yuv420p", os.path.join(d, "film.mp4"))
+    with open(os.path.join(d, "captions.json"), "w", encoding="utf-8") as f:
+        json.dump({"film": "film.mp4", "voice": "voice.wav", "phrases": ["هذا اختبار", long], "out": "out.mp4"}, f,
+                  ensure_ascii=False)
+    r = subprocess.run([sys.executable, os.path.join(PACK, "skills", "educational-ad", "scripts", "captions.py"),
+                        os.path.join("edu", "v1", "captions.json")], cwd=root, env=env(), capture_output=True)
+    said = r.stdout.decode("utf-8", "replace")
+    check(r.returncode == 1 and f"❌ «{long}»" in said and "split it" in said,
+          "educational-ad: captions.py refuses a phrase too long for one line, naming it in Arabic")
 
 
 def kit_helpers(root):
@@ -273,7 +323,8 @@ def main():
     print(f"Python {sys.version.split()[0]} on {sys.platform}, stdout {sys.stdout.encoding}, "
           f"files {__import__('locale').getpreferredencoding(False)}; product folder {root}")
     try:
-        for test in (short_podcast, animation, cloning, kit_helpers, voice_choice, voice_mcp, key_store):
+        for test in (short_podcast, animation, cloning, educational_ad, kit_helpers, voice_choice, voice_mcp,
+                     key_store):
             try:
                 test(root)
             except Exception as e:   # one broken planner must not hide the others

@@ -1,6 +1,6 @@
 ---
 name: short-podcast
-description: Make a 40-60 s short-podcast ad. One AI expert avatar talks to the camera in a podcast set, in the market's dialect. It teaches a cold viewer first (a shocking fact, the problem explained scientifically over 3D renders, the solution as ingredients) and only then recommends the product with the student's real proof. Avatar clips and media come from Google Flow (Omni), and the edit runs locally. Use when the student asks for a "short podcast", «بودكاست», «شورت بودكاست», "dir liya short podcast", an expert or educator explaining the product, or a talking-head educational ad. Not for a creator's video (cloning) or an animated story (animation).
+description: Make a 40-60 s short-podcast ad. One AI expert avatar talks to the camera in a podcast set, in the market's dialect. It teaches a cold viewer first (a shocking fact, the problem explained scientifically over 3D renders, the solution as ingredients) and only then recommends the product with the student's real proof. Avatar clips and media come from Google Flow (Omni), and the edit runs locally. Use when the student asks for a "short podcast", «بودكاست», «شورت بودكاست», "dir liya short podcast", an expert or educator explaining the product, or a talking-head educational ad. Not for a creator's video (cloning), an animated story (animation) or a voice-over over 3D anatomy with no avatar (educational-ad).
 ---
 
 # Short podcast: one expert who teaches, then recommends
@@ -26,7 +26,8 @@ voice-over, edit standards, ad structure and compliance. This file only adds wha
 
 - The student wants an educational talking-head ad: "a short podcast", «بودكاست», an expert who explains.
 - The student has a product with clear ingredients or doses that can be explained one by one.
-- Not for: a creator's video to remix in their cloned voice → `cloning`. An animated story → `animation`.
+- Not for: a creator's video to remix in their cloned voice → `cloning`. An animated story → `animation`. A narrator
+  over 3D anatomy, with no avatar and no face → `educational-ad`.
 
 ## The rules of this format
 

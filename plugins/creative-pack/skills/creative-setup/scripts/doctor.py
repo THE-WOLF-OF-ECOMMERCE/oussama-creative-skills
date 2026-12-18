@@ -6,6 +6,8 @@ fix for every ❌. It only looks: it installs nothing, changes nothing, and neve
   python3 doctor.py --step 4           one checklist step only (after fixing it)
   python3 doctor.py --for short-podcast   what that skill needs: short-podcast takes its voices from Flow, so the
                                        voice step shows ➖ there
+  python3 doctor.py --for educational-ad  its narrator is a Gemini voice that flow-mcp speaks: the voice step checks
+                                       the Gemini key, and the voice provider shows ➖
   python3 doctor.py --ci               on a CI runner: the Flow rows show ➖ (there is no Flow there)
 
 The checklist steps:  1 apps · 2 flow-mcp · 3 Flow sign-in · 4 editing tools · 5 fonts · 6 voice · (7 the test:
@@ -447,6 +449,9 @@ def step_voice(a):
     if a.skill == "short-podcast":
         row(s, "skip", "Voice provider", "not needed for short-podcast (its voices come from Flow)")
         return
+    if a.skill == "educational-ad":
+        voice_narrator(s, save, saved)
+        return
     chosen = voice.provider()
     if chosen is None:
         later = [p for p in voice.PROVIDERS if saved(voice.KEYS[p])]
@@ -526,16 +531,41 @@ def step_voice(a):
 
 def voice_gemini(s, save):
     if os.environ.get("GEMINI_API_KEY"):
-        row(s, "ok", "Gemini voices", "GEMINI_API_KEY set (optional extra for animation)")
+        row(s, "ok", "Gemini voices", "GEMINI_API_KEY set (optional for animation; educational-ad's narrator)")
     else:
-        row(s, "skip", "Gemini voices", "optional (animation can offer Gemini's voices too)", save("gemini"))
+        row(s, "skip", "Gemini voices", "optional (animation can offer Gemini's voices; educational-ad needs them)",
+            save("gemini"))
+
+
+FLOW_GEMINI_KEY = os.path.join(os.path.expanduser("~"), ".flow-mcp", "gemini-key")   # flow-mcp's own panel saves it here
+
+
+def voice_narrator(s, save, saved):
+    """educational-ad: the narrator is a Gemini voice spoken by flow-mcp's flow_narrate, which reads GEMINI_API_KEY,
+    else its own key file. Fish Audio and ElevenLabs aren't needed. Only whether a key is there: never its value."""
+    try:
+        with open(FLOW_GEMINI_KEY, encoding="utf-8") as f:
+            in_file = len(f.read().strip()) >= 20
+    except OSError:
+        in_file = False
+    if os.environ.get("GEMINI_API_KEY", "").strip():
+        row(s, "ok", "Gemini voices", "GEMINI_API_KEY set: educational-ad's narrator (flow_narrate)")
+    elif in_file:
+        row(s, "ok", "Gemini voices", "flow-mcp's own Gemini key is saved: educational-ad's narrator (flow_narrate)")
+    elif saved("GEMINI_API_KEY"):
+        row(s, "bad", "Gemini voices", "Gemini key saved, but this window started before it",
+            "Quit Claude Code (and VS Code) completely and open it again.")
+    else:
+        row(s, "bad", "Gemini voices", "educational-ad's narrator is a Gemini voice: no key yet",
+            save("gemini") + "   (a free key from https://aistudio.google.com/apikey)")
+    row(s, "skip", "Voice provider", "not needed for educational-ad (its narrator is a Gemini voice, spoken by flow-mcp)")
 
 
 def main(argv):
     kit.setup()
     ap = argparse.ArgumentParser(description="Check the creative pack's setup.")
     ap.add_argument("--step", type=int, choices=sorted(STEPS))
-    ap.add_argument("--for", dest="skill", choices=["cloning", "short-podcast", "animation"])
+    ap.add_argument("--for", dest="skill", choices=["cloning", "short-podcast", "animation", "educational-ad"])
     ap.add_argument("--ci", action="store_true")
     a = ap.parse_args(argv)
     want = lambda n: a.step in (None, n)

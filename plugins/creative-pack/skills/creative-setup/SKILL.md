@@ -24,7 +24,7 @@ parts that matter are the Tools table, the Flow notes and "Files and keys".
 - A student has just installed the pack: run it before their first ad.
 - Another skill's Step 0 check printed a ❌: it sends the student here.
 - Something stopped working (Flow signed out, a tool missing after an update, a new computer).
-- Not for: making an ad → `cloning`, `short-podcast`, `animation`.
+- Not for: making an ad → `cloning`, `short-podcast`, `animation`, `educational-ad`.
 
 ## Rules for this skill
 
@@ -194,7 +194,9 @@ The Mac keeps Apple's emoji.
 
 #### Item 6. The voice provider · مزوّد الصوت
 First ask which ads the student will make. **Only short-podcast?** It needs no voice provider (Flow makes the voice
-inside each clip): mark item 6 «لا تحتاجه الآن» and go to item 7. Cloning or animation need one.
+inside each clip): mark item 6 «لا تحتاجه الآن» and go to item 7. **Only educational-ad?** Its narrator is a Gemini
+voice that flow-mcp speaks: it needs the free Gemini key (end of this item), not Fish Audio or ElevenLabs. Cloning or
+animation need a provider.
 
 > «الصوت يأتي من حسابك أنت عند واحد من مزوّدين، تختار أنت:
 > - **Fish Audio:** يستنسخ صوت صانع المحتوى، وفيه أصوات عربية كثيرة.
@@ -257,8 +259,9 @@ their own account in the browser, and Claude Code keeps that sign-in.
 
 Both linked? A key is used before MCP. Both keys saved? The last one saved is used; `save_key.py use fish` (or
 `elevenlabs`) switches.
-Optional extra for animation: Google's Gemini voices, with a free key from https://aistudio.google.com/apikey and
-`save_key.py gemini`. Offer it, never push it.
+Google's Gemini voices, with a free key from https://aistudio.google.com/apikey and `save_key.py gemini`: needed for
+educational-ad (its narrator), an optional extra for animation. Offer it, never push it, unless the student will make
+educational ads.
 
 ### 3. The test, and done
 
@@ -283,7 +286,7 @@ Then close with the whole list ticked and one recommendation:
 
 Pick the skill from what the student said they want: a creator's video they have permission to clone → `cloning`;
 an expert explaining the product → `short-podcast` (also the one to start with when they have no voice key); a 3D
-story → `animation`. Not sure → `short-podcast`.
+story → `animation`; a narrator explaining the problem over 3D anatomy → `educational-ad`. Not sure → `short-podcast`.
 
 ## Output
 

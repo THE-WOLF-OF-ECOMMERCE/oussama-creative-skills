@@ -119,6 +119,37 @@ jobs:
         run: python3 plugins/creative-pack/skills/creative-setup/scripts/smoke_test.py --dir "${{ runner.temp }}/setup-test"
         env:
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+      - name: Node.js 22 (flow-mcp needs 22 or newer)
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: flow-mcp as students install it (pinned; its flow_assemble makes the educational-ad film)
+        shell: bash
+        run: |
+          git init -q "$RUNNER_TEMP/flow-mcp"
+          cd "$RUNNER_TEMP/flow-mcp"
+          git fetch -q --depth 1 https://github.com/GTAI-1/flow-mcp 58487db53ee293a149576dde4392dfa746d59a00
+          git checkout -q FETCH_HEAD
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: The voice files of the run whose AAC encode stalled (2026-12-15; GitHub keeps them until 2026-12-22)
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: smoke-work-Windows
+          run-id: 49649402498
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/stalled-run
+      - name: educational-ad edit (flow-mcp's flow_assemble with its own AAC encode, then captions.py), on the smoke test's voice and the stalled one
+        timeout-minutes: 15
+        run: python3 tests/edu_pipeline_test.py --keep "${{ runner.temp }}/edu-test" --flow-mcp "${{ runner.temp }}/flow-mcp" "${{ runner.temp }}/setup-test/work/voice.mp3" "${{ runner.temp }}/stalled-run/voice-14.wav"
+      - name: Keep the educational-ad test's files when it fails
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: edu-test-${{ runner.os }}
+          path: ${{ runner.temp }}/edu-test
+          retention-days: 7
       - name: Keep the smoke test's work files when it fails (to replay a stall locally)
         if: failure()
         uses: actions/upload-artifact@v7
