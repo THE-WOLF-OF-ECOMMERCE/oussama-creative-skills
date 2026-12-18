@@ -1,0 +1,163 @@
+{
+ "version": 1,
+ "date": "2026-12-18",
+ "product": {
+  "photo": "product/product.png",
+  "name": "زخم",
+  "brand": "تجربة",
+  "what": "مشروب طاقة طبيعي (منتج مختلَق للاختبار)",
+  "problem": "التعب والخمول بعد الظهر",
+  "ingredients": [
+   "جنسنغ",
+   "قهوة خضراء"
+  ],
+  "claims": [
+   "طاقة بدون رجفة"
+  ],
+  "disclaimer": "",
+  "notes": "منتج مختلَق للاختبار فقط"
+ },
+ "intake": {
+  "market": "SA",
+  "dialect": "سعودية خليجية",
+  "price_offer": "",
+  "proof": "",
+  "questions": [
+   {
+    "q": "كم ملغ كافيين في العلبة؟",
+    "a": ""
+   },
+   {
+    "q": "المنتج للرجال أو للنساء؟",
+    "a": "للاثنين"
+   }
+  ]
+ },
+ "searches": [
+  {
+   "where": "meta",
+   "country": "SA",
+   "query": "مشروب طاقة",
+   "url": "https://www.facebook.com/ads/library/?country=SA&q=test",
+   "results": 12,
+   "date": "2026-12-18"
+  },
+  {
+   "where": "tiktok",
+   "country": "US",
+   "query": "energy drink",
+   "url": "https://ads.tiktok.com/business/creativecenter/inspiration/topads/pc/en?region=US",
+   "results": 20,
+   "date": "2026-12-18"
+  }
+ ],
+ "ads": [
+  {
+   "id": "sa-01",
+   "where": "meta",
+   "country": "SA",
+   "advertiser": "متجر تجربة",
+   "url": "https://www.facebook.com/ads/library/?id=1",
+   "started": "2026-10-01",
+   "versions": 3,
+   "format": "ugc",
+   "hook": "«تعبان كل يوم الساعة ثلاث؟»",
+   "angle": "تعب بعد الظهر",
+   "offer": "حبتين بسعر حبة",
+   "why": "شغّال من شهرين وبثلاث نسخ",
+   "same_product": true,
+   "shot": "shots/sa-01.jpg"
+  },
+  {
+   "id": "us-01",
+   "where": "tiktok",
+   "country": "US",
+   "advertiser": "Test Brand",
+   "url": "https://ads.tiktok.com/x",
+   "started": "",
+   "versions": 1,
+   "format": "podcast",
+   "hook": "\"Why you crash at 3 pm\"",
+   "angle": "the afternoon crash",
+   "why": "Top 5% CTR",
+   "metrics": "Top 5% CTR"
+  }
+ ],
+ "markets": [
+  {
+   "region": "US",
+   "summary": "تعب ما بعد الظهر هو الزاوية الأولى.",
+   "personas": [
+    "موظف مكتب"
+   ],
+   "angles": [
+    "the 3 pm crash"
+   ],
+   "problem_words": [
+    "afternoon slump"
+   ],
+   "ads": [
+    "us-01"
+   ]
+  }
+ ],
+ "angles": [
+  {
+   "name": "تعب الساعة ثلاث",
+   "for": "موظفين",
+   "why": "شغّال في السوقين",
+   "evidence": [
+    "sa-01",
+    "us-01"
+   ]
+  }
+ ],
+ "personas": [
+  {
+   "name": "الموظف",
+   "who": "30-45 سنة",
+   "pain": "يطيح بعد الغدا",
+   "words": "«أحس إني بنام على المكتب»"
+  }
+ ],
+ "studies": [
+  {
+   "ingredient": "جنسنغ",
+   "pmid": "90000001",
+   "title": "TEST",
+   "journal": "Test journal",
+   "year": "2026",
+   "type": "meta-analysis",
+   "link": "https://pubmed.ncbi.nlm.nih.gov/90000001/",
+   "card": "studies/90000001.png",
+   "quote": "Ginseng reduced tiredness scores compared with placebo",
+   "result_ar": "نتيجة مختلَقة للاختبار",
+   "strength": "اختبار",
+   "use": "yes",
+   "note": "اختبار"
+  }
+ ],
+ "best_fact": {
+  "ingredient": "جنسنغ",
+  "fact": "معلومة مختلَقة للاختبار",
+  "study": "90000001",
+  "why": "اختبار"
+ },
+ "media": [
+  {
+   "id": "m01",
+   "from_ad": "sa-01",
+   "kind": "problem",
+   "raw": "media/raw/sa-01.mp4",
+   "reuse": "media/reuse/m01.mp4",
+   "use": "لقطة التعب في البداية",
+   "removed": "قصّ شعار المتجر أعلى اليمين، وتمويه السعر"
+  }
+ ],
+ "warnings": [
+  "منتج مختلَق للاختبار"
+ ],
+ "summary": [
+  "اختبار: كل ما هنا مختلَق"
+ ]
+}

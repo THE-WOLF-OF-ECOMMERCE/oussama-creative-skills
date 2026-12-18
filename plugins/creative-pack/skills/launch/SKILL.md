@@ -1,0 +1,192 @@
+---
+name: launch
+description: Launch a product from one photo - the orchestrator. Before anything is made it researches: the student's GCC market first, in Meta Ad Library and TikTok Creative Center through Claude in Chrome (plus the student's spy tool), then the bigger markets (US, UK, EU), real PubMed studies on the ingredients with an image of each abstract, and competitor footage transformed for reuse; then an Arabic report the student approves. Later phases add the product brief, proposals, a credit budget, production with the pack's other skills and iterations on winners. Health and cosmetic products, GCC, Facebook and TikTok. Use when the student sends one product photo and wants ads, or says "launch", "research this product", «لانش», «أطلق المنتج», «ابحث لي عن المنتج», «وش يشتغل في السوق», «حلّل المنافسين». Not for one video in a format already chosen: use that format's skill.
+---
+
+# Launch: one product photo → research → report → (brief, proposals, production, iterations)
+
+The student gives one product photo. Before a single credit is spent, launch finds out who already sells this kind
+of product in the student's market, which ads have run for months, which angles and hooks they use, what the bigger
+markets say about the problem, and which ingredient has a real study behind it. Then it shows the student one
+report, in Arabic, to approve. It calls the pack's other skills for production; it never replaces them.
+
+```
+0. SETUP      doctor.py --for launch: the spy tool, Claude in Chrome
+1. INTAKE     the photo → research.py init → the product read from the photo → 5 questions (3 always, 2 for it)
+2. RESEARCH   local market (Ad Library, Creative Center, spy tool) → bigger markets → studies → footage to reuse
+3. REPORT     report.py build → the student reads it and approves             ← STOP: nothing is made before this
+4-9           brief · proposals · credit budget · production with 3 hooks · delivery · /launch iterate   (coming)
+```
+
+**Built so far: steps 0-3 (phase 1).** Steps 4-9 are being built in phases 2-4. After the student approves the
+report, say the next steps aren't ready yet and point to the skill that fits the approved angle (`cloning`,
+`short-podcast`, `animation`, `educational-ad`), with the report in hand.
+
+**Shared rules first:** read `${CLAUDE_PLUGIN_ROOT}/shared/creative-rules.md` before step 1. It covers tools,
+dialect, voice-over, ad structure, real proof and compliance. This file adds research. Two of its rules matter most
+here: never invent a study, a number or a review, and never work around a bot check.
+
+## When to use
+
+- The student has a product (one photo) and wants ads, but no angle, no script and no format yet.
+- The student asks what is working for this product, or in their market, before making anything.
+- Not for: one video in a format the student already chose → that format's skill directly. Setup → `creative-setup`.
+
+## Required inputs
+
+| Input | Needed | Notes |
+|---|---|---|
+| Product photo | Required | One clear photo (the pack, or a page of the landing page). Any format: `init` makes a PNG copy |
+| Market | Required, question 1 | A GCC country: Saudi Arabia, UAE, Kuwait, Qatar, Oman, Bahrain. Sets the research country and the dialect |
+| Price and offer | Asked, question 2 | Price, packs, free delivery, COD. Not given → the report says «لم يُذكر» |
+| Social proof | Asked, question 3 | Orders per month, reviews, screenshots: only what the student gives |
+| 2 questions for this product | Asked, optional | Chosen from the photo: `references/intake.md` |
+
+The five questions go in one message, in simple Arabic (`references/intake.md`). The student may skip the last two.
+Don't wait for the price or the proof to start the research: the report shows what is missing.
+
+## Process
+
+### 0. Check the setup
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/creative-setup/scripts/doctor.py" --for launch
+```
+
+A ❌ stops here: send the student to `/creative-pack:creative-setup`. Then look for the Chrome tools: load them in one
+ToolSearch call (the `chrome-browser` skill's list) and call `tabs_context_mcp`. No Chrome tools in this session →
+tell the student in one line: «اكتب /chrome وفعّله، ثم افتح محادثة جديدة» (VS Code: `/chrome` → "Enabled by default";
+or `@browser` in the message). Steps 1, 2.4 and 3 work without Chrome; 2.2, 2.3 and 2.5 don't. Never replace Chrome
+with a headless scraper: Creative Center and PubMed block headless Chrome, and getting around a block is working
+around a bot check. Research reads pages the way the student would, in their own browser.
+
+The spy tool: `doctor.py` shows it. "Not asked yet" → ask once, «عندك أداة تجسس على الإعلانات، مثل Minea أو
+WinningHunter؟», and save the answer: `research.py spy <minea|winninghunter|name|none>`.
+
+### 1. Intake
+
+In the student's project folder:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/research.py" init "<the photo>"
+```
+
+It makes `launch/` (`research.json`, `product/`, `shots/`, `studies/`, `media/raw/`, `media/reuse/`,
+`media/sheets/`), copies the photo (the original stays where it is) and adds a PNG copy. Look at the photo and fill
+`product` in `launch/research.json`: name, brand, what it is, the problem it solves, the ingredients and the claims
+exactly as printed, the disclaimer if one shows. Read the pack's notes on this product if
+`${CLAUDE_PLUGIN_ROOT}/skills/*/references/products/` has them. Then ask the 5 questions and fill `intake`.
+
+### 2. Research
+
+The cap, for every product: **at most 10 searches and 40 ads, all markets together**. Plan them before the first
+search (`references/research-playbook.md`: about 6 searches and 25 ads at home, 4 and 15 abroad). Every search goes
+into `searches`, every ad kept into `ads` (`references/research-json.md` has every field). `research.py status` counts
+them.
+
+**2.1 The product.** Already read from the photo in step 1. Add what the research shows it really is (a fibre drink,
+a cream, an oil), in plain words.
+
+**2.2 The local market first.** In the student's country, in their own Chrome, in a new tab:
+- Meta Ad Library: no sign-in. The country, "All ads", active ads, one keyword search at a time, Arabic first.
+- TikTok Creative Center, Top Ads: Saudi Arabia and the UAE only (for the other GCC countries use the nearest of the
+  two, and say so). The student must be signed in to TikTok For Business, or it shows 4 ads.
+- The spy tool, when the student has one: its own filters for the country.
+
+For each ad worth keeping: the advertiser, the link, the date it started, how many versions, the format, the hook
+(the first words and the first picture), the angle, the offer, and why it seems to work. Running 30 days or more, or
+several versions, is the best sign that it sells. `same_product: true` when it is the student's product or the same
+kind. Its picture: `media.py fetch` the ad's own image, or `media.py frame` a frame of its saved video, into
+`shots/<id>.jpg`. Read only what the page shows: no spend for GCC ads in the Ad Library, no number you can't see.
+
+**2.3 The bigger markets.** US, UK and the EU by default (propose another when it is clearly ahead for this product,
+and say why). Same tools, same cap. What to take from them: the creative types that run longest, who the buyer is
+(personas), the angles, and the words people use for the problem. One `markets` entry per region.
+
+**2.4 Studies.** For each ingredient on the label, and the problem:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/studies.py" search "<ingredient> <problem in English>" [--strong]
+python3 "${CLAUDE_SKILL_DIR}/scripts/studies.py" show <PMID>
+python3 "${CLAUDE_SKILL_DIR}/scripts/studies.py" card <PMID> launch/studies/<PMID>.png --mark "<the result sentence>"
+```
+
+Read every abstract with `show` before you write a word about it. Humans before animals; meta-analyses and
+randomised trials first. `card` draws the abstract from PubMed's own record with the result sentence in yellow
+(PubMed blocks headless Chrome, so this isn't a screenshot of its page). `--mark` copies the words exactly; a ⚠️ means
+they aren't in the abstract. In `studies`: `quote` is the exact English sentence, `result_ar` says it in simple
+Arabic with only the abstract's own numbers, `use` is `yes`, `careful` or `no`, and `note` says why. Keep the
+studies that go against the ingredient too: the student decides with the whole picture. Then `best_fact`: the
+ingredient and the fact that add the most perceived value, with its PMID and why.
+
+**2.5 Footage to reuse.** Reuse is the default: it saves Flow credits. Save what is useful: hooks to adapt, clips of
+the problem, footage of the same product.
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/media.py" fetch "<the ad's video link>" launch/media/raw/<id>.mp4
+python3 "${CLAUDE_SKILL_DIR}/scripts/media.py" sheet launch/media/raw/<id>.mp4 launch/media/sheets/<id>-sheet.jpg
+python3 "${CLAUDE_SKILL_DIR}/scripts/media.py" reuse launch/media/raw/<id>.mp4 launch/media/reuse/<id>.mp4 \
+    --from 2.0 --to 5.5 --keep 0.05,0.12,0.9,0.7 --cover 0.6,0.02,0.35,0.08
+```
+
+The link is the video's own file link, read from the ad in Chrome (the `src` of its video). Look at the sheet and
+find every logo, brand name, @handle, watermark, phone number, price and line of their text; `--keep` crops them out,
+`--cover` blurs the ones inside the kept part. Every copy is cropped, sped up and regraded, with no sound by default.
+Never use their voice or their music. In `media`, `removed` says what was taken out and how. The report shows the
+student one line: «اللقطات المأخوذة من إعلانات منافسين قد يُرفض الإعلان بسببها. إذا رُفض، نعيد صنع اللقطة في Flow.»
+
+### 3. The report, and the stop
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/report.py" build --online --png
+```
+
+It checks `research.json` first (the cap, every link, every study's card, every quote against its abstract on
+PubMed, every reused clip) and writes nothing while a ❌ is left. Then `launch/report.html` (opens in any browser and
+plays the clips) and `launch/report.png` (the whole page as one picture). Fill `summary` (4-6 lines: what sells, the
+best angle, the best fact, what's missing) and `warnings` (a claim the label can't support, a study that goes
+against an ingredient, anything the student must decide) before building.
+
+Send the student the path and the summary, and stop:
+> «التقرير جاهز: `launch/report.html`. اقرأه، وإذا وافقت عليه نكمل. ما نصنع أي فيديو قبل موافقتك.»
+
+## Output
+
+- `launch/research.json`: everything found, the one source for later phases.
+- `launch/report.html` and `launch/report.png`: the report in Arabic, right to left.
+- `launch/shots/`, `launch/studies/`, `launch/media/reuse/`: ad pictures, abstract cards, reusable clips.
+
+## Quality checklist
+
+- [ ] The 5 questions were asked in one message; skipped answers show as «لم يُذكر» / «لم يُجب»
+- [ ] Local market first; at most 10 searches and 40 ads; every ad has its link and start date
+- [ ] Every study was read with `show`; every number in the report is in its abstract; `report.py build --online`
+      found every quote
+- [ ] Studies against an ingredient are in the report, marked `no`
+- [ ] Every reused clip: logos, names, handles, prices and their text gone, cropped, sped up, regraded, no voice
+- [ ] Claims the label doesn't carry (an ingredient that isn't on it) are in `warnings`
+- [ ] No Flow credits spent; the student approved the report before anything was produced
+
+## References
+
+| File | What it holds |
+|---|---|
+| `references/intake.md` | The 5 questions in Arabic, and how to choose the 2 for each product |
+| `references/research-playbook.md` | Ad Library, Creative Center and spy-tool searches: links, filters, limits, signs of a winner, the cap |
+| `references/research-json.md` | Every field of `research.json` |
+
+## Gotchas
+
+- **Headless Chrome is blocked** by PubMed (403), Europe PMC (a "verify you are human" page) and TikTok Creative
+  Center (checked 2026-12-18). Studies come from PubMed's programming interface (`studies.py`); ads are read in the
+  student's Chrome. A sign-in page or a CAPTCHA in Chrome: the student handles it; never get around it.
+- **Creative Center regions:** only Saudi Arabia and the UAE in the GCC (checked 2026-12-18), and only ads their
+  advertisers allowed. Signed out it shows 4 ads.
+- **The Ad Library shows no spend or reach for GCC ads.** "Started running on" and "multiple versions" are the
+  signals. Its API covers only EU and UK ads (and needs ID verification): not used.
+- **Ad file links expire** after a while: fetch a video right after reading its ad. A link that fails: open the ad
+  again and copy a fresh one.
+- **An ingredient the ads want but the label lacks** (real case: berberine and «السكر الأمثل», 2026-12-18): the report
+  flags it, and no ad leads with it until it is on the pack and the landing page.
+- **The study's dose is not the product's dose.** Say what the study gave (20-40 g a day…), and never say the
+  product itself was tested.

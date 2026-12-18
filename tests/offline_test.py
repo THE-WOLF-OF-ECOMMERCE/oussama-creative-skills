@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs the pack's three planners end to end on made-up inputs, and cuts an educational ad's shots to a voice. Offline and free: no Flow, no voice provider, no credits.
+"""Runs the pack's three planners end to end on made-up inputs, cuts an educational ad's shots to a voice, and builds a launch research report from made-up research. Offline and free: no Flow, no voice provider, no credits.
 
 It proves that Arabic goes in and comes out unchanged whatever the PC's code page is. CI runs it on Windows, and it
 runs on a Mac too. The planners read the student's Arabic lines, print a report full of Arabic and symbols through a
@@ -175,6 +175,82 @@ def educational_ad(root):
           "educational-ad: captions.py refuses a phrase too long for one line, naming it in Arabic")
 
 
+def launch(root):
+    """launch: PubMed's answers parsed (saved, made up), the abstract card, the research folder, a transformed reuse
+    clip, and the Arabic report from a made-up research.json (the cap enforced). The picture of the report only where
+    the renderer's Chrome is set up (CI's earlier step does it)."""
+    scripts = os.path.join(PACK, "skills", "launch", "scripts")
+    sys.path.insert(0, scripts)
+    import studies
+    fx = os.path.join(FIX, "launch")
+    with open(os.path.join(fx, "pubmed-esearch.json"), encoding="utf-8") as f:
+        check(studies.parse_search(f.read()) == ["90000001", "90000002"], "launch/studies: search ids")
+    with open(os.path.join(fx, "pubmed-esummary.json"), encoding="utf-8") as f:
+        rows = studies.parse_summary(f.read())
+    check([(r["year"], r["type"]) for r in rows] == [("2026", "meta-analysis"), ("2019", "RCT")],
+          "launch/studies: year and type (an untagged meta-analysis read from its title)")
+    with open(os.path.join(fx, "pubmed-efetch.xml"), encoding="utf-8") as f:
+        d = studies.parse_abstract(f.read())
+    check(d["doi"] == "10.0000/test.1" and len(d["sections"]) == 3 and d["sections"][1][1].startswith("Eight trials (612"),
+          "launch/studies: the abstract's sections, inline tags flattened, the DOI")
+    page, found = studies.card_html(d, ["Ginseng reduced tiredness scores compared with placebo", "not in it"])
+    check(found == [True, False] and "<mark>Ginseng reduced tiredness\nscores" not in page and page.count("<mark>") == 1
+          and "&amp; it is not" in page, "launch/studies: the card marks the quote, says what it can't find, escapes text")
+
+    proj = os.path.join(root, "launch test")
+    os.makedirs(proj)
+    ff = lambda *a: subprocess.run(["ffmpeg", "-v", "error", "-y", *a], check=True)
+    photo = os.path.join(proj, "صورة المنتج.jpg")
+    ff("-f", "lavfi", "-i", "testsrc2=s=600x800", "-frames:v", "1", photo)
+    run("skills/launch/scripts/research.py", "init", photo, cwd=proj)
+    lf = os.path.join(proj, "launch")
+    check(os.path.isfile(os.path.join(lf, "research.json")) and os.path.isfile(os.path.join(lf, "product", "product.png"))
+          and os.path.isfile(photo), "launch/research: init made the folder and a PNG copy, the photo stays")
+
+    raw = os.path.join(lf, "media", "raw", "sa-01.mp4")
+    ff("-f", "lavfi", "-i", "testsrc2=s=720x1280:r=30:d=4", "-f", "lavfi", "-i", "sine=f=300:d=4", "-c:v", "libx264",
+       "-pix_fmt", "yuv420p", *kit.AAC, "-shortest", raw)
+    reuse = os.path.join(lf, "media", "reuse", "m01.mp4")
+    out = run("skills/launch/scripts/media.py", "reuse", raw, reuse, "--from", "0.5", "--to", "3.5", "--keep",
+              "0,0,1,1", "--cover", "0.7,0.02,0.25,0.08", cwd=proj)
+    info = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height", "-of", "json",
+                           reuse], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
+    streams = json.loads(info)["streams"]
+    check([(x["codec_type"], x.get("width"), x.get("height")) for x in streams] == [("video", 1080, 1920)]
+          and "kept 0.03,0.03,0.94,0.94" in out, "launch/media: reuse is 1080x1920, cropped at least 6%, no sound")
+    run("skills/launch/scripts/media.py", "frame", raw, os.path.join(lf, "shots", "sa-01.jpg"), cwd=proj)
+
+    shutil.copy(os.path.join(fx, "research.json"), os.path.join(lf, "research.json"))
+    shutil.copy(os.path.join(lf, "product", "product.png"), os.path.join(lf, "studies", "90000001.png"))
+    run("skills/launch/scripts/report.py", "build", cwd=proj)
+    with open(os.path.join(lf, "report.html"), encoding="utf-8") as f:
+        page = f.read()
+    report = sys.modules.get("report") or __import__("report")
+    want = ["زخم", "«تعبان كل يوم الساعة ثلاث؟»", report.REUSE_WARNING, "شغّال من 78 يوم", "قصّ شعار المتجر"]
+    lost = [w for w in want if w not in page]
+    check('dir="rtl"' in page and not lost, "launch/report: Arabic RTL page, every Arabic line exact"
+          + (f": lost {lost}" if lost else ""))
+    check(os.path.isfile(os.path.join(lf, "media", "sheets", "m01.jpg")), "launch/report: a poster for the reused clip")
+
+    big = load(os.path.join(lf, "research.json"))
+    big["searches"] = big["searches"] * 6
+    with open(os.path.join(lf, "research.json"), "w", encoding="utf-8") as f:
+        json.dump(big, f, ensure_ascii=False)
+    r = subprocess.run([sys.executable, os.path.join(scripts, "report.py"), "check"], cwd=proj, env=env(),
+                       capture_output=True)
+    said = r.stdout.decode("utf-8", "replace")
+    check(r.returncode == 1 and "❌ 12 searches: the cap is 10" in said, "launch/report: more than 10 searches stops it")
+
+    sys.path.insert(0, os.path.join(PACK, "shared", "edit-kit"))
+    import render
+    if render.find_playwright():
+        shutil.copy(os.path.join(fx, "research.json"), os.path.join(lf, "research.json"))
+        run("skills/launch/scripts/report.py", "build", "--png", cwd=proj)
+        check(os.path.getsize(os.path.join(lf, "report.png")) > 20000, "launch/report: the whole page as a picture")
+    else:
+        print("SKIP  launch/report: no playwright-core here (render.py setup), no picture")
+
+
 def kit_helpers(root):
     p = os.path.join(root, "it's here.png")
     c = kit.concat_path(p)
@@ -316,6 +392,26 @@ def key_store(root):
         os.environ.pop("CREATIVE_PACK_KEYS_HOME", None)
 
 
+def launch_spy(root):
+    """The spy-tool answer, saved in save_key's store like the voice choice, and put back as it was."""
+    if not kit.WINDOWS:
+        os.environ["CREATIVE_PACK_KEYS_HOME"] = root
+    sys.path.insert(0, os.path.join(PACK, "skills", "creative-setup", "scripts"))
+    import importlib
+    import save_key
+    importlib.reload(save_key)
+    import launchlib
+    before = save_key.saved_value(launchlib.SPY_VAR)
+    try:
+        launchlib.set_spy("Minea")
+        check(launchlib.spy() == "minea" and "minea.com" in launchlib.spy_label("minea"), "launch: the spy tool is saved")
+        launchlib.set_spy("none")
+        check("Meta Ad Library" in launchlib.spy_label(launchlib.spy()), "launch: no spy tool → Ad Library and Creative Center")
+    finally:
+        save_key.set_var(launchlib.SPY_VAR, before)
+        os.environ.pop("CREATIVE_PACK_KEYS_HOME", None)
+
+
 def main():
     base = tempfile.mkdtemp()
     root = os.path.join(base, "منتج تجربة")
@@ -323,8 +419,8 @@ def main():
     print(f"Python {sys.version.split()[0]} on {sys.platform}, stdout {sys.stdout.encoding}, "
           f"files {__import__('locale').getpreferredencoding(False)}; product folder {root}")
     try:
-        for test in (short_podcast, animation, cloning, educational_ad, kit_helpers, voice_choice, voice_mcp,
-                     key_store):
+        for test in (short_podcast, animation, cloning, educational_ad, launch, kit_helpers, voice_choice, voice_mcp,
+                     key_store, launch_spy):
             try:
                 test(root)
             except Exception as e:   # one broken planner must not hide the others

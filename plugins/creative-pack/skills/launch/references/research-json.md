@@ -1,0 +1,63 @@
+# research.json: every field
+
+`research.py init` writes the empty file; you fill it as you go; `report.py check` says what is wrong. File paths are
+relative to the `launch/` folder (`studies/42571068.png`). Text the student reads is in simple Arabic; quotes from
+studies stay in English, exactly as in the abstract.
+
+```json
+{
+  "version": 1,
+  "date": "2026-12-18",
+  "product": {
+    "photo": "product/product.png",
+    "name": "", "brand": "",
+    "what": "what it is, in plain words",
+    "problem": "the problem it solves, as the buyer feels it",
+    "ingredients": ["as printed"], "claims": ["as printed"],
+    "disclaimer": "the disclaimer, if the photo or the landing page shows one",
+    "notes": "anything the photo shows that matters (a missing ingredient, made in…)"
+  },
+  "intake": {
+    "market": "SA", "dialect": "سعودية خليجية",
+    "price_offer": "", "proof": "only what the student gave, and where it came from",
+    "questions": [{"q": "question 4", "a": ""}, {"q": "question 5", "a": ""}]
+  },
+  "searches": [
+    {"where": "meta | tiktok | spy", "country": "SA", "query": "", "url": "", "results": 0, "date": "2026-12-18"}
+  ],
+  "ads": [
+    {"id": "sa-01", "where": "meta | tiktok | spy", "country": "SA", "advertiser": "", "url": "",
+     "started": "2026-10-01", "versions": 1,
+     "format": "ugc | podcast | animation | educational | doctor | testimonial | static | slideshow | other",
+     "hook": "", "angle": "", "offer": "", "why": "", "metrics": "only numbers the page shows",
+     "same_product": false, "shot": "shots/sa-01.jpg"}
+  ],
+  "markets": [
+    {"region": "US", "name": "أمريكا", "summary": "", "personas": [""], "angles": [""], "problem_words": [""],
+     "ads": ["us-01"]}
+  ],
+  "angles": [{"name": "", "for": "who", "why": "", "evidence": ["sa-01", "42571068"]}],
+  "personas": [{"name": "", "who": "", "pain": "", "words": "how they say it"}],
+  "studies": [
+    {"ingredient": "", "pmid": "", "title": "", "journal": "", "year": "", "type": "meta-analysis | RCT | …",
+     "link": "https://pubmed.ncbi.nlm.nih.gov/<pmid>/", "card": "studies/<pmid>.png",
+     "quote": "the exact sentence of the result, in English",
+     "result_ar": "the result in simple Arabic, with only the abstract's own numbers",
+     "strength": "", "use": "yes | careful | no", "note": "why, and what not to say"}
+  ],
+  "best_fact": {"ingredient": "", "fact": "", "study": "<pmid>", "why": ""},
+  "media": [
+    {"id": "m01", "from_ad": "sa-01", "kind": "hook | problem | product | broll",
+     "raw": "media/raw/sa-01.mp4", "reuse": "media/reuse/m01.mp4",
+     "use": "where it could go in our ad", "removed": "what was cropped or blurred, and how"}
+  ],
+  "warnings": ["what the student must know or decide"],
+  "summary": ["4-6 lines: what sells, the best angle, the best fact, what is missing"]
+}
+```
+
+- `ads[].started` is the Ad Library's "Started running on" date (YYYY-MM-DD). The report counts the days from
+  `date` and marks 30 or more.
+- `markets[].ads` and `media[].from_ad` name ads by `id`. `best_fact.study` names one of the `studies`.
+- The report shows an empty section as missing, never as zero: no ads yet means "not researched yet".
+- Phase 2 builds the product brief from this file: keep it complete and true, not short.
