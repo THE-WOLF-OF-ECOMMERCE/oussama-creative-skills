@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "deny": [
+      "mcp__claude_ai_COD_FOUNDERS__*",
+      "mcp__COD_FOUNDERS__*"
+    ]
+  }
+}
