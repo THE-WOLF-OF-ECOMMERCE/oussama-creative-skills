@@ -69,6 +69,26 @@
    "shot": "shots/sa-01.jpg"
   },
   {
+   "id": "sa-02",
+   "where": "meta",
+   "country": "SA",
+   "advertiser": "صفحة الطالب (تجربة)",
+   "url": "https://www.facebook.com/ads/library/?id=2",
+   "started": "2026-11-20",
+   "versions": 1,
+   "format": "ugc",
+   "hook": "«خلاص ودّع التعب»",
+   "angle": "طاقة طول اليوم",
+   "why": "إعلان الطالب نفسه",
+   "own": true,
+   "unsupported": [
+    {
+     "claim": "«يعالج التعب المزمن»",
+     "why": "العبوة وصفحة البيع تقول «طاقة بدون رجفة» فقط، ما فيها علاج"
+    }
+   ]
+  },
+  {
    "id": "us-01",
    "where": "tiktok",
    "country": "US",

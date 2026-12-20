@@ -30,7 +30,8 @@ studies stay in English, exactly as in the abstract.
      "started": "2026-10-01", "versions": 1,
      "format": "ugc | podcast | animation | educational | doctor | testimonial | static | slideshow | other",
      "hook": "", "angle": "", "offer": "", "why": "", "metrics": "only numbers the page shows",
-     "same_product": false, "shot": "shots/sa-01.jpg"}
+     "same_product": false, "shot": "shots/sa-01.jpg",
+     "own": false, "unsupported": [{"claim": "as the ad says it", "why": "what the pack and the sales page say"}]}
   ],
   "markets": [
     {"region": "US", "name": "أمريكا", "summary": "", "personas": [""], "angles": [""], "problem_words": [""],
@@ -58,6 +59,10 @@ studies stay in English, exactly as in the abstract.
 
 - `ads[].started` is the Ad Library's "Started running on" date (YYYY-MM-DD). The report counts the days from
   `date` and marks 30 or more.
+- `ads[].shot` is optional: with no picture (the file link expired, a text-only ad) the report shows a «بدون صورة»
+  tile that links to the ad.
+- `ads[].own` is true for the student's own ads (their page, or a link to their landing page). `unsupported` only on
+  those: one entry per claim the pack and the sales page don't support. The report opens with them.
 - `markets[].ads` and `media[].from_ad` name ads by `id`. `best_fact.study` names one of the `studies`.
 - The report shows an empty section as missing, never as zero: no ads yet means "not researched yet".
 - Phase 2 builds the product brief from this file: keep it complete and true, not short.

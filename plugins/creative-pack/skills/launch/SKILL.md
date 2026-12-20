@@ -99,6 +99,13 @@ several versions, is the best sign that it sells. `same_product: true` when it i
 kind. Its picture: `media.py fetch` the ad's own image, or `media.py frame` a frame of its saved video, into
 `shots/<id>.jpg`. Read only what the page shows: no spend for GCC ads in the Ad Library, no number you can't see.
 
+**The student's own ads.** The same searches find the student's own running ads: an ad from their page, or one that
+links to their landing page (when you can't tell, ask). Keep them in `ads` with `own: true`; they count in the cap.
+For every claim one of them makes that the pack and the sales page don't support (an ingredient that isn't on the
+label, a result or a number the page doesn't state), add an entry to its `unsupported`: the claim as the ad says it,
+and what the pack and the page say instead. The report shows these first, above the summary: the student decides
+whether to stop or change that ad, and no new ad is built on the claim.
+
 **2.3 The bigger markets.** US, UK and the EU by default (propose another when it is clearly ahead for this product,
 and say why). Same tools, same cap. What to take from them: the creative types that run longest, who the buyer is
 (personas), the angles, and the words people use for the problem. One `markets` entry per region.
@@ -143,9 +150,10 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/report.py" build --online --png
 
 It checks `research.json` first (the cap, every link, every study's card, every quote against its abstract on
 PubMed, every reused clip) and writes nothing while a ❌ is left. Then `launch/report.html` (opens in any browser and
-plays the clips) and `launch/report.png` (the whole page as one picture). Fill `summary` (4-6 lines: what sells, the
-best angle, the best fact, what's missing) and `warnings` (a claim the label can't support, a study that goes
-against an ingredient, anything the student must decide) before building.
+plays the clips) and `launch/report.png` (the whole page as one picture). The student's own ads with an `unsupported`
+claim open the report, in red; their other ads get a section of their own, apart from the competitors. Fill
+`summary` (4-6 lines: what sells, the best angle, the best fact, what's missing) and `warnings` (a claim the label
+can't support, a study that goes against an ingredient, anything the student must decide) before building.
 
 Send the student the path and the summary, and stop:
 > «التقرير جاهز: `launch/report.html`. اقرأه، وإذا وافقت عليه نكمل. ما نصنع أي فيديو قبل موافقتك.»
@@ -165,6 +173,8 @@ Send the student the path and the summary, and stop:
 - [ ] Studies against an ingredient are in the report, marked `no`
 - [ ] Every reused clip: logos, names, handles, prices and their text gone, cropped, sped up, regraded, no voice
 - [ ] Claims the label doesn't carry (an ingredient that isn't on it) are in `warnings`
+- [ ] The student's own running ads are `own: true`; every claim in them that the pack and the page don't support is
+      in `unsupported`, so the report opens with it
 - [ ] No Flow credits spent; the student approved the report before anything was produced
 
 ## References

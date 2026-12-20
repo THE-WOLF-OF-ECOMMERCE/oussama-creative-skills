@@ -231,8 +231,26 @@ def launch(root):
     check('dir="rtl"' in page and not lost, "launch/report: Arabic RTL page, every Arabic line exact"
           + (f": lost {lost}" if lost else ""))
     check(os.path.isfile(os.path.join(lf, "media", "sheets", "m01.jpg")), "launch/report: a poster for the reused clip")
+    flag, summary = page.find("<section class='flag'>"), page.find("<h2>باختصار</h2>")
+    check(0 < flag < summary and "«يعالج التعب المزمن»" in page[flag:summary] and report.OWN_FLAG in page
+          and "صفحة الطالب" not in page[page.find("المنافسون في"):page.find("إعلاناتك الشغّالة")],
+          "launch/report: the student's own ad with an unsupported claim is flagged first, not among the competitors")
+    check("<a class='noshot' href='https://ads.tiktok.com/x'>بدون صورة</a>" in page
+          and "<bdi dir='ltr'>&quot;Why you crash at 3 pm&quot;</bdi>" in page,
+          "launch/report: an ad with no picture gets a tile in its place; an English hook keeps its direction")
 
-    big = load(os.path.join(lf, "research.json"))
+    wrong = load(os.path.join(lf, "research.json"))
+    wrong["ads"][0]["unsupported"] = [{"claim": "«يعالج»"}]
+    with open(os.path.join(lf, "research.json"), "w", encoding="utf-8") as f:
+        json.dump(wrong, f, ensure_ascii=False)
+    r = subprocess.run([sys.executable, os.path.join(scripts, "report.py"), "check"], cwd=proj, env=env(),
+                       capture_output=True)
+    said = r.stdout.decode("utf-8", "replace")
+    check(r.returncode == 1 and "❌ ad sa-01: unsupported is for the student's own ads" in said
+          and "❌ ad sa-01: each unsupported entry needs claim" in said,
+          "launch/report: an unsupported claim on a competitor's ad, or without its why, stops it")
+
+    big = load(os.path.join(fx, "research.json"))
     big["searches"] = big["searches"] * 6
     with open(os.path.join(lf, "research.json"), "w", encoding="utf-8") as f:
         json.dump(big, f, ensure_ascii=False)

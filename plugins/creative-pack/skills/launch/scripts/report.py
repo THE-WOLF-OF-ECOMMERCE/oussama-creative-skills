@@ -7,7 +7,9 @@
         PubMed again and confirms the quote is in it, word for word.
   python3 report.py build [--dir launch] [--png]
         Runs the check, then writes report.html next to research.json (in Arabic, right to left; it opens in any
-        browser and plays the saved clips). --png also saves report.png, the whole page as one picture.
+        browser and plays the saved clips). --png also saves report.png, the whole page as one picture. The student's
+        own running ads (own: true) that claim what the product doesn't support (unsupported) come first, above the
+        summary.
 
 Exit 0 when the report is built, 1 when the check finds a problem (the problems are listed, nothing is written).
 """
@@ -38,6 +40,8 @@ PENDING = ("لم يتم بعد. البحث في مكتبة إعلانات ميت
            "<bdi class='nw'>Chrome</bdi> الخاص بك عبر <bdi class='nw'>Claude in Chrome</bdi>، ثم تظهر هنا الإعلانات "
            "المنافسة والزوايا والجمهور واللقطات المحفوظة.")
 REUSE_WARNING = "اللقطات المأخوذة من إعلانات منافسين قد يُرفض الإعلان بسببها. إذا رُفض، نعيد صنع اللقطة في Flow."
+OWN_FLAG = ("هذي إعلاناتك أنت، شغّالة الآن، وفيها ادعاء ما تدعمه العبوة ولا صفحة البيع. القرار لك: توقفها أو تعدّلها. "
+            "وما نبني أي إعلان جديد على هذا الادعاء.")
 
 
 def load(folder):
@@ -104,6 +108,14 @@ def check(r, folder, online=False):
             bad.append(f"ad {aid}: no file {ad['shot']}")
         if ad.get("format") and ad["format"] not in FORMATS:
             bad.append(f"ad {aid}: format must be one of {', '.join(FORMATS)}")
+        if ad.get("unsupported"):
+            if not ad.get("own"):
+                bad.append(f"ad {aid}: unsupported is for the student's own ads (own: true); a competitor's claim "
+                           "goes in why")
+            for c in ad["unsupported"] if isinstance(ad["unsupported"], list) else [None]:
+                if not isinstance(c, dict) or not c.get("claim") or not c.get("why"):
+                    bad.append(f"ad {aid}: each unsupported entry needs claim (as the ad says it) and why "
+                               "(what the pack and the sales page say instead)")
     for m in r.get("markets", []):
         for aid in m.get("ads", []):
             if aid not in ids:
@@ -162,9 +174,18 @@ def para(v):
     return "".join(f"<p>{e(x)}</p>" for x in (v if isinstance(v, list) else [v]) if x)
 
 
+def bidi(v):
+    """Escaped text in its own direction: an English hook keeps its quotes and numbers in place on the Arabic page,
+    and an English name next to Arabic words stays in its place in the line."""
+    s = str(v or "")
+    ar = sum(1 for c in s if "\u0600" <= c <= "\u06ff")
+    latin = sum(1 for c in s if c.isascii() and c.isalpha())
+    return f"<bdi dir='{'ltr' if latin > ar else 'rtl'}'>{html.escape(s)}</bdi>"
+
+
 def li(items):
     items = [x for x in items or [] if x]
-    return "<ul>" + "".join(f"<li>{e(x)}</li>" for x in items) + "</ul>" if items else ""
+    return "<ul>" + "".join(f"<li>{bidi(x)}</li>" for x in items) + "</ul>" if items else ""
 
 
 def country(code):
@@ -190,17 +211,37 @@ def ad_card(ad, today):
         run = f"<span class='chip {'ok' if d >= WINNER_DAYS else ''}'>شغّال من {d} يوم</span>"
     versions = ad.get("versions") or 0
     ver = f"<span class='chip'>{e(versions)} نسخ</span>" if versions and int(versions) > 1 else ""
-    same = "<span class='chip warn'>نفس منتجنا</span>" if ad.get("same_product") else ""
-    shot = (f"<a href='{e(ad['shot'])}'><img class='shot' src='{e(ad['shot'])}' alt=''></a>"
-            if ad.get("shot") else "")
+    if ad.get("own"):
+        same = "<span class='chip'>إعلانك</span>" + (
+            "<span class='chip no'>ادعاء ما يدعمه المنتج</span>" if ad.get("unsupported") else "")
+    else:
+        same = "<span class='chip warn'>نفس منتجنا</span>" if ad.get("same_product") else ""
+    # No picture saved (its file link had expired, a text-only ad): a tile in the picture's place, so the text keeps
+    # its full column and every card lines up.
+    shot = (f"<a href='{e(ad['shot'])}'><img class='shot' src='{e(ad['shot'])}' alt=''></a>" if ad.get("shot") else
+            f"<a class='noshot' href='{e(ad.get('url'))}'>بدون صورة</a>")
     rows = [("الهوك", ad.get("hook")), ("الزاوية", ad.get("angle")), ("العرض", ad.get("offer")),
             ("ليش يشتغل", ad.get("why")), ("أرقام", ad.get("metrics"))]
-    body = "".join(f"<div class='row'><b>{k}</b><span>{e(v)}</span></div>" for k, v in rows if v)
+    body = "".join(f"<div class='row'><b>{k}</b><span>{bidi(v)}</span></div>" for k, v in rows if v)
+    where = " · ".join(bidi(x) for x in (WHERE.get(ad.get("where"), ""), country(ad.get("country")),
+                                         FORMATS.get(ad.get("format"), "")) if x)
     return f"""<div class="ad">{shot}<div class="adbody">
-<div class="adhead"><b>{e(ad.get('advertiser'))}</b> <span class="muted">· {e(WHERE.get(ad.get('where'), ''))} ·
-{e(country(ad.get('country')))} · {e(FORMATS.get(ad.get('format'), ''))}</span></div>
+<div class="adhead"><b>{bidi(ad.get('advertiser'))}</b> <span class="muted">· {where}</span></div>
 <div class="chips">{run}{ver}{same}</div>{body}
 <a class="link" href="{e(ad.get('url'))}">افتح الإعلان</a></div></div>"""
+
+
+def own_flag(own, today):
+    """The student's own running ads that claim what the pack and the sales page don't: first thing in the report."""
+    body = ""
+    for ad in own:
+        d = days_running(ad, today)
+        run = f" · شغّال من {d} يوم" if d is not None else ""
+        claims = "".join(f"<li><b>{bidi(c.get('claim'))}</b>: {bidi(c.get('why'))}</li>" for c in ad["unsupported"])
+        body += (f"<div class='flagad'><div class='adhead'><b>{bidi(ad.get('advertiser'))}</b><span class='muted'>"
+                 f"{run}</span> · <a class='link' href='{e(ad.get('url'))}'>افتح الإعلان</a></div><ul>{claims}</ul></div>")
+    return (f"<section class='flag'><h2>إعلانك الشغّال يقول شي ما يدعمه المنتج</h2><p>{OWN_FLAG}</p>{body}"
+            "</section>")
 
 
 def build(r, folder):
@@ -209,14 +250,17 @@ def build(r, folder):
     ads = r.get("ads", [])
     by_id = {a.get("id"): a for a in ads}
     market = (i.get("market") or "").upper()
-    local = sorted([a for a in ads if (a.get("country") or "").upper() == market],
-                   key=lambda a: -(days_running(a, today) or -1))
+    longest = lambda a: -(days_running(a, today) or -1)  # noqa: E731
+    own = sorted([a for a in ads if a.get("own")], key=longest)
+    local = sorted([a for a in ads if not a.get("own") and (a.get("country") or "").upper() == market], key=longest)
     parts = []
 
-    # header + in short
+    # header, the student's own ads that claim too much, in short
     parts.append(f"""<header><div class="kicker">تقرير البحث · {e(country(market))} · {e(r.get('date'))}</div>
 <h1>{e(p.get('name'))}</h1><div class="muted">{e(p.get('brand'))}</div>
 <p class="approve">اقرأ التقرير. إذا وافقت عليه نبدأ ملف المنتج والمقترحات؛ لا يُصنع أي فيديو قبل موافقتك.</p></header>""")
+    if any(a.get("unsupported") for a in own):
+        parts.append(own_flag([a for a in own if a.get("unsupported")], today))
     if r.get("summary"):
         parts.append(f"<section><h2>باختصار</h2>{li(r['summary'])}</section>")
     if r.get("warnings"):
@@ -245,6 +289,9 @@ def build(r, folder):
         parts.append(f"<section><h2>المنافسون في {e(country(market))}</h2><p class='muted'>من الأقدم تشغيلاً إلى الأحدث. "
                      f"الإعلان الشغّال من {WINNER_DAYS} يوماً أو أكثر، أو بعدة نسخ، غالباً يجيب مبيعات.</p>"
                      + "".join(ad_card(a, today) for a in local) + "</section>")
+    if own:
+        parts.append("<section><h2>إعلاناتك الشغّالة</h2><p class='muted'>إعلاناتك أنت، لقيناها في نفس البحث.</p>"
+                     + "".join(ad_card(a, today) for a in own) + "</section>")
 
     # bigger markets
     for m in r.get("markets", []):
@@ -338,6 +385,11 @@ ul{margin:6px 0;padding-inline-start:22px}
 .photo{width:200px;border-radius:10px;border:1px solid var(--line)}
 .ad,.study,.clip{display:grid;grid-template-columns:170px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
 .shot,.study img{width:170px;border-radius:8px;border:1px solid var(--line)}
+.noshot{display:flex;align-items:center;justify-content:center;width:170px;height:110px;border-radius:8px;
+  border:1px dashed #c9ced4;background:#f3f4f6;color:var(--muted);font-size:14px;text-decoration:none}
+.flag{border:2px solid #d98b8b;background:#fdf1f1}
+.flag h2{color:var(--no)}
+.flagad{padding:10px 0;border-top:1px solid #efcaca}
 .clip video{width:170px;border-radius:8px;background:#000}
 .adhead{margin-bottom:4px}
 .chips{margin:4px 0}

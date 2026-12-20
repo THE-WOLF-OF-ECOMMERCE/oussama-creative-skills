@@ -69,6 +69,10 @@ The hook is the first spoken words and the first picture (what stops the scroll)
 fear behind it. The offer is what the ad says about price, packs and delivery. `why` is your reading of why it
 works, in one or two lines. Read only what the page shows: no guessed spend, no guessed results.
 
+The student's own ads turn up in the same searches (their page, or a link to their landing page). Keep them with
+`own: true`, and compare what each one claims with the pack and the sales page: a claim they don't support (an
+ingredient that isn't on the label, a result the page doesn't state) goes in `unsupported`.
+
 ## What not to do
 
 - No headless scraper, no faked browser identity, no way around a CAPTCHA or a sign-in page: the student handles
