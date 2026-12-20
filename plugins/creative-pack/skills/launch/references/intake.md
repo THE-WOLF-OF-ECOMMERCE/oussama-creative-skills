@@ -29,8 +29,9 @@ country the same way and say in the report's warnings that it is outside what th
 Pick the two answers that would change the ads or the research most. Each comes from a rule the pack already has:
 
 - **An ingredient or a claim the ads may lead with that the photo doesn't show.** An ad can't lead with what the pack
-  and the landing page don't carry. Real case, «السكر الأمثل» (2026-12-18): earlier ads led with berberine; the photo
-  and the landing page list gum arabic, olive leaf, anise and supporting herbs, no berberine.
+  and the landing page don't carry. Real case, «السكر الأمثل»: earlier ads led with berberine, and the photo listed
+  gum arabic, olive leaf, anise and supporting herbs, no berberine. The product has it (Oussama, 2026-12-20): ask,
+  never assume either way.
   > «البربرين مكتوب على العبوة أو في صفحة البيع؟»
 - **The amount per serving, when the studies depend on the dose.** Studies on gum arabic gave 20-40 g; the ad must
   not suggest the product gives the studies' result if it gives far less.

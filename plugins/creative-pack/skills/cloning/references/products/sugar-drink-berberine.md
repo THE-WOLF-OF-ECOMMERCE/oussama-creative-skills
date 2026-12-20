@@ -4,9 +4,9 @@ From 2026-11-30 the lead ingredient in every new sugar creative is **البرب�
 experts pointed to it as what helps most). Gum arabic + olive leaf stay as the supporting blend. Status: first berberine batch b1-b5 made 2026-11-30 (waiting for Oussama's verdict).
 
 ## Before using it
-- The product page is all images; the LP ingredient slide (its ingredients section) lists gum arabic,
-  olive leaf, anise, "supporting herbs" - **no berberine**. An ad that leads with berberine needs it on the label and on
-  the LP (a berberine section), or the ad and the page don't match.
+- **Berberine is in the product** (Oussama, 2026-12-20). An earlier read of the LP ingredient slide (the page is all
+  images) found gum arabic, olive leaf, anise, "supporting herbs" and no berberine: check that the live LP names it
+  before an ad leads with it, or the ad and the page don't match.
 - Never "ميتفورمين طبيعي", "زي الدوا", "بديل الحبوب", "ينزّل التراكمي X%" in OUR voice (drug comparison / medical claim →
   TikTok rejection, see the compliance rules in the shared creative-rules.md). Function wording only: "يساعد خلايا جسمك تستخدم السكر".
 - Safety the LP must carry (not the ad voice): berberine adds to diabetes medication (sugar can drop too low → ask

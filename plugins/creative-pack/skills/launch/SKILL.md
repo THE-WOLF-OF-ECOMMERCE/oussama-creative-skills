@@ -196,7 +196,8 @@ Send the student the path and the summary, and stop:
   signals. Its API covers only EU and UK ads (and needs ID verification): not used.
 - **Ad file links expire** after a while: fetch a video right after reading its ad. A link that fails: open the ad
   again and copy a fresh one.
-- **An ingredient the ads want but the label lacks** (real case: berberine and «السكر الأمثل», 2026-12-18): the report
-  flags it, and no ad leads with it until it is on the pack and the landing page.
+- **An ingredient the ads want but the label lacks:** the report flags it, and no ad leads with it until it is on the
+  pack and the landing page. Ask before flagging: one photo isn't the whole label. Real case, «السكر الأمثل»: the
+  photo showed no berberine, and the product has it (Oussama, 2026-12-20).
 - **The study's dose is not the product's dose.** Say what the study gave (20-40 g a day…), and never say the
   product itself was tested.
