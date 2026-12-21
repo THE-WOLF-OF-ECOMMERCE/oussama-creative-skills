@@ -1,0 +1,31 @@
+{
+ "header": {
+  "type": "esummary",
+  "version": "0.3"
+ },
+ "result": {
+  "uids": [
+   "90000001",
+   "90000002"
+  ],
+  "90000001": {
+   "uid": "90000001",
+   "pubdate": "2026 Jan 5",
+   "source": "Test J",
+   "pubtype": [
+    "Journal Article"
+   ],
+   "title": "TEST (made up for the offline test): ginseng and tiredness, a systematic review and meta-analysis."
+  },
+  "90000002": {
+   "uid": "90000002",
+   "pubdate": "2019",
+   "source": "Test J",
+   "pubtype": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "title": "TEST (made up): caffeine in adults."
+  }
+ }
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<!DOCTYPE PubmedArticleSet PUBLIC "-//NLM//DTD PubMedArticle, 1st January 2025//EN" "https://dtd.nlm.nih.gov/ncbi/pubmed/out/pubmed_250101.dtd">
+<PubmedArticleSet><PubmedArticle><MedlineCitation Status="MEDLINE" Owner="NLM"><PMID Version="1">90000001</PMID>
+<Article PubModel="Print"><Journal><JournalIssue><PubDate><Year>2026</Year></PubDate></JournalIssue><Title>Test journal</Title></Journal>
+<ArticleTitle>TEST (made up for the offline test): ginseng and tiredness, a systematic review and meta-analysis.</ArticleTitle>
+<ELocationID EIdType="doi" ValidYN="Y">10.0000/test.1</ELocationID>
+<Abstract><AbstractText Label="BACKGROUND">This abstract is made up for the pack's offline test &amp; it is not a real study.</AbstractText>
+<AbstractText Label="RESULTS">Eight <i>trials</i> (612 participants) were included. Ginseng reduced tiredness
+scores compared with placebo.</AbstractText>
+<AbstractText Label="CONCLUSION">Made-up result for testing only.</AbstractText></Abstract>
+<PublicationTypeList><PublicationType UI="D016428">Journal Article</PublicationType></PublicationTypeList>
+</Article></MedlineCitation><PubmedData><ArticleIdList><ArticleId IdType="pubmed">90000001</ArticleId>
+<ArticleId IdType="doi">10.0000/test.1</ArticleId></ArticleIdList></PubmedData></PubmedArticle></PubmedArticleSet>

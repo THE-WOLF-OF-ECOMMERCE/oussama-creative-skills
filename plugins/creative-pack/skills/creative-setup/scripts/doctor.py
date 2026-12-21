@@ -2,16 +2,17 @@
 """doctor.py: checks everything the creative pack needs, on a Mac or a Windows PC, and prints a ✅ / ❌ list with the
 fix for every ❌. It only looks: it installs nothing, changes nothing, and never prints a key.
 
-  python3 doctor.py                    everything, grouped by the setup checklist (creative-setup's steps 1-6)
+  python3 doctor.py                    everything, grouped by the setup checklist (creative-setup's steps 1-7)
   python3 doctor.py --step 4           one checklist step only (after fixing it)
   python3 doctor.py --for short-podcast   what that skill needs: short-podcast takes its voices from Flow, so the
                                        voice step shows ➖ there
   python3 doctor.py --for educational-ad  its narrator is a Gemini voice that flow-mcp speaks: the voice step checks
                                        the Gemini key, and the voice provider shows ➖
+  python3 doctor.py --for launch       the launch skill: everything, and research's ⚠️ (Claude in Chrome) becomes ❌
   python3 doctor.py --ci               on a CI runner: the Flow rows show ➖ (there is no Flow there)
 
-The checklist steps:  1 apps · 2 flow-mcp · 3 Flow sign-in · 4 editing tools · 5 fonts · 6 voice · (7 the test:
-smoke_test.py). Exit 0 when nothing is ❌ (⚠️ and ➖ never block), 1 otherwise.
+The checklist steps:  1 apps · 2 flow-mcp · 3 Flow sign-in · 4 editing tools · 5 fonts · 6 voice · 7 research (the
+launch skill's spy tool and Claude in Chrome) · (8 the test: smoke_test.py). Exit 0 when nothing is ❌ (⚠️ and ➖ never block), 1 otherwise.
 
 On a Mac without the Command Line Tools, /usr/bin/git and swiftc are placeholders that open Apple's install window;
 this script checks for the tools first and never runs them.
@@ -34,7 +35,7 @@ sys.path.insert(0, KIT)
 sys.path.insert(0, HERE)
 import kit  # noqa: E402
 
-STEPS = {1: "Apps", 2: "flow-mcp", 3: "Flow sign-in", 4: "Editing tools", 5: "Fonts", 6: "Voice"}
+STEPS = {1: "Apps", 2: "flow-mcp", 3: "Flow sign-in", 4: "Editing tools", 5: "Fonts", 6: "Voice", 7: "Research"}
 FLOW_DIR = os.environ.get("FLOW_MCP_DIR") or os.path.join(kit.HOME, "flow-mcp")
 FLOW_HOME = os.environ.get("FLOW_MCP_HOME") or os.path.join(kit.HOME, ".flow-mcp")
 FILTERS = ("xfade", "loudnorm", "ebur128", "alimiter", "delogo", "gblur", "zoompan")
@@ -561,11 +562,42 @@ def voice_narrator(s, save, saved):
     row(s, "skip", "Voice provider", "not needed for educational-ad (its narrator is a Gemini voice, spoken by flow-mcp)")
 
 
+# --- 7. research (the launch skill) ----------------------------------------------------------------------------------
+def step_research(a):
+    """The launch skill researches in the student's own Chrome, through Claude in Chrome, and asks once about a spy
+    tool. Only launch needs it: for the other skills it shows ➖, and with no --for a missing extension is ⚠️."""
+    s = 7
+    if a.skill and a.skill != "launch":
+        row(s, "skip", "Research", f"not needed for {a.skill} (only the launch skill researches)")
+        return
+    sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "launch", "scripts")))
+    import launchlib
+    spy = launchlib.spy()
+    if spy is None:
+        row(s, "warn", "Spy tool", "not asked yet",
+            "Ask the student once: «عندك أداة تجسس على الإعلانات (Minea, WinningHunter…)؟» then save the answer:\n"
+            + py(os.path.join(HERE, "..", "..", "launch", "scripts", "research.py"), "spy", "<minea|winninghunter|none>"))
+    else:
+        row(s, "ok", "Spy tool", launchlib.spy_label(spy))
+    if a.ci:
+        row(s, "skip", "Claude in Chrome", "not on a CI runner")
+        return
+    ext = launchlib.claude_extension()
+    if ext:
+        row(s, "ok", "Claude in Chrome", f"the extension is in {ext[0]} ({ext[1]} profile), version {ext[2]}")
+        row(s, "skip", "Chrome connected", "only the session can tell: /chrome shows it, and the Chrome tools are there")
+    else:
+        row(s, "bad" if a.skill == "launch" else "warn", "Claude in Chrome",
+            "the extension isn't in Chrome or Edge (research reads Meta Ad Library and TikTok Creative Center with it)",
+            f"Install it in your Chrome: {launchlib.STORE_URL}\nIt needs Claude Code signed in with a Claude plan "
+            "(/login), not an API key. Then type /chrome in Claude Code and turn it on.")
+
+
 def main(argv):
     kit.setup()
     ap = argparse.ArgumentParser(description="Check the creative pack's setup.")
     ap.add_argument("--step", type=int, choices=sorted(STEPS))
-    ap.add_argument("--for", dest="skill", choices=["cloning", "short-podcast", "animation", "educational-ad"])
+    ap.add_argument("--for", dest="skill", choices=["cloning", "short-podcast", "animation", "educational-ad", "launch"])
     ap.add_argument("--ci", action="store_true")
     a = ap.parse_args(argv)
     want = lambda n: a.step in (None, n)
@@ -583,6 +615,8 @@ def main(argv):
         step_fonts(a)
     if want(6):
         step_voice(a)
+    if want(7):
+        step_research(a)
     return report(a)
 
 

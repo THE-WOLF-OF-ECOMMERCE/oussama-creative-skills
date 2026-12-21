@@ -29,7 +29,7 @@ SUBPROCESS = {"run", "check_output", "Popen", "call", "check_call"}
 MAC_ONLY = {"bash", "sh", "zsh", "python3", "open", "afplay", "say", "osascript", "pbcopy", "pbpaste", "mdls",
             "sips", "ditto", "caffeinate", "swiftc", "xcrun", "brew"}
 
-LIBS = {"kit.py", "words.py", "podlib.py", "anilib.py", "tts.py"}   # imported only, never run
+LIBS = {"kit.py", "words.py", "podlib.py", "anilib.py", "tts.py", "launchlib.py"}   # imported only, never run
 
 # (path relative to SRC, rule) -> the step of the Windows plan that removes it
 KNOWN = {

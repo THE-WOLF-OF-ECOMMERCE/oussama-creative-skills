@@ -1,6 +1,6 @@
 ---
 name: creative-setup
-description: The first thing a student does after installing the pack - a guided setup checklist in simple Arabic, on Windows or a Mac. It lists everything the ad skills need (the apps, flow-mcp, the Flow sign-in, the editing tools, the fonts, the student's own voice provider and key), then goes through it one item at a time - explains it, asks before every install, checks it worked, ticks it off - and ends with a test video. Use first, before any other skill in the pack; when a skill's Step 0 check shows ❌; or when the student says "setup", "install", "it doesn't work", "Flow isn't connected", «ما يشتغل», «كيف أركّب», «التثبيت», «الإعداد».
+description: The first thing a student does after installing the pack - a guided setup checklist in simple Arabic, on Windows or a Mac. It lists everything the ad skills need (the apps, flow-mcp, the Flow sign-in, the editing tools, the fonts, the student's own voice provider and key, and the launch skill's research tools: a spy tool and Claude in Chrome), then goes through it one item at a time - explains it, asks before every install, checks it worked, ticks it off - and ends with a test video. Use first, before any other skill in the pack; when a skill's Step 0 check shows ❌; or when the student says "setup", "install", "it doesn't work", "Flow isn't connected", «ما يشتغل», «كيف أركّب», «التثبيت», «الإعداد».
 ---
 
 # Creative setup: a guided checklist, one item at a time
@@ -24,7 +24,7 @@ parts that matter are the Tools table, the Flow notes and "Files and keys".
 - A student has just installed the pack: run it before their first ad.
 - Another skill's Step 0 check printed a ❌: it sends the student here.
 - Something stopped working (Flow signed out, a tool missing after an update, a new computer).
-- Not for: making an ad → `cloning`, `short-podcast`, `animation`, `educational-ad`.
+- Not for: making an ad → `cloning`, `short-podcast`, `animation`, `educational-ad`, or `launch` from one product photo.
 
 ## Rules for this skill
 
@@ -75,9 +75,9 @@ Run the check, then open with the full list. Mark each item ✅ when `doctor.py`
 python3 "${CLAUDE_SKILL_DIR}/scripts/doctor.py"
 ```
 
-Say (fill in the marks; leave out item 6's note if the student wants voices):
+Say (fill in the marks; leave out item 6's note if the student wants voices, and item 7's if they'll use launch):
 
-> لإكمال تجهيز المهارات نحتاج 7 أشياء. سنمرّ عليها واحدًا واحدًا، وأسألك قبل أي تثبيت:
+> لإكمال تجهيز المهارات نحتاج 8 أشياء. سنمرّ عليها واحدًا واحدًا، وأسألك قبل أي تثبيت:
 >
 > ⬜ 1) **البرامج الأساسية:** Python وGit وNode.js وGoogle Chrome
 > ⬜ 2) **flow-mcp:** الأداة التي تجعل Claude يشغّل Google Flow ويصنع المقاطع
@@ -85,7 +85,8 @@ Say (fill in the marks; leave out item 6's note if the student wants voices):
 > ⬜ 4) **أدوات المونتاج:** ffmpeg (المونتاج)، whisper (يتأكد من كل كلمة في الصوت)، وأداة رسم النصوص العربية
 > ⬜ 5) **الخطوط:** خط ثمانية (Thmanyah Sans) للنصوص العربية، وخط الإيموجي على Windows
 > ⬜ 6) **مزوّد الصوت:** Fish Audio أو ElevenLabs، بحسابك أنت، بمفتاح أو بربط MCP (لا تحتاجه إذا ستصنع إعلانات «بودكاست قصير» فقط)
-> ⬜ 7) **التفعيل:** فيديو تجربة قصير يثبت أن كل شيء يعمل
+> ⬜ 7) **البحث:** إضافة Claude in Chrome (تقرأ إعلانات المنافسين في متصفحك)، وأداة تجسس إذا عندك (لمهارة launch فقط)
+> ⬜ 8) **التفعيل:** فيديو تجربة قصير يثبت أن كل شيء يعمل
 >
 > نبدأ بالرقم X.
 
@@ -263,6 +264,33 @@ Google's Gemini voices, with a free key from https://aistudio.google.com/apikey 
 educational-ad (its narrator), an optional extra for animation. Offer it, never push it, unless the student will make
 educational ads.
 
+#### Item 7. Research · البحث
+Only the `launch` skill needs it: it researches competitors' ads before making any. A student who won't use launch:
+mark item 7 «لا تحتاجه الآن» and go to the test.
+
+First the one question, asked once and saved:
+> «عندك أداة تجسس على الإعلانات، مثل Minea أو WinningHunter؟»
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/launch/scripts/research.py" spy minea       # or: winninghunter, another name, none
+```
+With a tool, the student signs in to it once in their own Chrome; research opens it there. Without one (`none`),
+research uses Meta Ad Library and TikTok Creative Center only, which is enough.
+
+Then Claude in Chrome, the browser extension research runs through:
+> «البحث عن إعلانات المنافسين يصير في متصفح Chrome حقك، عن طريق إضافة Claude in Chrome: تفتح مكتبة إعلانات ميتا
+> وTikTok Creative Center (وأداة التجسس إذا عندك) بحساباتك أنت، وتشوف كل شيء يصير قدامك.»
+
+1. The student installs the extension in Chrome (or Edge): https://chromewebstore.google.com/detail/fcoeoabgfenejglbffodgkkbkcdhcgfn
+2. It works only when Claude Code is signed in with a Claude plan (`/login`), not with an API key. Not under WSL.
+3. In Claude Code the student types `/chrome` and turns it on (VS Code: "Enabled by default"), then starts a new
+   conversation: the Chrome tools come with a new session.
+4. TikTok Creative Center shows only 4 ads to a visitor: the student signs in to TikTok For Business
+   (ads.tiktok.com) in the same Chrome. Meta Ad Library needs no sign-in.
+
+`doctor.py --step 7` shows the spy tool and whether the extension is in Chrome. Whether it is connected only the
+session can tell: `/chrome` shows it.
+
 ### 3. The test, and done
 
 When the check shows no ❌, ask, then run the test in the student's project folder (add `--no-voice` if they skipped
@@ -278,7 +306,7 @@ tool takes a model), save it with the `voice.py save` line it prints, and run th
 
 Then close with the whole list ticked and one recommendation:
 
-> ✅ 1) البرامج الأساسية · ✅ 2) flow-mcp · ✅ 3) Flow · ✅ 4) أدوات المونتاج · ✅ 5) الخطوط · ✅ 6) الصوت · ✅ 7) التفعيل
+> ✅ 1) البرامج الأساسية · ✅ 2) flow-mcp · ✅ 3) Flow · ✅ 4) أدوات المونتاج · ✅ 5) الخطوط · ✅ 6) الصوت · ✅ 7) البحث · ✅ 8) التفعيل
 >
 > **اكتمل التجهيز ✅** فيديو التجربة هنا: `setup-test/out/smoke-test.mp4` (تقدر تحذف مجلد setup-test بعدها).
 > في Flow عندك الآن N كريدت (خطة …).
@@ -286,7 +314,8 @@ Then close with the whole list ticked and one recommendation:
 
 Pick the skill from what the student said they want: a creator's video they have permission to clone → `cloning`;
 an expert explaining the product → `short-podcast` (also the one to start with when they have no voice key); a 3D
-story → `animation`; a narrator explaining the problem over 3D anatomy → `educational-ad`. Not sure → `short-podcast`.
+story → `animation`; a narrator explaining the problem over 3D anatomy → `educational-ad`; one product photo and the
+whole job, research first → `launch`. Not sure → `short-podcast`.
 
 ## Output
 
@@ -296,7 +325,7 @@ story → `animation`; a narrator explaining the problem over 3D anatomy → `ed
 
 ## Quality checklist
 
-- [ ] The opening message listed all 7 items before anything was installed
+- [ ] The opening message listed all 8 items before anything was installed
 - [ ] Every install was explained, shown and approved before it ran; each item was checked with `doctor.py --step N`
 - [ ] `doctor.py` run last shows `0 ❌`; `flow_status` says signed in, with the plan and credits read back
 - [ ] The smoke test printed PASS
