@@ -28,6 +28,7 @@ sys.path.insert(0, HERE)
 import kit  # noqa: E402
 
 BRIEF = os.path.join("launch", "brief.json")
+SHOWN = "launch/brief.json"        # printed the same on Windows and a Mac
 PROPOSALS = os.path.join("launch", "proposals.json")
 
 # What each skill asks the student, in the order it asks. Only these can come from the brief.
@@ -140,11 +141,11 @@ def value(b, key, folder=".", prop=None):
 def show(folder, skill, pid=None):
     b = load(folder)
     if b is None:
-        print(f"No {BRIEF} here: ask every input as usual.")
+        print(f"No {SHOWN} here: ask every input as usual.")
         return 0
     prop = proposal(folder, pid) if pid else None
     p = b.get("product") or {}
-    print(f"Brief: {BRIEF} ({b.get('date', '?')}) · «{p.get('name', '')}»"
+    print(f"Brief: {SHOWN} ({b.get('date', '?')}) · «{p.get('name', '')}»"
           + (f" · proposal {pid}: «{prop.get('title', '')}»" if prop else ""))
     if prop and prop.get("skill") != skill:
         print(f"⚠️ proposal {pid} is for {prop.get('skill')}, not {skill}")
