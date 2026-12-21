@@ -132,8 +132,9 @@ that way), and restart Claude Code after Node.js or Git.
   country**. Morocco, Saudi Arabia, the UAE, Kuwait, Qatar, Oman, Bahrain, Egypt, Algeria and Tunisia are all on
   Google's list (support.google.com/flow/answer/16353544). A VPN does not unlock Flow in other countries.
 - Cost, from Google's Flow help: every account gets **50 free credits a day** (they don't carry over); a Google AI
-  plan adds more each month (Plus 200, Pro 1,000). Images are free; an Omni Flash clip at 360p costs about one credit
-  per second, so about 6 for the clips the pack makes. Without a plan, video can be unavailable at peak hours
+  plan adds more each month (Plus 200, Pro 1,000). Images cost no credits, but a free plan caps how many it makes: on
+  2026-12-21 a free account stopped making images in the middle of a batch. An Omni Flash clip at 360p costs about one
+  credit per second, so about 6 for the clips the pack makes. Without a plan, video can be unavailable at peak hours
   (about 2–5 PM UTC). Prices change: the student checks Google's own pages before buying anything.
 - Never used Flow? They open https://labs.google/flow in their own browser and sign in. If it says Flow isn't
   available, setup can't go further for Flow: they send that message to Oussama.
@@ -156,8 +157,20 @@ Then the student restarts Claude Code and types `/creative-pack:creative-setup` 
 > مفتوحة. الأداة لا ترى كلمة السر أبدًا.»
 
 Ask, then run `cd ~/flow-mcp && npm run login`. When the student says they're in, call `flow_status` (free) and tell
-them what it reports: signed in or not, the plan, the credits left. Signed out → run the login again. "We noticed
-some unusual activity" is Google's bot check: stop, tell the student, try later. Never work around it.
+them what it reports: signed in or not, the plan, the credits left. Signed out → run the login again.
+
+**Check the plan before any batch.** `plan` is Flow's own label; empty means Flow shows none: ask the student, free or
+a Google AI plan (Plus, Pro, Ultra)? Then say what the balance covers, at 360p with 6 s clips (each skill's real runs,
+launch's `references/proposals.md`): an educational ad about 30 credits, cloning about 48, an animation about 60, a
+short podcast about 126, each with its 3 hooks on top. Warn when the balance won't cover the first video of the format
+they'll start with, and on a free plan say that a batch can stop half-way when the free images or the day's credits
+run out:
+> «رصيدك في Flow الآن <N> كريدت (<الخطة>). هذا يكفي لـ<كم> فيديو من نوع <النوع>. الخطة المجانية ممكن توقف في نص الدفعة
+> إذا خلصت الصور المجانية أو كريدت اليوم.»
+
+If Flow stops later, the shared rules' "When Flow stops" table names the cause from Flow's own words; never switch
+the student's Flow account yourself. doctor's "Flow's Chrome extensions" ⚠️: Google's bot-check message says extensions
+that change the page can cause it, so the student removes the ones Flow doesn't need from Flow's own Chrome window.
 
 #### Item 4. The editing tools · أدوات المونتاج
 > «ffmpeg يركّب الفيديو والصوت. whisper يسمع كل جملة ويتأكد أن الصوت قال الكلمات الصحيحة، ويحتاج ملفًا كبيرًا

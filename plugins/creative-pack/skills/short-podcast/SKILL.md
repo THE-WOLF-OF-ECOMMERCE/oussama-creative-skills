@@ -205,7 +205,9 @@ When the watcher stops with an exit code other than 0:
 | 1 | Some clips missing after the retries, or Flow refused a line | For `⛔ refused`: `plan.py podcasts/p1/pod.json --reword N` prints a safer take of line N. Show the student the old and new line and its cost, and queue it only after their OK. For other failures: tell the student the one line the watcher printed and ask before queueing again. |
 | 2 | flow-mcp isn't running or is signed out | Tell the student: "Type /mcp, choose flow, Reconnect." Signed out: `npm run login` in the flow-mcp folder. |
 | 3 | flow-mcp is stuck (a job "running" over 16 min) | Tell the student: "Type /mcp, choose flow, Reconnect (or quit and reopen Claude Code)." Then run `flowq.py recover podcasts/p1/flow-avatar.json`: it saves the clips Flow made without new credits. Requeue only what is still missing. |
-| 4 | Google's bot check | The watcher already cancelled the queue. Stop for today and tell the student. |
+| 4 | Google's bot check, in Flow's own words | The watcher already cancelled the queue. Stop for today and tell the student. |
+| 5 | Flow says the plan has no generations or credits left | Stop and give the student the Arabic message the watcher printed (top up, or switch to another Flow account, then say «كمّل»). Never switch accounts yourself. |
+| 6 | Flow failed a clip for another reason | The watcher printed Flow's words (or asks the student to read the tile). Act on them with the shared rules' "When Flow stops" table; queue again only after that, with the job ids it printed. |
 
 ### 6. Check every clip
 ```bash
@@ -318,7 +320,9 @@ claims: every student's product gets its own facts, angle and proof.
 - **A man's voice goes high** on a surprised or hurried line: remake it, or make the line calmer.
 - **Flow refuses the avatar** as a possible real or prominent person: use another avatar. Never edit a real person's
   photo to get around it.
-- **"We noticed some unusual activity":** Google's bot check. Stop, tell the student, resume later in smaller batches.
+- **Flow stops (a bot check, no generations or credits left, a failed tile, a glitch):** follow the shared
+  rules' "When Flow stops" table. Name the cause only from Flow's own words (`flow_why.js` reads them); never
+  switch Flow accounts yourself.
 - **A clip "times out" (720 s) but Flow made it, and charged it.** flow-mcp knows a finished video by its title, and
   Flow gives every avatar clip the same one («Man recording podcast video»). While one such clip sits in the project
   under Flow's title, flow-mcp can't tell the next one apart: every later avatar clip "times out" while it renders and

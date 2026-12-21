@@ -174,6 +174,20 @@ def educational_ad(root):
     said = r.stdout.decode("utf-8", "replace")
     check(r.returncode == 1 and f"❌ «{long}»" in said and "split it" in said,
           "educational-ad: captions.py refuses a phrase too long for one line, naming it in Arabic")
+    # music_gap.py: a narrator who pauses 0.6 s every 2 s, and a music bed 18 dB (then 30 dB) under the voice
+    talk = "0.5*sin(2*PI*440*t)*lt(mod(t,2),1.4)"
+    ff("-f", "lavfi", "-i", f"aevalsrc='{talk}':s=24000:d=12", os.path.join(d, "narrator.wav"))
+    for db, want in ((18, 0), (30, 1)):
+        bed = 0.5 * 10 ** (-db / 20)
+        ff("-f", "lavfi", "-i", f"aevalsrc='{talk}+{bed:.4f}*sin(2*PI*220*t)':s=24000:d=12",
+           os.path.join(d, f"mix {db}.wav"))
+        r = subprocess.run([sys.executable, os.path.join(PACK, "skills", "educational-ad", "scripts", "music_gap.py"),
+                            os.path.join(d, "narrator.wav"), os.path.join(d, f"mix {db}.wav")], cwd=root, env=env(),
+                           capture_output=True)
+        said = r.stdout.decode("utf-8", "replace").strip()
+        m = re.search(r"music ([\d.]+) dB under", said)
+        check(r.returncode == want and m and abs(float(m.group(1)) - db) < 1.5,
+              f"educational-ad: music_gap.py measures a bed {db} dB under the voice (said: {said[:70]})")
 
 
 def launch(root):
@@ -597,6 +611,51 @@ def launch_spy(root):
         os.environ.pop("CREATIVE_PACK_KEYS_HOME", None)
 
 
+
+def flow_causes(root):
+    """flowq.py names why Flow stopped only from words really in the error; doctor lists Flow's Chrome extensions."""
+    import flowq
+    seen = {   # the error texts flow-mcp really returned (2026-12-21), and Flow's own
+        "Flow failed this generation 1 time(s) (\"We noticed some unusual activity. Note that browser extensions "
+        "that modify the page may cause issues.\"). Nothing was charged.": "botcheck",
+        "Flow's tile menu has no Download item. It offered: deleteDelete": "failedtile",
+        "Flow's tile menu did not open.": "lost",
+        "Flow did not finish processing the upload \"ref.png\" within 90s.": "upload",
+        "Timed out after 720s waiting for Flow to finish.": "timeout",
+        "Flow quotes 12 credits for this scene, above max_credits=6. Nothing was generated.": "price",
+        "Flow refused this generation on policy grounds: \"This prompt might violate our policies\"": "policy",
+        "Flow failed this generation 2 time(s) (\"Add AI credits\"). Nothing was charged.": "plan",
+        "Flow failed this generation 1 time(s) (\"Sorry, this video failed to generate\")": "failed",
+    }
+    got = {e: flowq.kind_of(e) for e in seen}
+    bad = [f"{e[:40]}… → {got[e]}" for e in seen if got[e] != seen[e]]
+    check(not bad, "flowq.py: each Flow error gets its own cause, a bot check only on Flow's words" + (f" ({bad})" if bad else ""))
+    check("كمّل" in flowq.STUDENT_OUT, "flowq.py: the out-of-credits message to the student is in Arabic")
+    old = os.environ.get("FLOW_MCP_DIR")
+    os.environ["FLOW_MCP_DIR"] = os.path.join(root, "no flow-mcp here")
+    try:
+        check(flowq.flow_words() == (None, []), "flow_why.js: without flow-mcp it reads nothing and names no cause")
+    finally:
+        if old is None:
+            os.environ.pop("FLOW_MCP_DIR", None)
+        else:
+            os.environ["FLOW_MCP_DIR"] = old
+    sys.path.insert(0, os.path.join(PACK, "skills", "creative-setup", "scripts"))
+    import doctor
+    ext = os.path.join(root, "chrome-profile", "Default", "Extensions")
+    for eid, man, msgs in (("nmmhkkegccagdldgiimedpiccmgmieda", {"name": "Chrome Web Store Payments"}, None),
+                           ("aaaa", {"name": "__MSG_appName__", "default_locale": "en"}, {"appName": {"message": "Urban VPN"}}),
+                           ("bbbb", {"name": "AdBlock"}, None)):
+        d = os.path.join(ext, eid, "1.0_0")
+        os.makedirs(os.path.join(d, "_locales", "en"))
+        with open(os.path.join(d, "manifest.json"), "w", encoding="utf-8") as f:
+            json.dump(man, f)
+        if msgs:
+            with open(os.path.join(d, "_locales", "en", "messages.json"), "w", encoding="utf-8") as f:
+                json.dump(msgs, f)
+    names = doctor.flow_extensions(os.path.join(root, "chrome-profile"))
+    check(names == ["Urban VPN", "AdBlock"], f"doctor.py: lists Flow's Chrome extensions, Chrome's own left out ({names})")
+
 def main():
     base = tempfile.mkdtemp()
     root = os.path.join(base, "منتج تجربة")
@@ -605,7 +664,7 @@ def main():
           f"files {__import__('locale').getpreferredencoding(False)}; product folder {root}")
     try:
         for test in (short_podcast, animation, cloning, educational_ad, launch, launch_brief, kit_helpers, voice_choice,
-                     voice_mcp, key_store, launch_spy):
+                     voice_mcp, key_store, launch_spy, flow_causes):
             try:
                 test(root)
             except Exception as e:   # one broken planner must not hide the others

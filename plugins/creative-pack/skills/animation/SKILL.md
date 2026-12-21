@@ -319,7 +319,9 @@ claims: every student's product gets its own facts, angle and proof.
 - **The product card's pack looks small:** use a product photo cropped close, with a plain background. Not when the
   pack carries a claim line (the brief's `pack_claim`): there, a photo at an angle where the line can't be read.
 - **A sticker lands on a face:** give that text its own `"y"`.
-- **"We noticed some unusual activity":** Google's bot check. Stop, tell the student, resume later in smaller batches.
+- **Flow stops (a bot check, no generations or credits left, a failed tile, a glitch):** follow the shared
+  rules' "When Flow stops" table. Name the cause only from Flow's own words (`flow_why.js` reads them); never
+  switch Flow accounts yourself.
 - **"Flow has no "9:16" option for the current mode/model"** (or "1:1") on an image: not a refusal by Flow. Flow's
   December update (2026-12-07) moved the image shape into a menu, and a flow-mcp older than that can't pick any shape.
   doctor.py shows "flow-mcp … behind": update it (its fix line), then /mcp → flow → Reconnect. "flow-mcp running …

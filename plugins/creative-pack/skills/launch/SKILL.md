@@ -241,7 +241,9 @@ reads, a reused clip in animation, a proposal without 3 hooks, a second person i
 with the same format and angle. It prices every proposal with its 3 hooks at 360p and 720p, with 6 s and 8 s clips,
 minus the Flow clips the reused ones replace, prints the table and writes `launch/proposals.html`. The
 clip counts come from each format's real runs (`references/proposals.md`); set `clips` in a proposal whose plan
-differs. Send the student the table and the path, and stop:
+differs. Read the Flow balance (`flow_status`: `credits_remaining`, `plan`) and put it beside the totals: when the
+picks would cost more than the balance, say so before they pick (a free plan also caps its images). Send the student
+the table, the balance and the path, and stop:
 > «المقترحات جاهزة: `launch/proposals.html`. اختر الأفكار اللي تبيها، وما نصرف ولا كريدت قبل ما توافق على العدد والتكلفة.»
 
 ## Output

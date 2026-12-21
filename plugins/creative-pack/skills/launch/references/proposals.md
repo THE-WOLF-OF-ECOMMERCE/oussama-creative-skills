@@ -47,7 +47,7 @@ dialect for the lines a viewer hears.
 ## The credit counts
 
 Price per Flow clip: Omni 1.2 Flash, 1 credit a second at 360p and 3 at 720p (flow-mcp's price table, the same as the
-skills' plan scripts). Images, voices and music cost no credits. Clips per video, from each format's real runs:
+skills' plan scripts). Images, voices and music cost no credits (a free Flow plan caps its images). Clips per video, from each format's real runs:
 
 | Format | Talking clips | Other clips | From |
 |---|---|---|---|

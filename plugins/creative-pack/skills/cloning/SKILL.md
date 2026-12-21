@@ -319,7 +319,9 @@ pattern, not the product's claims: every student's product gets its own facts, a
   (reads the open Flow project in flow-mcp's Chrome; set `FLOW_MCP_DIR` if flow-mcp isn't in `~/flow-mcp`).
 - **Flow signed out or "no project open":** the student signs in in Flow's own Chrome (`npm run login` in the flow-mcp
   folder), then `flow_new_project` and `flow_retry`.
-- **"We noticed some unusual activity":** Google's bot check. Stop, tell the student, resume later in smaller batches.
+- **Flow stops (a bot check, no generations or credits left, a failed tile, a glitch):** follow the shared
+  rules' "When Flow stops" table. Name the cause only from Flow's own words (`flow_why.js` reads them); never
+  switch Flow accounts yourself.
 - **A part B clip shorter than its beat** is slowed down up to 1.8×; beyond that, plan a second shot for the beat.
 - **A shot anchored less than ~0.55 s before the next one** is dropped by remix.py: anchor it earlier.
 - **Different voices and takes have different levels:** remix.py normalises each line and matches part A to part B by

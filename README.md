@@ -149,7 +149,9 @@ No skill in this pack needs Remotion. If you use it on your own: as of December 
 | Problem | Fix |
 |---|---|
 | A skill stops with ❌ lines | Type `/creative-pack:creative-setup` and fix them with Claude. |
-| Flow says "We noticed some unusual activity" | That's Google's bot check. Stop, take a break, then continue later with smaller batches. Don't try to get around it: it can block your account. |
+| Flow stopped making images or clips | Claude reads what Flow itself says before naming a cause (rows below), and never switches your Flow account. A clip Flow made but didn't save is fetched from your Flow project, with no new credits. |
+| Flow says "We noticed some unusual activity" | That's Google's bot check. Stop, take a break, then continue later with smaller batches. Don't try to get around it: it can block your account. Google says extensions that change the page can cause it: remove the ones Flow doesn't need from Flow's own Chrome window (the setup check lists them). |
+| Flow's plan has no generations or credits left | A free plan also runs out of images. Top up, or switch to another Flow account yourself (sign out and in again in Flow's Chrome window), then tell Claude to continue. |
 | Flow is signed out | Type `/creative-pack:creative-setup`: it signs you in again (`npm run login` in your flow-mcp folder, then sign in in the Chrome window). |
 | A Flow clip times out | If the [flow-mcp PR](https://github.com/GTAI-1/flow-mcp/pull/61) isn't merged yet, clips that share a title may time out; flowq.py recovers them with no extra credits. <!-- Maintainers: remove this row once GTAI-1/flow-mcp#61 is merged. --> |
 | Flow says it isn't available | Flow works only in Google's supported countries, and a VPN doesn't change that. Send the message to Oussama. |
