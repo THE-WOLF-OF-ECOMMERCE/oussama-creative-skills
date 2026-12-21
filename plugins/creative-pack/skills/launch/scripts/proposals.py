@@ -150,7 +150,8 @@ def hook_facts(folder):
     return {f.get("id"): f for f in b.get("hook_facts") or [] if not brieflib.fact_problems(f)}
 
 
-def check(props, r, folder):
+def check(props, r, folder, proven=()):
+    """proven: lines of hooks already running and winning, kept word for word (iterate's fix): no fact needed."""
     bad, notes = [], []
     facts = hook_facts(folder)
     ads = {a.get("id") for a in r.get("ads", [])}
@@ -179,6 +180,8 @@ def check(props, r, folder):
             for k in ("line", "title", "image"):
                 if not h.get(k):
                     bad.append(f"{pid}: hook {n} needs its {k}")
+            if h.get("line") in proven:
+                continue
             if not h.get("fact"):
                 bad.append(f"{pid}: hook {n} opens on no fact: every hook opens on a shocking fact or a common wrong "
                            "belief from the brief's hook_facts, true and sourced")
@@ -239,7 +242,8 @@ def table(props):
 def print_table(rows):
     cols = [(q, d) for q in RATE for d in LENGTHS]
     head = "   ".join(f"{q} {d}s" for q, d in cols)
-    print(f" {'':<4}{'format':<16}{'clips':>6}   {head}   saved by reuse (360p 6s)")
+    w = max([4] + [len(p['id']) + 1 for p, _ in rows])
+    print(f" {'':<{w}}{'format':<16}{'clips':>6}   {head}   saved by reuse (360p 6s)")
     tot = {c: 0 for c in cols}
     saved = 0
     for p, pr in rows:
@@ -248,9 +252,9 @@ def print_table(rows):
             tot[c] += pr[c][1]
         saved += pr[("360p", 6)][2]
         sv = pr[("360p", 6)][2]
-        print(f" {p['id']:<4}{p['skill']:<16}{pr[('360p', 6)][0]:>6}   {cells}   {sv or ''}")
+        print(f" {p['id']:<{w}}{p['skill']:<16}{pr[('360p', 6)][0]:>6}   {cells}   {sv or ''}")
     cells = "   ".join(f"{tot[c]:>{len(f'{c[0]} {c[1]}s')}}" for c in cols)
-    print(f" {'all':<20}{'':>6}   {cells}   {saved or ''}")
+    print(f" {'all':<{w + 16}}{'':>6}   {cells}   {saved or ''}")
     return tot, saved
 
 

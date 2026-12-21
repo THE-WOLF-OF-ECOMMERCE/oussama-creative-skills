@@ -50,6 +50,7 @@ page. A skill making the video writes the source in its script; a study shows as
 ## «السكر الأمثل» (Saudi Arabia, «لمرضى السكر وأهاليهم»): the facts, each read at its source
 
 Checked on 2026-12-21 from the PubMed records (NCBI E-utilities) and, for the GI values, the paper's own Table 1.
+The beliefs about sugar, dates, bread and "natural" drinks are common in Saudi Arabia in Oussama's words (2026-12-21).
 
 | id | Kind | What people believe | What is true | Source | Its own words |
 |---|---|---|---|---|---|
@@ -59,6 +60,7 @@ Checked on 2026-12-21 from the PubMed records (NCBI E-utilities) and, for the GI
 | h4 | belief | «العصير الطبيعي صحي لمرضى السكر» | In three large cohorts, more fruit juice went with a higher risk of type 2 diabetes, whole fruit with a lower one | Muraki et al., *BMJ* 2013;347:f5001, [PMID 23990623](https://pubmed.ncbi.nlm.nih.gov/23990623/) | "greater consumption of fruit juice is associated with a higher risk" |
 | h5 | belief | «التمر ممنوع على مريض السكر» | Five date varieties, Khalas among them, had a low GI, and eating them gave no significant sugar spike in people with type 2 diabetes | Alkaabi et al., *Nutr J* 2011;10:59, [PMID 21619670](https://pubmed.ncbi.nlm.nih.gov/21619670/) | "low glycemic indices for the five types of dates … does not result in significant postprandial glucose excursions" |
 | h6 | fact | — | Each extra daily serving of white rice is linked to an 11% higher risk of type 2 diabetes | Hu et al., *BMJ* 2012;344:e1454, [PMID 22422870](https://pubmed.ncbi.nlm.nih.gov/22422870/) | "for each serving per day increment of white rice intake, the relative risk of type 2 diabetes was 1.11 (1.08 to 1.14)" |
+| h7 | fact | — | Boiled white rice has a GI of 73, almost white bread's 75 | Atkinson 2008, the same table | "White rice, boiled 73 ± 4" · "White wheat bread 75 ± 2" |
 
 Their limits, for the script:
 - h1: the table's bread is made from whole-wheat flour. The 1-point gap is inside the error: say "almost the same",
@@ -79,6 +81,7 @@ Hook lines from them (Gulf, the group named):
   (66,105 + 85,104 + 36,173 people, from the paper's abstract)
 - h5: «التمر مو ممنوع على مريض السكر… دراسة على خمسة أنواع منها الخلاص لقت مؤشرها السكري منخفض.»
 - h6: «كل صحن رز أبيض زيادة في اليوم… يرتبط بخطر أعلى للسكري بـ11%.»
+- h7: «صحن الرز الأبيض اللي في غدانا مؤشره السكري 73… تقريبًا مثل الخبز الأبيض.»
 
 **To confirm before use** (seen only in search summaries; the pages blocked automated readers on 2026-12-21):
 - IDF Diabetes Atlas, Saudi Arabia: 23.1% of adults 20-79 with diabetes (age-standardised, 2024), 43.6% of them

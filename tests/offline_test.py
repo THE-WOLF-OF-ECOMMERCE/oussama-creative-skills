@@ -457,6 +457,62 @@ def launch_brief(root):
     check("❌ p3: hook 1 opens on no fact" in out and "❌ p3: hook 2: fact h9 isn't a sourced fact" in out,
           "launch/proposals: a hook with no sourced fact behind it stops it")
 
+    # /launch iterate: made-up numbers for p1's 3 hooks, hook C wins; then 3 new creatives, one of each kind
+    with open(os.path.join(lf, "proposals.json"), "w", encoding="utf-8") as f:
+        json.dump(props, f, ensure_ascii=False)
+    ad = lambda h, imp, p3, tp, p50, clk, res: {"hook": h, "spend": 300, "impressions": imp, "plays_3s": p3,  # noqa: E731
+                                                "thruplays": tp, "plays_50": p50, "link_clicks": clk, "results": res}
+    kp = {"version": 1, "proposal": "p1", "currency": "SAR", "made_up": True,
+          "ads": [ad("A", 40000, 8800, 2200, 1320, 440, 11), ad("B", 38000, 6840, 1368, 821, 342, 7),
+                  ad("C", 41000, 13120, 4330, 2361, 525, 19)]}
+    with open(os.path.join(lf, "kpis.json"), "w", encoding="utf-8") as f:
+        json.dump(kp, f, ensure_ascii=False)
+    out = run("skills/launch/scripts/iterate.py", "diagnose", cwd=proj)
+    d = load(os.path.join(lf, "iterate.json"))
+    t = d["trails"] or {}
+    check(d["winner"] == "C" and d["leads"] == "hook" and (t.get("step"), t.get("behind")) == ("click", "A")
+          and abs(t.get("by", 0) - 1.25) < 0.01
+          and d["early"] and "🏆 winner: hook C" in out and "hook B loses most at hook rate" in out,
+          "launch/iterate: the lowest CPA wins; why it won, where it trails, where each other hook loses")
+    kp["ads"][1]["plays_3s"] = 50000
+    with open(os.path.join(lf, "kpis.json"), "w", encoding="utf-8") as f:
+        json.dump(kp, f, ensure_ascii=False)
+    code, out = say("diagnose", script="skills/launch/scripts/iterate.py")
+    check(code == 1 and "hook B: impressions ≥ 3-second plays" in out, "launch/iterate: columns that can't be true stop it")
+    kp["ads"][1]["plays_3s"] = 6840
+    with open(os.path.join(lf, "kpis.json"), "w", encoding="utf-8") as f:
+        json.dump(kp, f, ensure_ascii=False)
+    run("skills/launch/scripts/iterate.py", "diagnose", cwd=proj)
+
+    def creative(cid, kind, skill="educational-ad", angle="a1 · تعب الساعة ثلاث", **kw):
+        c = prop(cid, skill, angle=angle, keeps="البداية C", changes="شي واحد", **kw)
+        c["kind"] = kind
+        return c
+    win_line = props["proposals"][0]["hooks"][2]["line"]
+    fix = creative("p1-f", "fix", aims="click", clips={"talk": 0, "other": 0})
+    fix["hooks"][0] = {"title": "C", "line": win_line, "image": "صورة"}
+    nx = {"version": 1, "from": "p1", "winner": "C",
+          "creatives": [creative("p1-h2", "hooks"), creative("p9", "angle", angle="a9 · زاوية C"), fix]}
+    with open(os.path.join(lf, "next.json"), "w", encoding="utf-8") as f:
+        json.dump(nx, f, ensure_ascii=False)
+    out = run("skills/launch/scripts/iterate.py", "build", cwd=proj)
+    with open(os.path.join(lf, "iterate.html"), encoding="utf-8") as f:
+        page = f.read()
+    check(re.search(r" p1-h2 +educational-ad +0 ", out) and re.search(r" p9 +educational-ad +5 +30 ", out)
+          and re.search(r" p1-f +educational-ad +0 ", out) and "أرقام مختلقة للتجربة" in page
+          and "فازت: أرخص طلب" in page and "البداية الفائزة C كما هي" in page,
+          "launch/iterate: 3 creatives priced (new hooks and a fix cost only their new clips), the page in Arabic")
+    nx["creatives"][0]["skill"] = "short-podcast"
+    nx["creatives"][2]["aims"] = "hook"
+    nx["creatives"][2]["hooks"][0]["line"] = "سطر جديد"
+    nx["creatives"][1]["kind"] = "hooks"
+    with open(os.path.join(lf, "next.json"), "w", encoding="utf-8") as f:
+        json.dump(nx, f, ensure_ascii=False)
+    code, out = say("build", script="skills/launch/scripts/iterate.py")
+    check(code == 1 and "one of each kind" in out and "p1-h2: new hooks go on the winning video itself" in out
+          and "p1-f: the winner trails at click, not hook" in out and "hook 1 of a fix is the winning hook C" in out,
+          "launch/iterate: a missing kind, new hooks on another format, a fix of the wrong step and a changed winner stop it")
+
     shots = os.path.join(proj, "broll")
     os.makedirs(shots)
     shutil.copy(os.path.join(FIX, "zakham-shots.json"), os.path.join(shots, "zakham-shots.json"))

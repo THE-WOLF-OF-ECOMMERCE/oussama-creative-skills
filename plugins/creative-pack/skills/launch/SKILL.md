@@ -1,6 +1,6 @@
 ---
 name: launch
-description: Launch a product from one photo - the orchestrator. Before anything is made it researches: the student's GCC market first, in Meta Ad Library and TikTok Creative Center through Claude in Chrome (plus the student's spy tool), then the bigger markets (US, UK, EU), real PubMed studies on the ingredients with an image of each abstract, and competitor footage transformed for reuse; then an Arabic report the student approves; then the product brief every skill reads, and 7-8 ad proposals priced in Flow credits. Later phases add production with the pack's other skills and iterations on winners. Health and cosmetic products, GCC, Facebook and TikTok. Use when the student sends one product photo and wants ads, or says "launch", "research this product", «لانش», «أطلق المنتج», «ابحث لي عن المنتج», «وش يشتغل في السوق», «حلّل المنافسين». Not for one video in a format already chosen: use that format's skill.
+description: Launch a product from one photo - the orchestrator. Before anything is made it researches: the student's GCC market first, in Meta Ad Library and TikTok Creative Center through Claude in Chrome (plus the student's spy tool), then the bigger markets (US, UK, EU), real PubMed studies on the ingredients with an image of each abstract, and competitor footage transformed for reuse; then an Arabic report the student approves; then the product brief every skill reads, and 7-8 ad proposals priced in Flow credits. Then production with the pack's other skills, and iterations on the winning hook from the student's Ads Manager numbers (/launch iterate). Health and cosmetic products, GCC, Facebook and TikTok. Use when the student sends one product photo and wants ads, or says "launch", "research this product", «لانش», «أطلق المنتج», «ابحث لي عن المنتج», «وش يشتغل في السوق», «حلّل المنافسين». Not for one video in a format already chosen: use that format's skill.
 ---
 
 # Launch: one product photo → research → report → (brief, proposals, production, iterations)
@@ -17,13 +17,13 @@ report, in Arabic, to approve. It calls the pack's other skills for production; 
 3. REPORT     report.py build → the student reads it and approves             ← STOP: nothing is made before this
 4. BRIEF      proposals.py brief → launch/brief.json, what the student confirmed → brief.py check
 5. PROPOSALS  7-8 ideas → proposals.py build: the credits of each and in total  ← STOP: the student picks
-6-9           production with 3 hooks · delivery · /launch iterate   (coming)
+6-8. PRODUCE  the picked proposal's skill makes it with its 3 hooks, one video at a time  ← STOP after the first
+9. ITERATE    /launch iterate: each hook's numbers → iterate.py diagnose → 3 new creatives → iterate.py build ← STOP
 ```
 
-**Built so far: steps 0-5 (phases 1 and 2).** Steps 6-9 come in phases 3-4. When the student picks a proposal, say
-launch can't produce it yet, and run that proposal's skill (`cloning`, `short-podcast`, `animation`,
-`educational-ad`): it reads the brief and the proposal (`brief.py show --for <skill> --proposal <id>`) and asks only
-what's missing.
+**Producing (6-8):** run the picked proposal's skill (`cloning`, `short-podcast`, `animation`, `educational-ad`): it
+reads the brief and the proposal (`brief.py show --for <skill> --proposal <id>`) and asks only what's missing. The
+first video goes to the student before the rest (shared rules).
 
 **Shared rules first:** read `${CLAUDE_PLUGIN_ROOT}/shared/creative-rules.md` before step 1. It covers tools,
 dialect, voice-over, ad structure, real proof and compliance. This file adds research. Two of its rules matter most
@@ -253,6 +253,29 @@ picks would cost more than the balance, say so before they pick (a free plan als
 the table, the balance and the path, and stop:
 > «المقترحات جاهزة: `launch/proposals.html`. اختر الأفكار اللي تبيها، وما نصرف ولا كريدت قبل ما توافق على العدد والتكلفة.»
 
+### 9. Iterate on the winner (`/launch iterate`)
+
+When a produced video has run with its 3 hooks, ask the student for each hook's columns from Ads Manager, over the
+same dates, and write them in `launch/kpis.json` (`references/iterate.md`: the column names, `min_results`). Never
+fill a number yourself. Then:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/iterate.py" diagnose
+```
+
+It works out each hook's rates (hook rate, hold rate, 50% views, CTR, clicks per viewer, order rate) and CPA, names
+the winner (the lowest CPA), why it won, where it trails, and where each other hook loses viewers. It compares the
+hooks with each other only. Then write `launch/next.json`: 3 new creatives, one of each kind (`hooks`: new hooks on
+the winning body; `angle`: a whole video on the winning hook's angle; `fix`: the winner with one change where it
+trails), each with 3 hooks on sourced facts (a fix keeps the winning hook as hook 1), and:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/iterate.py" build --png
+```
+
+Send the student `launch/iterate.html` (the numbers, the diagnosis, the 3 creatives and their credits) and stop: they
+pick before anything is made.
+
 ## Output
 
 - `launch/research.json`: everything found, the one source for later phases.
@@ -260,6 +283,8 @@ the table, the balance and the path, and stop:
 - `launch/shots/`, `launch/studies/`, `launch/media/reuse/`: ad pictures, abstract cards, reusable clips.
 - `launch/brief.json`: the product brief every skill reads.
 - `launch/proposals.json`, `launch/proposals.html` (and `.png`): the 7-8 proposals with their credits.
+- `launch/kpis.json`, `launch/iterate.json`, `launch/next.json`, `launch/iterate.html` (and `.png`): the numbers of
+  one video's hooks, the diagnosis and the 3 new creatives.
 
 ## Quality checklist
 
@@ -278,6 +303,7 @@ the table, the balance and the path, and stop:
 - [ ] 7-8 proposals over the angles, personas and formats, each with 3 hooks, its why and its ads; no proposal is only
       another one's hook; short podcasts are one expert; `proposals.py build` passed
 - [ ] No Flow credits spent; the student approved the report, then picked proposals, before anything was produced
+- [ ] Iterate: every number is the student's own from Ads Manager; the hooks are compared with each other only; 3 new creatives, one of each kind, priced, and nothing made before the student picks
 
 ## References
 
@@ -288,6 +314,7 @@ the table, the balance and the path, and stop:
 | `references/research-json.md` | Every field of `research.json` |
 | `references/brief-json.md` | Every field of `brief.json`, and which skill reads which |
 | `references/proposals.md` | `proposals.json`, how to spread the ideas, and the credit counts behind the prices |
+| `references/iterate.md` | `kpis.json` (Ads Manager's columns), how the diagnosis reads them, and the 3 kinds of new creative |
 | `references/hooks.md` | The hook rule (a shocking fact or a common wrong belief, true and sourced), how to find them, and «السكر الأمثل»'s, each with its source |
 
 ## Gotchas
