@@ -11,7 +11,7 @@ by real studies; then the character finds the product, is shown using it, and li
 problem comes back changed, so the viewer sees the effect. A sound effect lands on every beat, over a music bed.
 
 ```
-HOOK       0-5 s    the problem in daily life, at once · the character's first words · hook banner · audience tag
+HOOK       0-5 s    the problem in daily life, at once · the character's first words: a common wrong belief or a shocking fact, true and sourced · hook banner · audience tag
 PROBLEM    ~5 s     the exact moment the viewer lives every day · the prop at its worst
 ATTEMPT    ~5 s     what they tried (coffee, a remedy, a habit) and how it failed · thumbs-down
 EDUCATION  ~10 s    what the problem is, why it happens, what's behind it · a 3D look inside · a keyword pill
@@ -275,6 +275,7 @@ their verdict.
 - [ ] Every study cited is real, in `studies` with its link, in soft words, with no invented number; `sources.md` sent
 - [ ] The story turns on a prop or gesture shown in the problem and shown again, changed, after the product
 - [ ] The audience named on screen for the whole video; the character's first words in the first second
+- [ ] The first words carry a common wrong belief or a shocking fact, true, its source noted in the story (the brief's `hook_facts`); never invented
 - [ ] Every line whisper-checked in vo.py and ✅ in assemble.py's final check
 - [ ] The product only from the solution on, shown in use; the same pack in every frame
 - [ ] The pack's claim line (`pack_claim`), if it has one, can't be read on the product card, the end card or any frame: angle or distance, no blur

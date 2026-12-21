@@ -8,10 +8,16 @@ the price or the proof: the report shows what is missing.
 
 > «قبل ما أبدأ البحث، 5 أسئلة سريعة (آخر سؤالين اختياريين):
 > 1) في أي دولة خليجية تبيع؟ (السعودية، الإمارات، الكويت، قطر، عُمان، البحرين)
-> 2) كم السعر، ووش العرض؟ (سعر الحبة، عرض أكثر من حبة، التوصيل، الدفع عند الاستلام)
+> 2) كم السعر، ووش العرض؟ (سعر الحبة، عرض أكثر من حبة، التوصيل، الدفع عند الاستلام) وكم أقصى مبلغ تقدر تصرفه
+>    في الإعلانات على الطلب الواحد؟
 > 3) وش عندك إثبات؟ عدد الطلبات في الشهر، تقييمات، صور تعليقات أو محادثات عملاء. أرسل الموجود فقط.
 > 4) <سؤال لهذا المنتج>
 > 5) <سؤال لهذا المنتج>»
+
+The last part of question 2 is the CPA target (Oussama, 2026-12-21): the most one order may cost in ads, in the ad
+account's currency. Write it in `intake.cpa_target` (a number; null when the student doesn't know yet). The brief carries
+it as `targets.cpa`, and `/launch iterate` reads every ad against it (`references/iterate.md`). When the student doesn't
+know it, don't guess one: iterate asks again.
 
 ## The market sets the dialect
 

@@ -40,6 +40,9 @@ it: "lots of mistakes... I understood nothing, there's no coherence in what he s
 - **Test:** read only the first three words of each row, in order. They should tell one story.
 
 ## The hook
+- **A shocking fact, or a common belief that is wrong** («تحسب X؟… الحقيقة Y»): the first sentence is always one of the
+  two (Oussama, 2026-12-21). The fact is true and its source noted in the script; the brief's `hook_facts` holds the
+  sourced ones (launch's `references/hooks.md` has «السكر الأمثل»'s).
 - **A real fact.** Health misinformation gets ads rejected. Use a fact you can source (a study, a health authority) or
   one the student gives you. Never invent a number or round one up. If you aren't sure it's true, ask the student or
   drop it. When it comes from a study, show the source as a small line on screen (pod-host-cta did:

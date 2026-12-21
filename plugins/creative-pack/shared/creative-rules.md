@@ -46,7 +46,7 @@ can look alike. Never call something a bot check, or a plan limit, unless Flow's
 
 | What you see | What it is | What to do |
 |---|---|---|
-| Flow's words "We noticed some unusual activity" (the job error or the tile) | Google's bot check. Flow refunds the clip | Stop queueing, tell the student, resume later in smaller batches. Never work around it. Google's message names browser extensions that change the page as a cause: doctor lists the ones in Flow's Chrome |
+| Flow's words "We noticed some unusual activity" (the job error or the tile) | Google's bot check. Flow refunds the clip | Stop queueing, tell the student, resume later in smaller batches. Never work around it. Google's message names browser extensions that change the page as a cause: doctor lists the ones in Flow's Chrome, and flags a VPN or an ad blocker as a bot-check risk for the student to remove |
 | Flow's words about credits, a limit or the plan ("Add AI credits"…), or a balance below the next clip | Out of generations or credits. A free plan runs out of image generations, too | Stop and tell the student, in simple Arabic: «خطتك في Flow خلصت توليداتها أو الكريدت. اشحن الرصيد أو انتقل إلى حساب Flow آخر، ثم قل لي: كمّل.» Never switch Flow accounts yourself, and never queue on another account |
 | "tile menu has no Download item. It offered: Delete" | A failed tile, whose reason flow-mcp did not read | Don't retry. Read Flow's words: `node "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/flow_why.js"` (read only; flowq runs it), or the student reads the tile in Flow's window. Then follow the row they match |
 | "tile menu did not open" | A flow-mcp glitch: the image or clip is usually in the project | Download it from the project (`flow_assets`, then `flow_download` of its title; `flowq.py recover` for clips). Never re-queue first |
@@ -71,7 +71,7 @@ can look alike. Never call something a bot check, or a plan limit, unless Flow's
 
 Write every ad for a cold viewer who has never heard of the product.
 
-1. **Hook and callout (first 1–2 s).** Open on the viewer's problem. Name the audience out loud and on screen («هذا الكلام لمرضى السكر وأهاليهم»), and keep an audience tag on screen for the whole video. Cloning and educational-ad keep the tag optional and off by default: their skills say how to add one.
+1. **Hook and callout (first 1–2 s).** Open on the viewer's problem with a shocking fact, or a common belief most people think is true but is wrong ("you think X… but actually Y"). The fact is true and backed by a source (a study, an official health body, a standard reference table), and the source is noted with the hook (the brief's `hook_facts`, the script). Never invent a myth, a fact or a number to make a hook (Oussama, 2026-12-21; launch's `references/hooks.md`). Name the audience out loud and on screen («هذا الكلام لمرضى السكر وأهاليهم»), and keep an audience tag on screen for the whole video. Cloning and educational-ad keep the tag optional and off by default: their skills say how to add one.
 2. **Problem.** The pain, kept short.
 3. **Education.** What happens in the body and why. Sell the mechanism, not the product: "the solution is what this blend does", ingredient by ingredient.
 4. **Product.** Name it last: what it is, how to use it, and one value line from the landing page (for example orders per month). The product appears on screen only when it's mentioned, never in hand from the first frame.

@@ -13,7 +13,11 @@ works exactly as before.
         Checks the brief's fields. Exit 1 on a ❌.
 
 Library: load(folder) -> the brief or None; value(brief, input) -> its answer or ""; pack_angle() -> the prompt line the
-plan scripts add to every pack shot when the pack carries a claim line.
+plan scripts add to every pack shot when the pack carries a claim line; fact_problems(fact) -> what a hook fact lacks;
+targets(brief) -> the numbers /launch iterate reads an ad by, Oussama's defaults with the student's changes.
+
+Hooks (Oussama, 2026-12-21): every hook opens on a shocking fact or a common belief that is wrong, and the fact is true
+and sourced. The brief's "hook_facts" holds them, each with its source; a skill writes its hooks from these only.
 
 Skills: cloning, short-podcast, animation, educational-ad, launch. Every field is in launch's
 references/brief-json.md. An empty value ("", [], null) means unknown: the skill asks it.
@@ -55,6 +59,45 @@ LABELS = {"photo": "product photo", "facts": "product facts", "ingredients": "in
           "offer": "offer", "use_for": "how long to use it", "disclaimer": "landing page disclaimer",
           "proof": "social proof", "studies": "studies"}
 REUSERS = {"cloning", "short-podcast", "educational-ad"}   # the formats that can use a reused clip (not animation)
+FACT_KINDS = ("belief", "fact")   # a common belief that is wrong ("you think X… but Y"), or a shocking true fact
+# How /launch iterate reads an ad's numbers: Oussama's defaults (2026-12-21), each one the student may change in the
+# brief's "targets". cpa (the most one order may cost, in the ad account's currency) is the student's own, asked at
+# intake: no default.
+TARGETS = {"cpa": None, "min_impressions": 2000, "min_results": 10, "hook_rate": 0.25, "hold_rate": 0.10, "ctr": 0.01}
+
+
+def targets(b):
+    """The brief's targets over Oussama's defaults: a key the brief leaves out or null keeps the default."""
+    t = dict(TARGETS)
+    t.update({k: v for k, v in ((b or {}).get("targets") or {}).items() if k in TARGETS and v is not None})
+    return t
+
+
+def target_problems(t):
+    """What is wrong in a brief's "targets": [] when it is fine."""
+    bad = [f"targets.{k}: no such target (they are {', '.join(TARGETS)})" for k in t if k not in TARGETS]
+    for k, v in t.items():
+        if k not in TARGETS or v is None:
+            continue
+        if not isinstance(v, (int, float)) or isinstance(v, bool) or v <= 0:
+            bad.append(f"targets.{k} must be a number above 0 (or null for the default)")
+        elif k in ("hook_rate", "hold_rate", "ctr") and v >= 1:
+            bad.append(f"targets.{k} is a share: 0.25 for 25%")
+        elif k.startswith("min_") and int(v) != v:
+            bad.append(f"targets.{k} must be a whole number")
+    return bad
+
+
+def fact_problems(f):
+    """What a hook fact lacks before a hook may open on it: [] when it is complete."""
+    bad = [k for k in ("id", "truth", "source", "link", "quote", "checked") if not f.get(k)]
+    if f.get("kind") not in FACT_KINDS:
+        bad.append("kind (belief or fact)")
+    if f.get("kind") == "belief" and not f.get("belief"):
+        bad.append("belief")
+    if f.get("link") and not str(f["link"]).startswith("http"):
+        bad.append("link (a web address)")
+    return bad
 
 
 def load(folder="."):
@@ -160,7 +203,16 @@ def show(folder, skill, pid=None):
         print(f" ✅ {'the idea':<24} {prop['idea']}")
     for n, h in enumerate((prop or {}).get("hooks") or [], 1):
         print(f" ✅ {f'hook {n}':<24} «{h.get('title')}» · {h.get('line')} · image: {h.get('image')}"
-              + (f" ({h['reuse']})" if h.get("reuse") else ""))
+              + (f" ({h['reuse']})" if h.get("reuse") else "") + (f" · fact {h['fact']}" if h.get("fact") else ""))
+    facts = [f for f in b.get("hook_facts") or [] if not fact_problems(f)]
+    if facts:
+        print(" Hook facts (every hook opens on one of these; its source goes in the script):")
+        for f in facts:
+            head = f"«{f['belief']}» → " if f.get("kind") == "belief" else ""
+            print(f"   💡 {f['id']}  {head}{f['truth']}  [{f['source']}: {f['link']}]")
+    else:
+        print(" Hook facts: none in the brief. Find one true, sourced fact or wrong belief before writing a hook "
+              "(launch's references/hooks.md); never invent one.")
     rules = []
     if p.get("pack_claim"):
         rules.append(f"the pack line «{p['pack_claim']}» is never readable on screen: show the pack at an angle or "
@@ -203,7 +255,7 @@ def check(folder):
     for k in ("ingredients", "say"):
         if not isinstance(p.get(k, []), list):
             bad.append(f"product.{k} must be a list")
-    for k in ("dont_say", "angles", "reuse", "studies"):
+    for k in ("dont_say", "angles", "reuse", "studies", "hook_facts"):
         if not isinstance(b.get(k, []), list):
             bad.append(f"{k} must be a list")
     d = (b.get("disclaimer") or {}).get("on_landing_page")
@@ -220,14 +272,27 @@ def check(folder):
     for s in b.get("studies") or []:
         if not s.get("pmid") or not s.get("link"):
             bad.append(f"study {s.get('ingredient')}: needs pmid and link")
+    if not isinstance(b.get("targets", {}), (dict, type(None))):
+        bad.append("targets must be an object ({\"cpa\": …})")
+    else:
+        bad += target_problems(b.get("targets") or {})
     if b.get("studies") and b.get("studies_hold"):
         bad.append("studies and studies_hold together: a study is either usable or on hold")
+    fids = [f.get("id") for f in b.get("hook_facts") or []]
+    if len(fids) != len(set(fids)):
+        bad.append("every hook fact needs its own id")
+    for f in b.get("hook_facts") or []:
+        miss = fact_problems(f)
+        if miss:
+            bad.append(f"hook fact {f.get('id') or '?'}: needs {', '.join(miss)}: a hook never opens on an unsourced fact")
     for x in bad:
         print(f"❌ {x}")
     unknown = [LABELS[k] for k in ("doses", "how_to_use", "use_for", "disclaimer", "proof")
                if not value(b, k, folder)]
     if unknown:
         print(f"⚠️ unknown, so the skills ask: {', '.join(unknown)}")
+    if not bad and targets(b)["cpa"] is None:
+        print("⚠️ targets.cpa (the most one order may cost) is unknown: /launch iterate asks the student")
     if not bad:
         print(f"✅ {kit.rel(path)}: «{p.get('name')}», {len(b.get('angles') or [])} angles, "
               f"{len(b.get('reuse') or [])} clips to reuse")

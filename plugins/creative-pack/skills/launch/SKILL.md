@@ -1,6 +1,6 @@
 ---
 name: launch
-description: Launch a product from one photo - the orchestrator. Before anything is made it researches: the student's GCC market first, in Meta Ad Library and TikTok Creative Center through Claude in Chrome (plus the student's spy tool), then the bigger markets (US, UK, EU), real PubMed studies on the ingredients with an image of each abstract, and competitor footage transformed for reuse; then an Arabic report the student approves; then the product brief every skill reads, and 7-8 ad proposals priced in Flow credits. Later phases add production with the pack's other skills and iterations on winners. Health and cosmetic products, GCC, Facebook and TikTok. Use when the student sends one product photo and wants ads, or says "launch", "research this product", «لانش», «أطلق المنتج», «ابحث لي عن المنتج», «وش يشتغل في السوق», «حلّل المنافسين». Not for one video in a format already chosen: use that format's skill.
+description: Launch a product from one photo - the orchestrator. Before anything is made it researches: the student's GCC market first, in Meta Ad Library and TikTok Creative Center through Claude in Chrome (plus the student's spy tool), then the bigger markets (US, UK, EU), real PubMed studies on the ingredients with an image of each abstract, and competitor footage transformed for reuse; then an Arabic report the student approves; then the product brief every skill reads, and 7-8 ad proposals priced in Flow credits. Then production with the pack's other skills, and iterations on the winning hook from the student's Ads Manager numbers (/launch iterate). Health and cosmetic products, GCC, Facebook and TikTok. Use when the student sends one product photo and wants ads, or says "launch", "research this product", «لانش», «أطلق المنتج», «ابحث لي عن المنتج», «وش يشتغل في السوق», «حلّل المنافسين». Not for one video in a format already chosen: use that format's skill.
 ---
 
 # Launch: one product photo → research → report → (brief, proposals, production, iterations)
@@ -17,13 +17,14 @@ report, in Arabic, to approve. It calls the pack's other skills for production; 
 3. REPORT     report.py build → the student reads it and approves             ← STOP: nothing is made before this
 4. BRIEF      proposals.py brief → launch/brief.json, what the student confirmed → brief.py check
 5. PROPOSALS  7-8 ideas → proposals.py build: the credits of each and in total  ← STOP: the student picks
-6-9           production with 3 hooks · delivery · /launch iterate   (coming)
+6-8. PRODUCE  the picked proposal's skill makes it with its 3 hooks, one video at a time  ← STOP after the first
+9. ITERATE    /launch iterate: each hook's numbers → iterate.py diagnose (targets, weak step) → 2-3 new creatives
+              → iterate.py build                                             ← STOP
 ```
 
-**Built so far: steps 0-5 (phases 1 and 2).** Steps 6-9 come in phases 3-4. When the student picks a proposal, say
-launch can't produce it yet, and run that proposal's skill (`cloning`, `short-podcast`, `animation`,
-`educational-ad`): it reads the brief and the proposal (`brief.py show --for <skill> --proposal <id>`) and asks only
-what's missing.
+**Producing (6-8):** run the picked proposal's skill (`cloning`, `short-podcast`, `animation`, `educational-ad`): it
+reads the brief and the proposal (`brief.py show --for <skill> --proposal <id>`) and asks only what's missing. The
+first video goes to the student before the rest (shared rules).
 
 **Shared rules first:** read `${CLAUDE_PLUGIN_ROOT}/shared/creative-rules.md` before step 1. It covers tools,
 dialect, voice-over, ad structure, real proof and compliance. This file adds research. Two of its rules matter most
@@ -42,6 +43,7 @@ here: never invent a study, a number or a review, and never work around a bot ch
 | Product photo | Required | One clear photo (the pack, or a page of the landing page). Any format: `init` makes a PNG copy |
 | Market | Required, question 1 | A GCC country: Saudi Arabia, UAE, Kuwait, Qatar, Oman, Bahrain. Sets the research country and the dialect |
 | Price and offer | Asked, question 2 | Price, packs, free delivery, COD. Not given → the report says «لم يُذكر» |
+| CPA target | Asked, question 2 | The most one order may cost in ads (`intake.cpa_target` → the brief's `targets.cpa`). Not given → `/launch iterate` asks again; never guessed |
 | Social proof | Asked, question 3 | Orders per month, reviews, screenshots: only what the student gives |
 | 2 questions for this product | Asked, optional | Chosen from the photo: `references/intake.md` |
 
@@ -215,7 +217,13 @@ know stays empty, and every skill asks it. Fill only what the student said or th
 (`references/brief-json.md`): who the product is for, the guarantee, the proof the student confirmed, whether the
 landing page carries the disclaimer, and `dont_say`: every warning of the report that limits what an ad says (an
 ingredient the page doesn't list, the pack's claim line, a usage nobody confirmed). Never fill a dose or a usage from a
-competitor's page. Then:
+competitor's page.
+
+**Hook facts.** Every hook opens on a shocking fact or a common belief that is wrong, true and sourced
+(`references/hooks.md`). Find 5-8 for the product's problem and market, read each at its source (the PubMed record, the
+paper's table, the health body's page), and write them in `hook_facts` with the source, link, its own words and how it
+was read. A belief the market holds comes from the research or the student; never invent a myth, a fact or a number. A
+page you couldn't read keeps its fact out of `hook_facts` (list it for the student to confirm). Then:
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/brief.py" check
@@ -226,7 +234,8 @@ From now on every skill reads the brief first and never asks again what it holds
 ### 5. Proposals and credits
 
 Write 7-8 proposals in `launch/proposals.json` (`references/proposals.md`). Each one is a format skill, the general
-idea, its 3 hooks (each a new image, opening line and hook title on the same body), the audience and the problem, the
+idea, its 3 hooks (each a new image, opening line and hook title on the same body, and the `fact` from `hook_facts` it
+opens on, so each hook shows its source), the audience and the problem, the
 angle (from the brief), why this angle (with the ads behind it), the reused clips it uses, and what's missing before
 production. Spread them over the report's angles, personas and the four formats, and add no claim the brief doesn't
 carry. An idea that only changes another one's opening is one of its hooks, not a proposal. A short podcast is one
@@ -237,14 +246,45 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/proposals.py" build --png
 ```
 
 It refuses cure wording, the pack's claim line, an ad or clip that isn't in `research.json`, a clip whose pack line
-reads, a reused clip in animation, a proposal without 3 hooks, a second person in a short podcast, and two proposals
-with the same format and angle. It prices every proposal with its 3 hooks at 360p and 720p, with 6 s and 8 s clips,
+reads, a reused clip in animation, a proposal without 3 hooks, a hook with no sourced fact, a second person in a
+short podcast, and two proposals with the same format and angle. It prices every proposal with its 3 hooks at 360p and 720p, with 6 s and 8 s clips,
 minus the Flow clips the reused ones replace, prints the table and writes `launch/proposals.html`. The
 clip counts come from each format's real runs (`references/proposals.md`); set `clips` in a proposal whose plan
 differs. Read the Flow balance (`flow_status`: `credits_remaining`, `plan`) and put it beside the totals: when the
 picks would cost more than the balance, say so before they pick (a free plan also caps its images). Send the student
 the table, the balance and the path, and stop:
 > «المقترحات جاهزة: `launch/proposals.html`. اختر الأفكار اللي تبيها، وما نصرف ولا كريدت قبل ما توافق على العدد والتكلفة.»
+
+### 9. Iterate on the winner (`/launch iterate`)
+
+When a produced video has run with its 3 hooks, ask the student for each hook's columns from Ads Manager, over the
+same dates, and write them in `launch/kpis.json` (`references/iterate.md`: the column names). Never fill a number
+yourself. If the brief has no `targets.cpa`, ask the student now for the most one order may cost and write it there.
+Then:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/iterate.py" diagnose
+```
+
+It reads every hook against the brief's `targets` (Oussama's defaults, 2026-12-21: compare only after 2,000
+impressions per hook; a winner after 10 orders; hook rate ≥ 25%, hold rate ≥ 10%, CTR ≥ 1%; the student's CPA). Exit
+3 with a hook under 2,000 impressions: tell the student to keep the ads running, and stop. Otherwise it works out each
+hook's rates and CPA, names the winner (the lowest CPA), why it won, where it trails, where each hook misses a target,
+and the winner's weak step with Oussama's fix: hook rate → new hooks on the same video; hold rate → tighten and speed
+up what comes right after the hook; CTR → stronger proof, offer and CTA; orders after the click → the landing page or
+the offer: tell the student so, and make no creative for it. With fewer than 10 orders there is no winner yet: say
+so, and build nothing.
+
+Then write `launch/next.json`: `hooks` (new hooks on the winning body) and `angle` (a whole video on the winning
+hook's angle) always, and `fix` (the winner with the fix for its weak step) when that step is the hold rate or the
+CTR. Each has 3 hooks on sourced facts; a fix keeps the winning hook word for word as hook 1. Then:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/iterate.py" build --png
+```
+
+Send the student `launch/iterate.html` (the numbers against the targets, the diagnosis, the new creatives and their
+credits) and stop: they pick before anything is made.
 
 ## Output
 
@@ -253,6 +293,8 @@ the table, the balance and the path, and stop:
 - `launch/shots/`, `launch/studies/`, `launch/media/reuse/`: ad pictures, abstract cards, reusable clips.
 - `launch/brief.json`: the product brief every skill reads.
 - `launch/proposals.json`, `launch/proposals.html` (and `.png`): the 7-8 proposals with their credits.
+- `launch/kpis.json`, `launch/iterate.json`, `launch/next.json`, `launch/iterate.html` (and `.png`): the numbers of
+  one video's hooks, the diagnosis and the 2-3 new creatives.
 
 ## Quality checklist
 
@@ -267,9 +309,11 @@ the table, the balance and the path, and stop:
       in `unsupported`, so the report opens with it
 - [ ] The pack's claim line (`pack_claim`), if any, was checked in every frame of every reused clip; no blur
 - [ ] The brief holds only what the research found or the student confirmed; unknowns stay empty; `brief.py check` passes
+- [ ] Every hook opens on a `hook_facts` entry: a shocking fact or a common wrong belief, read at its source, never invented
 - [ ] 7-8 proposals over the angles, personas and formats, each with 3 hooks, its why and its ads; no proposal is only
       another one's hook; short podcasts are one expert; `proposals.py build` passed
 - [ ] No Flow credits spent; the student approved the report, then picked proposals, before anything was produced
+- [ ] Iterate: every number is the student's own from Ads Manager; each hook has 2,000 impressions and the winner 10 orders (or the student's targets); the weak step's fix is Oussama's (a weak order rate → the landing page or offer, no creative); the creatives are priced, and nothing is made before the student picks
 
 ## References
 
@@ -280,6 +324,8 @@ the table, the balance and the path, and stop:
 | `references/research-json.md` | Every field of `research.json` |
 | `references/brief-json.md` | Every field of `brief.json`, and which skill reads which |
 | `references/proposals.md` | `proposals.json`, how to spread the ideas, and the credit counts behind the prices |
+| `references/iterate.md` | `kpis.json` (Ads Manager's columns), the targets, how the diagnosis reads them, the fix for each weak step, and the kinds of new creative |
+| `references/hooks.md` | The hook rule (a shocking fact or a common wrong belief, true and sourced), how to find them, and «السكر الأمثل»'s, each with its source |
 
 ## Gotchas
 

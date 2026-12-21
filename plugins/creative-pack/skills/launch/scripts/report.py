@@ -316,7 +316,9 @@ def build(r, folder):
 
     # intake
     q_rows = [("السوق", f"{country(market)}" + (f" · اللهجة: {i.get('dialect')}" if i.get("dialect") else "")),
-              ("السعر والعرض", i.get("price_offer") or "لم يُذكر"), ("الإثبات الاجتماعي", i.get("proof") or "لم يُذكر")]
+              ("السعر والعرض", i.get("price_offer") or "لم يُذكر"),
+              ("أقصى تكلفة للطلب الواحد", str(i["cpa_target"]) if i.get("cpa_target") else "لم يُذكر"),
+              ("الإثبات الاجتماعي", i.get("proof") or "لم يُذكر")]
     qa = "".join(f"<div class='qa'><b>{e(q.get('q'))}</b><span>{e(q.get('a') or 'لم يُجب (اختياري)')}</span></div>"
                  for q in i.get("questions", []))
     parts.append("<section><h2>أسئلة البداية</h2>" + "".join(

@@ -11,7 +11,7 @@ then does he name the product as the one that has exactly those ingredients, bac
 viewer has never heard of the product, so the education does the selling.
 
 ```
-HOOK        0-5 s    a shocking fact, spoken · hook title on top · an image of the problem cut in · audience named
+HOOK        0-5 s    a shocking fact or a common wrong belief, true and sourced, spoken · hook title on top · an image of the problem cut in · audience named
 PROBLEM     ~10 s    what it is, the symptoms the viewer knows, why it happens · 3D renders of the problem
 SOLUTION    ~15 s    the ingredients (or doses), one by one, and why each helps · the product is NOT named
 RECOMMEND   ~12 s    only now the product: it has exactly these ingredients · «عشان كذا أنصح…» · the student's proof
@@ -71,7 +71,7 @@ rules. No brief: it says so, and you ask everything as usual.
 | Landing page disclaimer | Required | Ask: "Does your landing page carry the disclaimer?" If not, it goes in the ad's caption |
 | Quality | Ask before step 4 | 360p or 720p. Show the cost of both |
 | Show the product? | Optional, default no | If yes: a clear product photo; it appears only in media cut-ins, from the recommendation on. A pack with a claim line (the brief's `pack_claim`) only at an angle or from a distance, where the line can't be read |
-| A source for the hook fact | When the hook uses a number or a study | The fact must be real. Its source goes on screen as a small line |
+| A source for the hook fact | Required | Every hook opens on a shocking fact or a common wrong belief, true and sourced (the brief's `hook_facts` holds them). Never invent one. A study's source goes on screen as a small line |
 
 Don't write the script until you have the product facts, the angle, the market and the avatars. Ask for the proof
 before you write the recommendation.
@@ -279,7 +279,7 @@ podcast of a batch waits for their verdict before you make the rest.
 Run every check before sending. Fix anything that fails, then check again.
 
 - [ ] Structure: hook → problem → solution → recommendation → CTA, one thread (each line follows from the one before)
-- [ ] The hook: a true shocking fact in the first sentence, the audience named out loud and on screen in the first 2 s, the hook title names the problem (never the product), an image of the problem cut in
+- [ ] The hook: a shocking fact or a common wrong belief in the first sentence, true, its source noted, the audience named out loud and on screen in the first 2 s, the hook title names the problem (never the product), an image of the problem cut in
 - [ ] The solution explains the ingredients (or doses) one by one, from the student's facts, without naming the product
 - [ ] The pack's claim line (`pack_claim`), if it has one, can't be read in any cut-in: angle or distance, no blur
 - [ ] The product is named first on the first recommendation line; it never appears in the avatar's hands or set, and on screen only if the student asked, only in cut-ins, only from that line on

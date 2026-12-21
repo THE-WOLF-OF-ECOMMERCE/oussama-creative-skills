@@ -376,6 +376,25 @@ def launch_brief(root):
     b["disclaimer"]["on_landing_page"] = False
     b["proof"]["use"] = ["+3000 طلب"]
     b["dont_say"] = ["الكافيين، لين ينكتب في الصفحة"]
+    check(b.get("hook_facts") == [], "launch/brief: drafted with no hook fact (they are found, never made up)")
+    check(b.get("targets") == {"cpa": None, "min_impressions": 2000, "min_results": 10, "hook_rate": 0.25,
+                               "hold_rate": 0.10, "ctr": 0.01},
+          "launch/brief: drafted with Oussama's targets, the CPA target left to the student")
+    b["targets"]["hook_rate"] = 25
+    b["hook_facts"] = [{"id": "h1", "kind": "belief", "belief": "خبز البر ما يرفع السكر",
+                        "truth": "خبز البر 74 والأبيض 75 في جداول المؤشر السكري",
+                        "source": "Atkinson et al., Diabetes Care 2008", "link": "https://pubmed.ncbi.nlm.nih.gov/18835944/",
+                        "quote": "White wheat bread 75 ± 2; Whole wheat/whole meal bread 74 ± 2",
+                        "checked": "2026-12-21: the paper's table 1"},
+                       {"id": "h2", "kind": "fact", "truth": "رقم بدون مصدر"}]
+    with open(os.path.join(lf, "brief.json"), "w", encoding="utf-8") as f:
+        json.dump(b, f, ensure_ascii=False)
+    code, out = say("check", script="shared/edit-kit/brief.py")
+    check(code == 1 and "❌ hook fact h2: needs source, link, quote, checked" in out,
+          "brief: a hook fact without its source is refused")
+    check("❌ targets.hook_rate is a share: 0.25 for 25%" in out, "brief: a target written as a percent is refused")
+    b["hook_facts"] = b["hook_facts"][:1]
+    b["targets"]["hook_rate"] = 0.25
     with open(os.path.join(lf, "brief.json"), "w", encoding="utf-8") as f:
         json.dump(b, f, ensure_ascii=False)
     out = run("skills/launch/scripts/proposals.py", "brief", cwd=proj)
@@ -392,7 +411,7 @@ def launch_brief(root):
     check("🎞" not in out and "studies" in out, "brief: animation gets no live-action clip to reuse")
 
     def prop(pid, skill, **kw):
-        hooks = [{"title": f"عنوان {n}", "line": f"أول جملة {pid} {n}", "image": "صورة"} for n in (1, 2, 3)]
+        hooks = [{"title": f"عنوان {n}", "line": f"أول جملة {pid} {n}", "image": "صورة", "fact": "h1"} for n in (1, 2, 3)]
         return {"id": pid, "skill": skill, "title": "ليش التعب الساعة ثلاث؟", "idea": "فكرة", "audience": "موظفين",
                 "problem": "تعب العصر", "angle": f"a{pid[1:]} · تعب الساعة ثلاث", "why": "شغّال في السوقين",
                 "evidence": ["sa-01", "us-01"], "hooks": hooks, **kw}
@@ -413,12 +432,14 @@ def launch_brief(root):
     with open(os.path.join(lf, "proposals.html"), encoding="utf-8") as f:
         page = f.read()
     check('dir="rtl"' in page and "ليش التعب الساعة ثلاث؟" in page and "16 لقطة فيها كلام و8 لقطات بدون كلام" in page
-          and "البدايات الثلاث" in page and page.count(">عنوان 2</bdi></b>") == 7,
-          "launch/proposals: the Arabic page, with each proposal's 3 hooks and clips")
+          and "البدايات الثلاث" in page and page.count(">عنوان 2</bdi></b>") == 7
+          and page.count("pubmed.ncbi.nlm.nih.gov/18835944") == 21,
+          "launch/proposals: the Arabic page, with each proposal's 3 hooks, the source of each, and clips")
     code, out = say("show", "--for", "educational-ad", "--proposal", "p1", script="shared/edit-kit/brief.py")
     check(code == 0 and "✅ angle and audience       a1 · تعب الساعة ثلاث · for: موظفين" in out
-          and "✅ hook 2                   «عنوان 2» · أول جملة p1 2" in out,
-          "brief: a chosen proposal gives the skill its angle, audience and 3 hooks")
+          and "✅ hook 2                   «عنوان 2» · أول جملة p1 2" in out and "· fact h1" in out
+          and "💡 h1  «خبز البر ما يرفع السكر» → خبز البر 74" in out,
+          "brief: a chosen proposal gives the skill its angle, audience, 3 hooks and their sourced facts")
 
     bad = json.loads(json.dumps(props))
     bad["proposals"][1]["reuse"] = ["m01"]
@@ -428,6 +449,8 @@ def launch_brief(root):
     bad["proposals"][4]["idea"] = "المضيف يسأل الخبير عن التعب"
     bad["proposals"][5]["angle"] = "a1 · تعب الساعة ثلاث"
     bad["proposals"][6]["hooks"] = bad["proposals"][6]["hooks"][:2]
+    del bad["proposals"][2]["hooks"][0]["fact"]
+    bad["proposals"][2]["hooks"][1]["fact"] = "h9"
     with open(os.path.join(lf, "proposals.json"), "w", encoding="utf-8") as f:
         json.dump(bad, f, ensure_ascii=False)
     code, out = say("build", script="skills/launch/scripts/proposals.py")
@@ -437,6 +460,114 @@ def launch_brief(root):
     check("❌ p5: «مضيف»: a short podcast is one expert" in out and "❌ p6: same format and angle as p1" in out
           and "❌ p7: every video gets 3 hooks" in out,
           "launch/proposals: a host in a short podcast, a hook change posing as a video, and missing hooks stop it")
+    check("❌ p3: hook 1 opens on no fact" in out and "❌ p3: hook 2: fact h9 isn't a sourced fact" in out,
+          "launch/proposals: a hook with no sourced fact behind it stops it")
+    bad["proposals"][2]["made"] = "edu/v1"
+    with open(os.path.join(lf, "proposals.json"), "w", encoding="utf-8") as f:
+        json.dump(bad, f, ensure_ascii=False)
+    code, out = say("build", script="skills/launch/scripts/proposals.py")
+    check("❌ p3: hook" not in out and "❌ p5: «علاج»" in out,
+          "launch/proposals: a proposal already made keeps the hooks that ran; its other checks still run")
+
+    # /launch iterate: made-up numbers for p1's 3 hooks, hook C wins; Oussama's targets; then the new creatives
+    def targets(**t):
+        bb = load(os.path.join(lf, "brief.json"))
+        bb["targets"] = {**bb["targets"], **t}
+        with open(os.path.join(lf, "brief.json"), "w", encoding="utf-8") as f:
+            json.dump(bb, f, ensure_ascii=False)
+
+    def kpis(k):
+        with open(os.path.join(lf, "kpis.json"), "w", encoding="utf-8") as f:
+            json.dump(k, f, ensure_ascii=False)
+    with open(os.path.join(lf, "proposals.json"), "w", encoding="utf-8") as f:
+        json.dump(props, f, ensure_ascii=False)
+    ad = lambda h, imp, p3, tp, p50, clk, res: {"hook": h, "spend": 300, "impressions": imp, "plays_3s": p3,  # noqa: E731
+                                                "thruplays": tp, "plays_50": p50, "link_clicks": clk, "results": res}
+    kp = {"version": 1, "proposal": "p1", "currency": "SAR", "made_up": True,
+          "ads": [ad("A", 40000, 8800, 2200, 1320, 440, 11), ad("B", 38000, 6840, 1368, 821, 342, 7),
+                  ad("C", 41000, 13120, 4330, 2361, 525, 19)]}
+    kpis(kp)
+    out = run("skills/launch/scripts/iterate.py", "diagnose", cwd=proj)
+    d = load(os.path.join(lf, "iterate.json"))
+    t, w = d["trails"] or {}, d["weak"] or {}
+    by_hook = {a["hook"]: a for a in d["ads"]}
+    check(d["winner"] == "C" and d["leads"] == "hook" and (t.get("step"), t.get("behind")) == ("click", "A")
+          and abs(t.get("by", 0) - 1.25) < 0.01 and not d["early"]
+          and "🏆 winner: hook C" in out and "hook B loses most at hook rate" in out,
+          "launch/iterate: the lowest CPA wins; why it won, where it trails, where each other hook loses")
+    check(by_hook["A"]["below"] == ["hook"] and by_hook["B"]["below"] == ["hook", "click"] and by_hook["C"]["below"] == []
+          and "hook B misses its target at: hook rate, CTR" in out and "CPA target not set" in out
+          and (w.get("step"), w.get("why")) == ("click", "trails")
+          and "weak step: clicks/viewer (hook A does better) → stronger proof, offer and CTA" in out,
+          "launch/iterate: hook rate ≥ 25% and CTR ≥ 1% read; C meets them, so its weak step is where A beats it")
+    kp["ads"][1]["plays_3s"] = 50000
+    kpis(kp)
+    code, out = say("diagnose", script="skills/launch/scripts/iterate.py")
+    check(code == 1 and "hook B: impressions ≥ 3-second plays" in out, "launch/iterate: columns that can't be true stop it")
+    kp["ads"][1]["plays_3s"] = 6840
+    kpis(kp)
+    targets(min_impressions=40500)
+    code, out = say("diagnose", script="skills/launch/scripts/iterate.py")
+    check(code == 3 and "⏳ hook A: 40000 impressions" in out and "hook C" not in out,
+          "launch/iterate: hooks are compared only once each has min_impressions (the student's own number here)")
+    targets(min_impressions=2000, min_results=20)
+    code, out = say("diagnose", script="skills/launch/scripts/iterate.py")
+    code2, out2 = say("build", script="skills/launch/scripts/iterate.py")
+    check(code == 0 and "⏳ no winner yet: hook C leads" in out and code2 == 3 and "no winner yet" in out2,
+          "launch/iterate: under min_results orders there is no winner, and no new creative is built")
+    weak = {}
+    for name_, t_ in (("hold", {"hold_rate": 0.40}), ("hook", {"hook_rate": 0.35}), ("cpa", {"cpa": 12})):
+        targets(**{"min_results": 10, "hook_rate": 0.25, "hold_rate": 0.10, "cpa": None, **t_})
+        run("skills/launch/scripts/iterate.py", "diagnose", cwd=proj)
+        weak[name_] = load(os.path.join(lf, "iterate.json"))["weak"]
+    check(weak["hold"] == {"step": "hold", "why": "target"} and weak["hook"] == {"step": "hook", "why": "target"}
+          and weak["cpa"] == {"step": "order", "why": "cpa"},
+          "launch/iterate: a missed target is the weak step (hook rate first); targets met but CPA above → the orders")
+
+    def creative(cid, kind, skill="educational-ad", angle="a1 · تعب الساعة ثلاث", **kw):
+        c = prop(cid, skill, angle=angle, keeps="البداية C", changes="شي واحد", **kw)
+        c["kind"] = kind
+        return c
+    win_line = props["proposals"][0]["hooks"][2]["line"]
+    fix = creative("p1-f", "fix", aims="click", clips={"talk": 0, "other": 0})
+    fix["hooks"][0] = {"title": "C", "line": win_line, "image": "صورة"}
+    nx = {"version": 1, "from": "p1", "winner": "C",
+          "creatives": [creative("p1-h2", "hooks"), creative("p9", "angle", angle="a9 · زاوية C"), fix]}
+    with open(os.path.join(lf, "next.json"), "w", encoding="utf-8") as f:
+        json.dump(nx, f, ensure_ascii=False)
+    code, out = say("build", script="skills/launch/scripts/iterate.py")     # weak step: the orders (CPA 15.8 > 12)
+    check(code == 1 and "one creative of each kind angle, hooks (the weak step is the orders after the click" in out,
+          "launch/iterate: a weak order rate gets no fix creative (the landing page or the offer)")
+    nx2 = {**nx, "creatives": nx["creatives"][:2]}
+    with open(os.path.join(lf, "next.json"), "w", encoding="utf-8") as f:
+        json.dump(nx2, f, ensure_ascii=False)
+    run("skills/launch/scripts/iterate.py", "build", cwd=proj)
+    with open(os.path.join(lf, "iterate.html"), encoding="utf-8") as f:
+        page = f.read()
+    check("<h2>صفحة البيع أو العرض</h2>" in page and "class=low><bdi dir='ltr'>15.8" in page,
+          "launch/iterate: the page tells the student the landing page or the offer, the CPA above target in red")
+    targets(cpa=None)
+    run("skills/launch/scripts/iterate.py", "diagnose", cwd=proj)
+    with open(os.path.join(lf, "next.json"), "w", encoding="utf-8") as f:
+        json.dump(nx, f, ensure_ascii=False)
+    out = run("skills/launch/scripts/iterate.py", "build", cwd=proj)
+    with open(os.path.join(lf, "iterate.html"), encoding="utf-8") as f:
+        page = f.read()
+    check(re.search(r" p1-h2 +educational-ad +0 ", out) and re.search(r" p9 +educational-ad +5 +30 ", out)
+          and re.search(r" p1-f +educational-ad +0 ", out) and "أرقام مختلقة للتجربة" in page
+          and "فازت: أرخص طلب" in page and "البداية الفائزة C كما هي" in page
+          and "التصليح: إثبات أقوى، وعرض أوضح، ونداء أقوى للطلب" in page and "ما حددت أقصى تكلفة للطلب" in page,
+          "launch/iterate: 3 creatives priced (new hooks and a fix cost only their new clips), the page in Arabic")
+    nx["creatives"][0]["skill"] = "short-podcast"
+    nx["creatives"][2]["aims"] = "hook"
+    nx["creatives"][2]["hooks"][0]["line"] = "سطر جديد"
+    nx["creatives"][1]["kind"] = "hooks"
+    with open(os.path.join(lf, "next.json"), "w", encoding="utf-8") as f:
+        json.dump(nx, f, ensure_ascii=False)
+    code, out = say("build", script="skills/launch/scripts/iterate.py")
+    check(code == 1 and "one creative of each kind" in out and "p1-h2: new hooks go on the winning video itself" in out
+          and "p1-f: aims is the winner's weak step, click" in out and "hook 1 of a fix is the winning hook C" in out,
+          "launch/iterate: a missing kind, new hooks on another format, a fix of the wrong step and a changed winner stop it")
 
     shots = os.path.join(proj, "broll")
     os.makedirs(shots)
@@ -655,6 +786,10 @@ def flow_causes(root):
                 json.dump(msgs, f)
     names = doctor.flow_extensions(os.path.join(root, "chrome-profile"))
     check(names == ["Urban VPN", "AdBlock"], f"doctor.py: lists Flow's Chrome extensions, Chrome's own left out ({names})")
+    risky = doctor.risky_extensions(names + ["Urban VPN Proxy", "uBlock Origin", "AdGuard AdBlocker", "Claude",
+                                             "GoFullPage - Full Page Screen Capture", "Meta Ads Data Advisor"])
+    check(risky == ["Urban VPN", "AdBlock", "Urban VPN Proxy", "uBlock Origin", "AdGuard AdBlocker"],
+          f"doctor.py: flags the VPN and ad-blocking extensions as a bot-check risk, not the others ({risky})")
 
 def main():
     base = tempfile.mkdtemp()

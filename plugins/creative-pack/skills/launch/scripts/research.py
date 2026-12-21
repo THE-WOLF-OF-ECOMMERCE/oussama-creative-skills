@@ -36,7 +36,7 @@ def skeleton(photo):
         "date": datetime.date.today().isoformat(),
         "product": {"photo": photo, "name": "", "brand": "", "what": "", "problem": "", "ingredients": [],
                     "claims": [], "disclaimer": "", "notes": ""},
-        "intake": {"market": "", "dialect": "", "price_offer": "", "proof": "", "questions": []},
+        "intake": {"market": "", "dialect": "", "price_offer": "", "cpa_target": None, "proof": "", "questions": []},
         "searches": [],
         "ads": [],
         "markets": [],

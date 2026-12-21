@@ -8,7 +8,7 @@ and have seen the effect, not been told about it. Oussama's spec (2026-12-13): "
 
 | Beat | Shots | What happens | The character says (Gulf example) |
 |---|---|---|---|
-| `hook` | 1 | The problem in their daily life, in one picture: the prop at its worst, a slump, an eye-roll | Their first words, at once (0.1–0.3 s): «أنا فهد… والساعة ثنتين الظهر، وأنا خلصت.» |
+| `hook` | 1 | The problem in their daily life, in one picture: the prop at its worst, a slump, an eye-roll | Their first words, at once (0.1–0.3 s), carry a common wrong belief or a shocking fact, true and sourced, in their own story: «أنا فهد… وكنت أحسب خبز البر ما يرفع السكر.» Before 2026-12-21 the hook only named the moment («أنا فهد… والساعة ثنتين الظهر، وأنا خلصت.») |
 | `problem` | 1–2 | The exact moment the viewer lives every day | «أقرأ نفس الإيميل ثلاث مرات… وما أفهم منه شي.» |
 | `attempt` | 1 | What they tried against it (coffee, a herbalist's mix, a habit) and how it failed; thumbs-down | «جربت القهوة: الفنجان الرابع… وصحصحة دقيقة وبس.» |
 | `education` | 1–2 | What the problem really is, why it happens, what's behind it: a playful 3D look inside (a control room in the head, a cell as a little factory) | What they found out: «وعرفت: القهوة ما تعطيك طاقة… تسكّت إشارة التعب بس.» |
