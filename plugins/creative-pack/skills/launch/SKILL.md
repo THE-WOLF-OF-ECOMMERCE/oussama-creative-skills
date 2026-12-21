@@ -18,7 +18,8 @@ report, in Arabic, to approve. It calls the pack's other skills for production; 
 4. BRIEF      proposals.py brief → launch/brief.json, what the student confirmed → brief.py check
 5. PROPOSALS  7-8 ideas → proposals.py build: the credits of each and in total  ← STOP: the student picks
 6-8. PRODUCE  the picked proposal's skill makes it with its 3 hooks, one video at a time  ← STOP after the first
-9. ITERATE    /launch iterate: each hook's numbers → iterate.py diagnose → 3 new creatives → iterate.py build ← STOP
+9. ITERATE    /launch iterate: each hook's numbers → iterate.py diagnose (targets, weak step) → 2-3 new creatives
+              → iterate.py build                                             ← STOP
 ```
 
 **Producing (6-8):** run the picked proposal's skill (`cloning`, `short-podcast`, `animation`, `educational-ad`): it
@@ -42,6 +43,7 @@ here: never invent a study, a number or a review, and never work around a bot ch
 | Product photo | Required | One clear photo (the pack, or a page of the landing page). Any format: `init` makes a PNG copy |
 | Market | Required, question 1 | A GCC country: Saudi Arabia, UAE, Kuwait, Qatar, Oman, Bahrain. Sets the research country and the dialect |
 | Price and offer | Asked, question 2 | Price, packs, free delivery, COD. Not given → the report says «لم يُذكر» |
+| CPA target | Asked, question 2 | The most one order may cost in ads (`intake.cpa_target` → the brief's `targets.cpa`). Not given → `/launch iterate` asks again; never guessed |
 | Social proof | Asked, question 3 | Orders per month, reviews, screenshots: only what the student gives |
 | 2 questions for this product | Asked, optional | Chosen from the photo: `references/intake.md` |
 
@@ -256,25 +258,33 @@ the table, the balance and the path, and stop:
 ### 9. Iterate on the winner (`/launch iterate`)
 
 When a produced video has run with its 3 hooks, ask the student for each hook's columns from Ads Manager, over the
-same dates, and write them in `launch/kpis.json` (`references/iterate.md`: the column names, `min_results`). Never
-fill a number yourself. Then:
+same dates, and write them in `launch/kpis.json` (`references/iterate.md`: the column names). Never fill a number
+yourself. If the brief has no `targets.cpa`, ask the student now for the most one order may cost and write it there.
+Then:
 
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scripts/iterate.py" diagnose
 ```
 
-It works out each hook's rates (hook rate, hold rate, 50% views, CTR, clicks per viewer, order rate) and CPA, names
-the winner (the lowest CPA), why it won, where it trails, and where each other hook loses viewers. It compares the
-hooks with each other only. Then write `launch/next.json`: 3 new creatives, one of each kind (`hooks`: new hooks on
-the winning body; `angle`: a whole video on the winning hook's angle; `fix`: the winner with one change where it
-trails), each with 3 hooks on sourced facts (a fix keeps the winning hook as hook 1), and:
+It reads every hook against the brief's `targets` (Oussama's defaults, 2026-12-21: compare only after 2,000
+impressions per hook; a winner after 10 orders; hook rate ≥ 25%, hold rate ≥ 10%, CTR ≥ 1%; the student's CPA). Exit
+3 with a hook under 2,000 impressions: tell the student to keep the ads running, and stop. Otherwise it works out each
+hook's rates and CPA, names the winner (the lowest CPA), why it won, where it trails, where each hook misses a target,
+and the winner's weak step with Oussama's fix: hook rate → new hooks on the same video; hold rate → tighten and speed
+up what comes right after the hook; CTR → stronger proof, offer and CTA; orders after the click → the landing page or
+the offer: tell the student so, and make no creative for it. With fewer than 10 orders there is no winner yet: say
+so, and build nothing.
+
+Then write `launch/next.json`: `hooks` (new hooks on the winning body) and `angle` (a whole video on the winning
+hook's angle) always, and `fix` (the winner with the fix for its weak step) when that step is the hold rate or the
+CTR. Each has 3 hooks on sourced facts; a fix keeps the winning hook word for word as hook 1. Then:
 
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scripts/iterate.py" build --png
 ```
 
-Send the student `launch/iterate.html` (the numbers, the diagnosis, the 3 creatives and their credits) and stop: they
-pick before anything is made.
+Send the student `launch/iterate.html` (the numbers against the targets, the diagnosis, the new creatives and their
+credits) and stop: they pick before anything is made.
 
 ## Output
 
@@ -284,7 +294,7 @@ pick before anything is made.
 - `launch/brief.json`: the product brief every skill reads.
 - `launch/proposals.json`, `launch/proposals.html` (and `.png`): the 7-8 proposals with their credits.
 - `launch/kpis.json`, `launch/iterate.json`, `launch/next.json`, `launch/iterate.html` (and `.png`): the numbers of
-  one video's hooks, the diagnosis and the 3 new creatives.
+  one video's hooks, the diagnosis and the 2-3 new creatives.
 
 ## Quality checklist
 
@@ -303,7 +313,7 @@ pick before anything is made.
 - [ ] 7-8 proposals over the angles, personas and formats, each with 3 hooks, its why and its ads; no proposal is only
       another one's hook; short podcasts are one expert; `proposals.py build` passed
 - [ ] No Flow credits spent; the student approved the report, then picked proposals, before anything was produced
-- [ ] Iterate: every number is the student's own from Ads Manager; the hooks are compared with each other only; 3 new creatives, one of each kind, priced, and nothing made before the student picks
+- [ ] Iterate: every number is the student's own from Ads Manager; each hook has 2,000 impressions and the winner 10 orders (or the student's targets); the weak step's fix is Oussama's (a weak order rate → the landing page or offer, no creative); the creatives are priced, and nothing is made before the student picks
 
 ## References
 
@@ -314,7 +324,7 @@ pick before anything is made.
 | `references/research-json.md` | Every field of `research.json` |
 | `references/brief-json.md` | Every field of `brief.json`, and which skill reads which |
 | `references/proposals.md` | `proposals.json`, how to spread the ideas, and the credit counts behind the prices |
-| `references/iterate.md` | `kpis.json` (Ads Manager's columns), how the diagnosis reads them, and the 3 kinds of new creative |
+| `references/iterate.md` | `kpis.json` (Ads Manager's columns), the targets, how the diagnosis reads them, the fix for each weak step, and the kinds of new creative |
 | `references/hooks.md` | The hook rule (a shocking fact or a common wrong belief, true and sourced), how to find them, and «السكر الأمثل»'s, each with its source |
 
 ## Gotchas

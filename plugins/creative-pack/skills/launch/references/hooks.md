@@ -57,7 +57,7 @@ The beliefs about sugar, dates, bread and "natural" drinks are common in Saudi A
 | h1 | belief | «خبز البر ما يرفع السكر مثل الأبيض» | In the international GI tables, whole-wheat bread is 74 and white bread 75: almost the same | Atkinson, Foster-Powell, Brand-Miller, *Diabetes Care* 2008;31(12):2281-3, [PMID 18835944](https://pubmed.ncbi.nlm.nih.gov/18835944/), Table 1 | "White wheat bread 75 ± 2" · "Whole wheat/whole meal bread 74 ± 2" |
 | h2 | fact | — | White bread raises blood sugar faster than table sugar: GI 75 against 65 | the same table | "White wheat bread 75 ± 2" · "Sucrose 65 ± 4" |
 | h3 | belief | «العسل طبيعي، فما يرفع السكر مثل السكر» | Honey's GI is 61, table sugar's 65: close | the same table | "Honey 61 ± 3" · "Sucrose 65 ± 4" |
-| h4 | belief | «العصير الطبيعي صحي لمرضى السكر» | In three large cohorts, more fruit juice went with a higher risk of type 2 diabetes, whole fruit with a lower one | Muraki et al., *BMJ* 2013;347:f5001, [PMID 23990623](https://pubmed.ncbi.nlm.nih.gov/23990623/) | "greater consumption of fruit juice is associated with a higher risk" |
+| h4 | belief | «العصير الطبيعي صحي، ما يضر مثل المشروبات المحلّاة» | In three large cohorts, more fruit juice went with a higher risk of type 2 diabetes, whole fruit with a lower one | Muraki et al., *BMJ* 2013;347:f5001, [PMID 23990623](https://pubmed.ncbi.nlm.nih.gov/23990623/) | "greater consumption of fruit juice is associated with a higher risk" |
 | h5 | belief | «التمر ممنوع على مريض السكر» | Five date varieties, Khalas among them, had a low GI, and eating them gave no significant sugar spike in people with type 2 diabetes | Alkaabi et al., *Nutr J* 2011;10:59, [PMID 21619670](https://pubmed.ncbi.nlm.nih.gov/21619670/) | "low glycemic indices for the five types of dates … does not result in significant postprandial glucose excursions" |
 | h6 | fact | — | Each extra daily serving of white rice is linked to an 11% higher risk of type 2 diabetes | Hu et al., *BMJ* 2012;344:e1454, [PMID 22422870](https://pubmed.ncbi.nlm.nih.gov/22422870/) | "for each serving per day increment of white rice intake, the relative risk of type 2 diabetes was 1.11 (1.08 to 1.14)" |
 | h7 | fact | — | Boiled white rice has a GI of 73, almost white bread's 75 | Atkinson 2008, the same table | "White rice, boiled 73 ± 4" · "White wheat bread 75 ± 2" |
@@ -67,7 +67,8 @@ Their limits, for the script:
   never "the same".
 - h2: Oussama's own approved podcast hook rests on it: «الخبز الأبيض اللي تفطر فيه يرفع سكرك أسرع من السكر نفسه!»
   (pod-host-cta, in short-podcast's `references/script.md`).
-- h4: a cohort study of US health workers: "linked to", never "causes".
+- h4: a cohort study of US health workers: "linked to", never "causes". It measured the risk of getting type 2
+  diabetes, so its hook speaks to everyone or to the families, never says what juice does to someone who has it.
 - h5: a small study (10 people with type 2 diabetes), 50 g of carbohydrate from dates. The amount still counts: the
   hook breaks the "forbidden" belief, never says "eat as many as you like".
 - h6: the risk of getting type 2 diabetes (for the families, «أهاليهم»), not a number for people who have it; most
@@ -77,14 +78,12 @@ Hook lines from them (Gulf, the group named):
 - h1: «أغلب مرضى السكر يحسبون خبز البر ما يرفع السكر… وهو في جداول المؤشر السكري تقريبًا مثل الأبيض.»
 - h2: «الخبز الأبيض يرفع السكر أسرع من السكر نفسه.» (on screen: «لمرضى السكر وأهاليهم»)
 - h3: «تحسب العسل أخف من السكر لأنه طبيعي؟ مؤشره السكري 61… والسكر الأبيض 65.»
-- h4: «أغلب الناس يحسبون العصير الطبيعي صحي لمرضى السكر… ودراسة على أكثر من 180 ألف شخص قالت العكس.»
-  (66,105 + 85,104 + 36,173 people, from the paper's abstract)
+- h4: «أغلب الناس يحسبون العصير الطبيعي صحي… وثلاث دراسات كبيرة على أكثر من 180 ألف شخص: اللي يشربون عصير أكثر،
+  خطر السكري النوع الثاني عندهم أعلى.» (66,105 + 85,104 + 36,173 people, from the paper's abstract)
 - h5: «التمر مو ممنوع على مريض السكر… دراسة على خمسة أنواع منها الخلاص لقت مؤشرها السكري منخفض.»
 - h6: «كل صحن رز أبيض زيادة في اليوم… يرتبط بخطر أعلى للسكري بـ11%.»
 - h7: «صحن الرز الأبيض اللي في غدانا مؤشره السكري 73… تقريبًا مثل الخبز الأبيض.»
 
-**To confirm before use** (seen only in search summaries; the pages blocked automated readers on 2026-12-21):
-- IDF Diabetes Atlas, Saudi Arabia: 23.1% of adults 20-79 with diabetes (age-standardised, 2024), 43.6% of them
-  undiagnosed (diabetesatlas.org, the Saudi Arabia country page).
-- WHO, *Guideline: sugars intake for adults and children* (2015): the sugars in honey and fruit juice count as "free
-  sugars", like added sugar.
+**Left out on purpose** (Oussama, 2026-12-21): the IDF Diabetes Atlas figures for Saudi Arabia and WHO's "free
+sugars" guideline. Their pages blocked automated readers, so they were never read at the source; don't look for them
+again for this product.

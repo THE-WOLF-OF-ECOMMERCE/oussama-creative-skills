@@ -20,7 +20,7 @@ studies stay in English, exactly as in the abstract.
   },
   "intake": {
     "market": "SA", "dialect": "سعودية خليجية",
-    "price_offer": "", "proof": "only what the student gave, and where it came from",
+    "price_offer": "", "cpa_target": null, "proof": "only what the student gave, and where it came from",
     "questions": [{"q": "question 4", "a": ""}, {"q": "question 5", "a": ""}]
   },
   "searches": [

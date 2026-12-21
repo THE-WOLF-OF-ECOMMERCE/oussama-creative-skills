@@ -103,6 +103,7 @@ def draft(r, folder):
         "disclaimer": {"on_landing_page": None, "text": p.get("disclaimer", "")},
         "dont_say": [],
         "hook_facts": [],
+        "targets": {**brieflib.TARGETS, "cpa": i.get("cpa_target")},
         "angles": [{"id": f"a{n}", "name": a.get("name", ""), "for": a.get("for", ""), "why": a.get("why", "")}
                    for n, a in enumerate(r.get("angles", []), 1)],
         "personas": r.get("personas", []),
@@ -126,8 +127,8 @@ def make_brief(folder):
     print(f"✅ {kit.rel(path)}: drafted from research.json")
     print("   Fill what the student confirmed (\"\" stays unknown, and the skills ask it): product.for, doses, "
           "how_to_use, market.address, offer.guarantee and use_for, proof.use (moved from check_first once "
-          "confirmed), disclaimer.on_landing_page, dont_say, and hook_facts (references/hooks.md: true, sourced, "
-          "never invented). Then: brief.py check")
+          "confirmed), disclaimer.on_landing_page, dont_say, hook_facts (references/hooks.md: true, sourced, "
+          "never invented) and targets.cpa if the student gave it later. Then: brief.py check")
     return 0
 
 
@@ -180,7 +181,7 @@ def check(props, r, folder, proven=()):
             for k in ("line", "title", "image"):
                 if not h.get(k):
                     bad.append(f"{pid}: hook {n} needs its {k}")
-            if h.get("line") in proven:
+            if h.get("line") in proven or p.get("made"):   # made: these hooks already ran, as they are
                 continue
             if not h.get("fact"):
                 bad.append(f"{pid}: hook {n} opens on no fact: every hook opens on a shocking fact or a common wrong "

@@ -305,6 +305,19 @@ def server_starts(index):
 CHROME_OWN = {"ghbmnnjooekpmoecnnnilnnbdlolhkhi", "nmmhkkegccagdldgiimedpiccmgmieda"}
 
 
+# A VPN changes where Google sees Flow's traffic come from, and an ad blocker changes the page: both are a bot-check
+# risk (Oussama, 2026-12-21, after a real bot check on an account whose Flow Chrome had Urban VPN and AdBlock).
+RISKY = re.compile(r"vpn|proxy|ad.?block|ublock|adguard|ghostery|privacy badger|ad.?remover|block ads", re.I)
+REMOVE = ("Remove them: in Flow's own Chrome window (the one you signed in to Flow with), type chrome://extensions in "
+          "the address bar and press Enter. On each one, click Remove, then Remove again. Flow doesn't need any of "
+          "them; your everyday Chrome keeps its own.")
+
+
+def risky_extensions(names):
+    """The VPN and ad-blocking extensions among names: a bot-check risk in Flow's Chrome."""
+    return [n for n in names if RISKY.search(n)]
+
+
 def flow_extensions(profile):
     """Names of the extensions installed in Flow's Chrome profile, Chrome's own two left out."""
     root = os.path.join(profile, "Default", "Extensions")
@@ -367,11 +380,17 @@ def step_signin(a):
             row(s, "warn", "Flow sign-in", "can't tell from here", "Ask Claude to run flow_status: it shows whether you are signed in.")
 
     names = flow_extensions(profile)
-    if names:
-        row(s, "warn", "Flow's Chrome extensions", f"{len(names)} installed: {', '.join(names)[:120]}",
-            "Google's bot check (\"We noticed some unusual activity\") says extensions that change the page can cause it.\n"
-            "In Flow's own Chrome window open chrome://extensions and remove the ones Flow doesn't need.")
-    elif os.path.isdir(profile):
+    risky = risky_extensions(names)
+    others = [n for n in names if n not in risky]
+    if risky:
+        row(s, "warn", "Flow's Chrome: VPN or ad blocker", f"bot-check risk: {', '.join(risky)[:120]}",
+            "A VPN changes where Google sees Flow's traffic come from, and an ad blocker changes Flow's page: both can "
+            "set off Google's bot check (\"We noticed some unusual activity\").\n" + REMOVE)
+    if others:
+        row(s, "warn", "Flow's Chrome extensions", f"{len(others)} more: {', '.join(others)[:120]}",
+            "Google's bot-check message says extensions that change the page can cause it. Remove the ones Flow "
+            "doesn't need the same way (chrome://extensions in Flow's Chrome window, Remove).")
+    elif not risky and os.path.isdir(profile):
         row(s, "ok", "Flow's Chrome extensions", "none that change the page")
 
     flowq = os.path.join(KIT, "flowq.py")

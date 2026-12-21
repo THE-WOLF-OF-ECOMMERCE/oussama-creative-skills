@@ -169,8 +169,14 @@ run out:
 > إذا خلصت الصور المجانية أو كريدت اليوم.»
 
 If Flow stops later, the shared rules' "When Flow stops" table names the cause from Flow's own words; never switch
-the student's Flow account yourself. doctor's "Flow's Chrome extensions" ⚠️: Google's bot-check message says extensions
-that change the page can cause it, so the student removes the ones Flow doesn't need from Flow's own Chrome window.
+the student's Flow account yourself. doctor's "Flow's Chrome: VPN or ad blocker" ⚠️ is a bot-check risk (Oussama,
+2026-12-21): a VPN changes where Google sees Flow's traffic come from, an ad blocker changes the page. Before any
+batch, tell the student and walk them through removing each one:
+> «في نافذة Chrome اللي سجّلت فيها دخول Flow فيه إضافة <الاسم>. الـVPN ومانع الإعلانات ممكن يخلّون Google يوقف Flow
+> بفحص الروبوتات. احذفها من هالنافذة بس: اكتب chrome://extensions في شريط العنوان واضغط Enter، وعند كل وحدة اضغط
+> Remove (إزالة) ثم Remove مرة ثانية. Chrome حقك العادي ما يتغيّر.»
+Then run doctor again. Its "Flow's Chrome extensions" ⚠️ lists the others: Google's message says any extension that
+changes the page can cause it, so the student removes the ones Flow doesn't need the same way.
 
 #### Item 4. The editing tools · أدوات المونتاج
 > «ffmpeg يركّب الفيديو والصوت. whisper يسمع كل جملة ويتأكد أن الصوت قال الكلمات الصحيحة، ويحتاج ملفًا كبيرًا

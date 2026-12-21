@@ -30,6 +30,8 @@ the research, the report the student approved, or the student's own words.
   "hook_facts": [{"id": "h1", "kind": "belief | fact", "belief": "what most people think (kind belief)",
                   "truth": "what is true, one line", "source": "who says it, year", "link": "https://…",
                   "quote": "the source's own words or numbers", "checked": "date: how it was read"}],
+  "targets": {"cpa": null, "min_impressions": 2000, "min_results": 10, "hook_rate": 0.25, "hold_rate": 0.10,
+              "ctr": 0.01},
   "angles": [{"id": "a1", "name": "", "for": "who", "why": ""}],
   "personas": [{"name": "", "who": "", "pain": "", "words": ""}],
   "studies": [{"ingredient": "", "pmid": "", "link": "", "result_ar": ""}],
@@ -48,6 +50,12 @@ the research, the report the student approved, or the student's own words.
   its source, links it and quotes it, as read on the day in `checked`. `brief.py check` refuses one that lacks any of
   them; `proposals.py build` refuses a hook whose `fact` isn't one of them. Empty when drafted: they are found, never
   made up.
+- `targets`: how `/launch iterate` reads the ads' numbers (`references/iterate.md`). `cpa` is the student's, from
+  intake question 2: the most one order may cost, in the ad account's currency (`null` until the student gives it).
+  The others are Oussama's defaults (2026-12-21), which the student may change: compare hooks only after each has
+  `min_impressions`; a creative is a winner after `min_results` orders; hook rate (3-second plays ÷ impressions) ≥
+  `hook_rate`, hold rate (ThruPlays ÷ 3-second plays) ≥ `hold_rate`, CTR (link clicks ÷ impressions) ≥ `ctr`. A key
+  left out or `null` keeps the default; `brief.py check` refuses a share written as a percent (25 for 0.25).
 - `studies` holds only the report's usable studies (`use`: yes or careful). When they are on hold, `studies` is empty
   and `studies_hold` says why: the ads sell the mechanism with no study.
 - `reuse` lists only the clips whose pack line can't be read (`pack_claim_readable` empty in `research.json`).

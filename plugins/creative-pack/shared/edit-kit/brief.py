@@ -13,7 +13,8 @@ works exactly as before.
         Checks the brief's fields. Exit 1 on a ❌.
 
 Library: load(folder) -> the brief or None; value(brief, input) -> its answer or ""; pack_angle() -> the prompt line the
-plan scripts add to every pack shot when the pack carries a claim line; fact_problems(fact) -> what a hook fact lacks.
+plan scripts add to every pack shot when the pack carries a claim line; fact_problems(fact) -> what a hook fact lacks;
+targets(brief) -> the numbers /launch iterate reads an ad by, Oussama's defaults with the student's changes.
 
 Hooks (Oussama, 2026-12-21): every hook opens on a shocking fact or a common belief that is wrong, and the fact is true
 and sourced. The brief's "hook_facts" holds them, each with its source; a skill writes its hooks from these only.
@@ -59,6 +60,32 @@ LABELS = {"photo": "product photo", "facts": "product facts", "ingredients": "in
           "proof": "social proof", "studies": "studies"}
 REUSERS = {"cloning", "short-podcast", "educational-ad"}   # the formats that can use a reused clip (not animation)
 FACT_KINDS = ("belief", "fact")   # a common belief that is wrong ("you think X… but Y"), or a shocking true fact
+# How /launch iterate reads an ad's numbers: Oussama's defaults (2026-12-21), each one the student may change in the
+# brief's "targets". cpa (the most one order may cost, in the ad account's currency) is the student's own, asked at
+# intake: no default.
+TARGETS = {"cpa": None, "min_impressions": 2000, "min_results": 10, "hook_rate": 0.25, "hold_rate": 0.10, "ctr": 0.01}
+
+
+def targets(b):
+    """The brief's targets over Oussama's defaults: a key the brief leaves out or null keeps the default."""
+    t = dict(TARGETS)
+    t.update({k: v for k, v in ((b or {}).get("targets") or {}).items() if k in TARGETS and v is not None})
+    return t
+
+
+def target_problems(t):
+    """What is wrong in a brief's "targets": [] when it is fine."""
+    bad = [f"targets.{k}: no such target (they are {', '.join(TARGETS)})" for k in t if k not in TARGETS]
+    for k, v in t.items():
+        if k not in TARGETS or v is None:
+            continue
+        if not isinstance(v, (int, float)) or isinstance(v, bool) or v <= 0:
+            bad.append(f"targets.{k} must be a number above 0 (or null for the default)")
+        elif k in ("hook_rate", "hold_rate", "ctr") and v >= 1:
+            bad.append(f"targets.{k} is a share: 0.25 for 25%")
+        elif k.startswith("min_") and int(v) != v:
+            bad.append(f"targets.{k} must be a whole number")
+    return bad
 
 
 def fact_problems(f):
@@ -245,6 +272,10 @@ def check(folder):
     for s in b.get("studies") or []:
         if not s.get("pmid") or not s.get("link"):
             bad.append(f"study {s.get('ingredient')}: needs pmid and link")
+    if not isinstance(b.get("targets", {}), (dict, type(None))):
+        bad.append("targets must be an object ({\"cpa\": …})")
+    else:
+        bad += target_problems(b.get("targets") or {})
     if b.get("studies") and b.get("studies_hold"):
         bad.append("studies and studies_hold together: a study is either usable or on hold")
     fids = [f.get("id") for f in b.get("hook_facts") or []]
@@ -260,6 +291,8 @@ def check(folder):
                if not value(b, k, folder)]
     if unknown:
         print(f"⚠️ unknown, so the skills ask: {', '.join(unknown)}")
+    if not bad and targets(b)["cpa"] is None:
+        print("⚠️ targets.cpa (the most one order may cost) is unknown: /launch iterate asks the student")
     if not bad:
         print(f"✅ {kit.rel(path)}: «{p.get('name')}», {len(b.get('angles') or [])} angles, "
               f"{len(b.get('reuse') or [])} clips to reuse")

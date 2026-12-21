@@ -35,6 +35,8 @@ dialect for the lines a viewer hears.
   two proposals with the same format and the same angle.
 - **Every hook opens on a shocking fact or a common wrong belief** from the brief's `hook_facts`, true and sourced
   (`references/hooks.md`): its `fact` names it, and the page shows its source. build refuses a hook without one.
+  A proposal already produced carries `"made"` (its folder, e.g. `"edu/v1"`): its hooks ran as they are and stay
+  the record `/launch iterate` reads, so they aren't checked again; every hook still to be made is.
 - **A short podcast is one expert talking to the camera**, the whole video: never a host and a guest, an interview or a
   second person asking (the short-podcast skill's own rule). build refuses the words that bring a second person in.
 - Every idea comes from the report: its `evidence` names the ads behind it. No new claim: only the brief's `say`, and
