@@ -11,7 +11,9 @@
 The prices are flow-mcp's table for Omni 1.2 Flash: 1 credit a second at 360p, 3 at 720p. The clip counts come from
 each format's real runs (CLIPS); a proposal can set its own in "clips". Talking clips hold more words at 8 s, so fewer
 of them are needed (short-podcast's plan.py: 1.0 s of each clip is silence, 1.9 words a second). Every video gets 3
-hooks (a new image, a new opening line, a new hook title); hooks 2 and 3 add HOOK_CLIPS each.
+hooks (a new image, a new opening line, a new hook title); hooks 2 and 3 add HOOK_CLIPS each. Every hook opens on a
+shocking fact or a common wrong belief from the brief's "hook_facts" (its "fact"), true and sourced: build refuses a
+hook without one, and the page shows each hook's source.
 """
 import argparse
 import datetime
@@ -27,6 +29,8 @@ sys.path.insert(0, HERE)
 import launchlib  # noqa: E402
 import kit  # noqa: E402
 import report  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "shared", "edit-kit"))
+import brief as brieflib  # noqa: E402
 
 RATE = {"360p": 1, "720p": 3}
 LENGTHS = (6, 8)
@@ -98,6 +102,7 @@ def draft(r, folder):
         "proof": {"use": [], "check_first": [i["proof"]] if i.get("proof") else []},
         "disclaimer": {"on_landing_page": None, "text": p.get("disclaimer", "")},
         "dont_say": [],
+        "hook_facts": [],
         "angles": [{"id": f"a{n}", "name": a.get("name", ""), "for": a.get("for", ""), "why": a.get("why", "")}
                    for n, a in enumerate(r.get("angles", []), 1)],
         "personas": r.get("personas", []),
@@ -121,7 +126,8 @@ def make_brief(folder):
     print(f"✅ {kit.rel(path)}: drafted from research.json")
     print("   Fill what the student confirmed (\"\" stays unknown, and the skills ask it): product.for, doses, "
           "how_to_use, market.address, offer.guarantee and use_for, proof.use (moved from check_first once "
-          "confirmed), disclaimer.on_landing_page, dont_say. Then: brief.py check")
+          "confirmed), disclaimer.on_landing_page, dont_say, and hook_facts (references/hooks.md: true, sourced, "
+          "never invented). Then: brief.py check")
     return 0
 
 
@@ -134,8 +140,19 @@ def load_props(folder):
         return json.load(f)
 
 
+def hook_facts(folder):
+    """{id: fact} for the brief's complete hook facts (launch/brief.json, next to proposals.json)."""
+    path = os.path.join(folder, "brief.json")
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        b = json.load(f)
+    return {f.get("id"): f for f in b.get("hook_facts") or [] if not brieflib.fact_problems(f)}
+
+
 def check(props, r, folder):
     bad, notes = [], []
+    facts = hook_facts(folder)
     ads = {a.get("id") for a in r.get("ads", [])}
     media = {m.get("id"): m for m in r.get("media", [])}
     pack_claim = (r.get("product") or {}).get("pack_claim") or ""
@@ -162,6 +179,11 @@ def check(props, r, folder):
             for k in ("line", "title", "image"):
                 if not h.get(k):
                     bad.append(f"{pid}: hook {n} needs its {k}")
+            if not h.get("fact"):
+                bad.append(f"{pid}: hook {n} opens on no fact: every hook opens on a shocking fact or a common wrong "
+                           "belief from the brief's hook_facts, true and sourced")
+            elif h["fact"] not in facts:
+                bad.append(f"{pid}: hook {n}: fact {h['fact']} isn't a sourced fact in brief.json's hook_facts")
         if len({h.get("line") for h in hooks}) != len(hooks):
             bad.append(f"{pid}: two hooks open on the same line")
         text = " ".join([str(p.get(k, "")) for k in ("title", "idea")]
@@ -243,6 +265,7 @@ def count(n):
 
 def page(props, rows, r, tot, saved, folder):
     by_ad = {a.get("id"): a for a in r.get("ads", [])}
+    facts = hook_facts(folder)
     media = {m.get("id"): m for m in r.get("media", [])}
     cols = [(q, d) for q in RATE for d in LENGTHS]
     th = "".join(f"<th><bdi dir='ltr'>{q} · {d} ث</bdi></th>" for q, d in cols)
@@ -274,8 +297,10 @@ def page(props, rows, r, tot, saved, folder):
             f"<div><b>{e(m)}</b> <span class='muted'>{e(media[m].get('use'))}</span></div></div>"
             for m in (p.get("reuse") or []) + [h["reuse"] for h in p.get("hooks") or [] if h.get("reuse")] if m in media)
         hooks_html = "".join(f"<li><b>{report.bidi(h.get('title'))}</b>: «{report.bidi(h.get('line'))}» "
-                             f"<span class='muted'>· الصورة: {report.bidi(h.get('image'))}</span></li>"
-                             for h in p.get("hooks") or [])
+                             f"<span class='muted'>· الصورة: {report.bidi(h.get('image'))}</span>"
+                             + (f"<br><span class='muted'>المصدر: <a href='{e(facts[h['fact']].get('link'))}'>"
+                                f"{report.bidi(facts[h['fact']].get('source'))}</a></span>" if h.get("fact") in facts else "")
+                             + "</li>" for h in p.get("hooks") or [])
         rows_html = "".join(
             f"<div class='row'><b>{k}</b><span>{report.bidi(v)}</span></div>"
             for k, v in (("الفكرة", p.get("idea")), ("الجمهور", p.get("audience")),

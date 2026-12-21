@@ -5,6 +5,11 @@ our own lines, never translate a competitor's script.
 
 ## Hook types (first 3-5 s, voice at 0.0 s)
 
+**Every hook opens on a common wrong belief (1) or a shocking fact (5)**, true and sourced, never invented (Oussama,
+2026-12-21; the shared rules). The other types below are ways to go on from that first line (the hidden mechanism, the
+body chain, the problem that talks), never an opening of their own. The examples here show the pattern; their facts
+still need a source before they go in an ad. Sourced facts for «السكر الأمثل»: launch's `references/hooks.md`.
+
 | # | Type | Seen in | Pattern | Our line (Gulf example) |
 | --- | --- | --- | --- | --- |
 | 1 | Wrong belief | CALLIXE neck, FisioRest | most people with X think the problem is Y → that only treats the symptom | «أغلب اللي يعانون من ألم الركبة يحسبون المشكلة في العضلات… بس هذا يعالج العرض، مو السبب.» |
@@ -20,7 +25,8 @@ our own lines, never translate a competitor's script.
 Meta: in the hook talk about "most people with X" / "if X happens" rather than asserting "you have X" (personal
 attributes policy). After the hook, "you" is fine.
 
-Write 3 hooks per script (best type for the product + 2 others) - the body stays the same, the hooks get tested.
+Write 3 hooks per script (each a wrong belief or a shocking fact, with its source) - the body stays the same, the
+hooks get tested.
 
 ## The beats (60 s ≈ 140-150 Arabic words)
 

@@ -215,7 +215,13 @@ know stays empty, and every skill asks it. Fill only what the student said or th
 (`references/brief-json.md`): who the product is for, the guarantee, the proof the student confirmed, whether the
 landing page carries the disclaimer, and `dont_say`: every warning of the report that limits what an ad says (an
 ingredient the page doesn't list, the pack's claim line, a usage nobody confirmed). Never fill a dose or a usage from a
-competitor's page. Then:
+competitor's page.
+
+**Hook facts.** Every hook opens on a shocking fact or a common belief that is wrong, true and sourced
+(`references/hooks.md`). Find 5-8 for the product's problem and market, read each at its source (the PubMed record, the
+paper's table, the health body's page), and write them in `hook_facts` with the source, link, its own words and how it
+was read. A belief the market holds comes from the research or the student; never invent a myth, a fact or a number. A
+page you couldn't read keeps its fact out of `hook_facts` (list it for the student to confirm). Then:
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/brief.py" check
@@ -226,7 +232,8 @@ From now on every skill reads the brief first and never asks again what it holds
 ### 5. Proposals and credits
 
 Write 7-8 proposals in `launch/proposals.json` (`references/proposals.md`). Each one is a format skill, the general
-idea, its 3 hooks (each a new image, opening line and hook title on the same body), the audience and the problem, the
+idea, its 3 hooks (each a new image, opening line and hook title on the same body, and the `fact` from `hook_facts` it
+opens on, so each hook shows its source), the audience and the problem, the
 angle (from the brief), why this angle (with the ads behind it), the reused clips it uses, and what's missing before
 production. Spread them over the report's angles, personas and the four formats, and add no claim the brief doesn't
 carry. An idea that only changes another one's opening is one of its hooks, not a proposal. A short podcast is one
@@ -237,8 +244,8 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/proposals.py" build --png
 ```
 
 It refuses cure wording, the pack's claim line, an ad or clip that isn't in `research.json`, a clip whose pack line
-reads, a reused clip in animation, a proposal without 3 hooks, a second person in a short podcast, and two proposals
-with the same format and angle. It prices every proposal with its 3 hooks at 360p and 720p, with 6 s and 8 s clips,
+reads, a reused clip in animation, a proposal without 3 hooks, a hook with no sourced fact, a second person in a
+short podcast, and two proposals with the same format and angle. It prices every proposal with its 3 hooks at 360p and 720p, with 6 s and 8 s clips,
 minus the Flow clips the reused ones replace, prints the table and writes `launch/proposals.html`. The
 clip counts come from each format's real runs (`references/proposals.md`); set `clips` in a proposal whose plan
 differs. Read the Flow balance (`flow_status`: `credits_remaining`, `plan`) and put it beside the totals: when the
@@ -267,6 +274,7 @@ the table, the balance and the path, and stop:
       in `unsupported`, so the report opens with it
 - [ ] The pack's claim line (`pack_claim`), if any, was checked in every frame of every reused clip; no blur
 - [ ] The brief holds only what the research found or the student confirmed; unknowns stay empty; `brief.py check` passes
+- [ ] Every hook opens on a `hook_facts` entry: a shocking fact or a common wrong belief, read at its source, never invented
 - [ ] 7-8 proposals over the angles, personas and formats, each with 3 hooks, its why and its ads; no proposal is only
       another one's hook; short podcasts are one expert; `proposals.py build` passed
 - [ ] No Flow credits spent; the student approved the report, then picked proposals, before anything was produced
@@ -280,6 +288,7 @@ the table, the balance and the path, and stop:
 | `references/research-json.md` | Every field of `research.json` |
 | `references/brief-json.md` | Every field of `brief.json`, and which skill reads which |
 | `references/proposals.md` | `proposals.json`, how to spread the ideas, and the credit counts behind the prices |
+| `references/hooks.md` | The hook rule (a shocking fact or a common wrong belief, true and sourced), how to find them, and «السكر الأمثل»'s, each with its source |
 
 ## Gotchas
 

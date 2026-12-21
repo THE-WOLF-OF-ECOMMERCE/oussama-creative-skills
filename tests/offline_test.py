@@ -376,6 +376,19 @@ def launch_brief(root):
     b["disclaimer"]["on_landing_page"] = False
     b["proof"]["use"] = ["+3000 طلب"]
     b["dont_say"] = ["الكافيين، لين ينكتب في الصفحة"]
+    check(b.get("hook_facts") == [], "launch/brief: drafted with no hook fact (they are found, never made up)")
+    b["hook_facts"] = [{"id": "h1", "kind": "belief", "belief": "خبز البر ما يرفع السكر",
+                        "truth": "خبز البر 74 والأبيض 75 في جداول المؤشر السكري",
+                        "source": "Atkinson et al., Diabetes Care 2008", "link": "https://pubmed.ncbi.nlm.nih.gov/18835944/",
+                        "quote": "White wheat bread 75 ± 2; Whole wheat/whole meal bread 74 ± 2",
+                        "checked": "2026-12-21: the paper's table 1"},
+                       {"id": "h2", "kind": "fact", "truth": "رقم بدون مصدر"}]
+    with open(os.path.join(lf, "brief.json"), "w", encoding="utf-8") as f:
+        json.dump(b, f, ensure_ascii=False)
+    code, out = say("check", script="shared/edit-kit/brief.py")
+    check(code == 1 and "❌ hook fact h2: needs source, link, quote, checked" in out,
+          "brief: a hook fact without its source is refused")
+    b["hook_facts"] = b["hook_facts"][:1]
     with open(os.path.join(lf, "brief.json"), "w", encoding="utf-8") as f:
         json.dump(b, f, ensure_ascii=False)
     out = run("skills/launch/scripts/proposals.py", "brief", cwd=proj)
@@ -392,7 +405,7 @@ def launch_brief(root):
     check("🎞" not in out and "studies" in out, "brief: animation gets no live-action clip to reuse")
 
     def prop(pid, skill, **kw):
-        hooks = [{"title": f"عنوان {n}", "line": f"أول جملة {pid} {n}", "image": "صورة"} for n in (1, 2, 3)]
+        hooks = [{"title": f"عنوان {n}", "line": f"أول جملة {pid} {n}", "image": "صورة", "fact": "h1"} for n in (1, 2, 3)]
         return {"id": pid, "skill": skill, "title": "ليش التعب الساعة ثلاث؟", "idea": "فكرة", "audience": "موظفين",
                 "problem": "تعب العصر", "angle": f"a{pid[1:]} · تعب الساعة ثلاث", "why": "شغّال في السوقين",
                 "evidence": ["sa-01", "us-01"], "hooks": hooks, **kw}
@@ -413,12 +426,14 @@ def launch_brief(root):
     with open(os.path.join(lf, "proposals.html"), encoding="utf-8") as f:
         page = f.read()
     check('dir="rtl"' in page and "ليش التعب الساعة ثلاث؟" in page and "16 لقطة فيها كلام و8 لقطات بدون كلام" in page
-          and "البدايات الثلاث" in page and page.count(">عنوان 2</bdi></b>") == 7,
-          "launch/proposals: the Arabic page, with each proposal's 3 hooks and clips")
+          and "البدايات الثلاث" in page and page.count(">عنوان 2</bdi></b>") == 7
+          and page.count("pubmed.ncbi.nlm.nih.gov/18835944") == 21,
+          "launch/proposals: the Arabic page, with each proposal's 3 hooks, the source of each, and clips")
     code, out = say("show", "--for", "educational-ad", "--proposal", "p1", script="shared/edit-kit/brief.py")
     check(code == 0 and "✅ angle and audience       a1 · تعب الساعة ثلاث · for: موظفين" in out
-          and "✅ hook 2                   «عنوان 2» · أول جملة p1 2" in out,
-          "brief: a chosen proposal gives the skill its angle, audience and 3 hooks")
+          and "✅ hook 2                   «عنوان 2» · أول جملة p1 2" in out and "· fact h1" in out
+          and "💡 h1  «خبز البر ما يرفع السكر» → خبز البر 74" in out,
+          "brief: a chosen proposal gives the skill its angle, audience, 3 hooks and their sourced facts")
 
     bad = json.loads(json.dumps(props))
     bad["proposals"][1]["reuse"] = ["m01"]
@@ -428,6 +443,8 @@ def launch_brief(root):
     bad["proposals"][4]["idea"] = "المضيف يسأل الخبير عن التعب"
     bad["proposals"][5]["angle"] = "a1 · تعب الساعة ثلاث"
     bad["proposals"][6]["hooks"] = bad["proposals"][6]["hooks"][:2]
+    del bad["proposals"][2]["hooks"][0]["fact"]
+    bad["proposals"][2]["hooks"][1]["fact"] = "h9"
     with open(os.path.join(lf, "proposals.json"), "w", encoding="utf-8") as f:
         json.dump(bad, f, ensure_ascii=False)
     code, out = say("build", script="skills/launch/scripts/proposals.py")
@@ -437,6 +454,8 @@ def launch_brief(root):
     check("❌ p5: «مضيف»: a short podcast is one expert" in out and "❌ p6: same format and angle as p1" in out
           and "❌ p7: every video gets 3 hooks" in out,
           "launch/proposals: a host in a short podcast, a hook change posing as a video, and missing hooks stop it")
+    check("❌ p3: hook 1 opens on no fact" in out and "❌ p3: hook 2: fact h9 isn't a sourced fact" in out,
+          "launch/proposals: a hook with no sourced fact behind it stops it")
 
     shots = os.path.join(proj, "broll")
     os.makedirs(shots)

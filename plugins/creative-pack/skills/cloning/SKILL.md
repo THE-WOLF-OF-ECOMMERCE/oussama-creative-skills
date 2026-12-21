@@ -125,7 +125,9 @@ and keep the earliest start whose first word is right.
 ### 3. The hook
 If the strongest moment isn't at the start, put that piece **first** in `keep` (pieces are joined in the order you list
 them). **Never write a new spoken hook.** Part A is only what the creator really said. You may add a text hook on screen
-(an `a_pills` item from 0) that names the problem or the audience.
+(an `a_pills` item from 0). It says a shocking fact or a common wrong belief about the problem the creator opens on,
+true and sourced (the brief's `hook_facts`; shared rules), never invented, with the audience named; its source goes in
+your part A line.
 
 State your part A in one line: the pieces, their order, the total length and why (e.g. "48–52 s hook first, then 3–12 s
 and 20–27 s: 20.3 s").
@@ -277,6 +279,7 @@ Run every check before sending. Fix anything that fails, then check again.
 
 - [ ] Total 30–60 s; part A about 20 s, picked from anywhere, strongest moment first
 - [ ] Part A is only the creator's real words: no new spoken hook, no other product, no result claims
+- [ ] A text hook, if any, is a shocking fact or a common wrong belief, true, its source noted; never invented
 - [ ] Part A's picture is untouched: no blur, frosted cards or delogo over their captions, logos or signs
 - [ ] The switch sounds like one person's one thought; part A opens on a clean first word; part A and part B within 1 LU (remix.py's `LOUDNESS` line)
 - [ ] One voice: part B is the creator's clone, every line whisper-checked, no slips

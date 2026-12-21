@@ -14,8 +14,9 @@ dialect for the lines a viewer hears.
      "title": "names the problem, never the product",
      "idea": "the video in 3-5 sentences: problem → education → product → CTA",
      "hooks": [{"title": "the hook title on screen", "line": "the first line the viewer hears",
-                "image": "what the opening shows", "reuse": "m03 (optional: a reused clip as this hook's image)"},
-               {"title": "", "line": "", "image": ""}, {"title": "", "line": "", "image": ""}],
+                "image": "what the opening shows", "fact": "h1 (the brief's hook_facts entry it opens on)",
+                "reuse": "m03 (optional: a reused clip as this hook's image)"},
+               {"title": "", "line": "", "image": "", "fact": ""}, {"title": "", "line": "", "image": "", "fact": ""}],
      "audience": "the group the ad names", "problem": "the pain it opens on",
      "angle": "a1 · the brief's angle", "why": "why this angle, with the ads behind it",
      "evidence": ["sa-02", "tk-01"], "reuse": ["m03"],
@@ -32,6 +33,8 @@ dialect for the lines a viewer hears.
   only changes the opening of another one is one of that one's 3 hooks, never a video of its own (2026-12-21: the
   curiosity hook «وش يسوي الصمغ العربي داخل المعدة؟» was its own proposal and became p1's second hook). build refuses
   two proposals with the same format and the same angle.
+- **Every hook opens on a shocking fact or a common wrong belief** from the brief's `hook_facts`, true and sourced
+  (`references/hooks.md`): its `fact` names it, and the page shows its source. build refuses a hook without one.
 - **A short podcast is one expert talking to the camera**, the whole video: never a host and a guest, an interview or a
   second person asking (the short-podcast skill's own rule). build refuses the words that bring a second person in.
 - Every idea comes from the report: its `evidence` names the ads behind it. No new claim: only the brief's `say`, and

@@ -71,7 +71,7 @@ can look alike. Never call something a bot check, or a plan limit, unless Flow's
 
 Write every ad for a cold viewer who has never heard of the product.
 
-1. **Hook and callout (first 1–2 s).** Open on the viewer's problem. Name the audience out loud and on screen («هذا الكلام لمرضى السكر وأهاليهم»), and keep an audience tag on screen for the whole video. Cloning and educational-ad keep the tag optional and off by default: their skills say how to add one.
+1. **Hook and callout (first 1–2 s).** Open on the viewer's problem with a shocking fact, or a common belief most people think is true but is wrong ("you think X… but actually Y"). The fact is true and backed by a source (a study, an official health body, a standard reference table), and the source is noted with the hook (the brief's `hook_facts`, the script). Never invent a myth, a fact or a number to make a hook (Oussama, 2026-12-21; launch's `references/hooks.md`). Name the audience out loud and on screen («هذا الكلام لمرضى السكر وأهاليهم»), and keep an audience tag on screen for the whole video. Cloning and educational-ad keep the tag optional and off by default: their skills say how to add one.
 2. **Problem.** The pain, kept short.
 3. **Education.** What happens in the body and why. Sell the mechanism, not the product: "the solution is what this blend does", ingredient by ingredient.
 4. **Product.** Name it last: what it is, how to use it, and one value line from the landing page (for example orders per month). The product appears on screen only when it's mentioned, never in hand from the first frame.

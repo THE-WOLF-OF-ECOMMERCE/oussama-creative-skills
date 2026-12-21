@@ -13,7 +13,10 @@ works exactly as before.
         Checks the brief's fields. Exit 1 on a ❌.
 
 Library: load(folder) -> the brief or None; value(brief, input) -> its answer or ""; pack_angle() -> the prompt line the
-plan scripts add to every pack shot when the pack carries a claim line.
+plan scripts add to every pack shot when the pack carries a claim line; fact_problems(fact) -> what a hook fact lacks.
+
+Hooks (Oussama, 2026-12-21): every hook opens on a shocking fact or a common belief that is wrong, and the fact is true
+and sourced. The brief's "hook_facts" holds them, each with its source; a skill writes its hooks from these only.
 
 Skills: cloning, short-podcast, animation, educational-ad, launch. Every field is in launch's
 references/brief-json.md. An empty value ("", [], null) means unknown: the skill asks it.
@@ -55,6 +58,19 @@ LABELS = {"photo": "product photo", "facts": "product facts", "ingredients": "in
           "offer": "offer", "use_for": "how long to use it", "disclaimer": "landing page disclaimer",
           "proof": "social proof", "studies": "studies"}
 REUSERS = {"cloning", "short-podcast", "educational-ad"}   # the formats that can use a reused clip (not animation)
+FACT_KINDS = ("belief", "fact")   # a common belief that is wrong ("you think X… but Y"), or a shocking true fact
+
+
+def fact_problems(f):
+    """What a hook fact lacks before a hook may open on it: [] when it is complete."""
+    bad = [k for k in ("id", "truth", "source", "link", "quote", "checked") if not f.get(k)]
+    if f.get("kind") not in FACT_KINDS:
+        bad.append("kind (belief or fact)")
+    if f.get("kind") == "belief" and not f.get("belief"):
+        bad.append("belief")
+    if f.get("link") and not str(f["link"]).startswith("http"):
+        bad.append("link (a web address)")
+    return bad
 
 
 def load(folder="."):
@@ -160,7 +176,16 @@ def show(folder, skill, pid=None):
         print(f" ✅ {'the idea':<24} {prop['idea']}")
     for n, h in enumerate((prop or {}).get("hooks") or [], 1):
         print(f" ✅ {f'hook {n}':<24} «{h.get('title')}» · {h.get('line')} · image: {h.get('image')}"
-              + (f" ({h['reuse']})" if h.get("reuse") else ""))
+              + (f" ({h['reuse']})" if h.get("reuse") else "") + (f" · fact {h['fact']}" if h.get("fact") else ""))
+    facts = [f for f in b.get("hook_facts") or [] if not fact_problems(f)]
+    if facts:
+        print(" Hook facts (every hook opens on one of these; its source goes in the script):")
+        for f in facts:
+            head = f"«{f['belief']}» → " if f.get("kind") == "belief" else ""
+            print(f"   💡 {f['id']}  {head}{f['truth']}  [{f['source']}: {f['link']}]")
+    else:
+        print(" Hook facts: none in the brief. Find one true, sourced fact or wrong belief before writing a hook "
+              "(launch's references/hooks.md); never invent one.")
     rules = []
     if p.get("pack_claim"):
         rules.append(f"the pack line «{p['pack_claim']}» is never readable on screen: show the pack at an angle or "
@@ -203,7 +228,7 @@ def check(folder):
     for k in ("ingredients", "say"):
         if not isinstance(p.get(k, []), list):
             bad.append(f"product.{k} must be a list")
-    for k in ("dont_say", "angles", "reuse", "studies"):
+    for k in ("dont_say", "angles", "reuse", "studies", "hook_facts"):
         if not isinstance(b.get(k, []), list):
             bad.append(f"{k} must be a list")
     d = (b.get("disclaimer") or {}).get("on_landing_page")
@@ -222,6 +247,13 @@ def check(folder):
             bad.append(f"study {s.get('ingredient')}: needs pmid and link")
     if b.get("studies") and b.get("studies_hold"):
         bad.append("studies and studies_hold together: a study is either usable or on hold")
+    fids = [f.get("id") for f in b.get("hook_facts") or []]
+    if len(fids) != len(set(fids)):
+        bad.append("every hook fact needs its own id")
+    for f in b.get("hook_facts") or []:
+        miss = fact_problems(f)
+        if miss:
+            bad.append(f"hook fact {f.get('id') or '?'}: needs {', '.join(miss)}: a hook never opens on an unsourced fact")
     for x in bad:
         print(f"❌ {x}")
     unknown = [LABELS[k] for k in ("doses", "how_to_use", "use_for", "disclaimer", "proof")

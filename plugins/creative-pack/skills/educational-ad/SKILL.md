@@ -11,7 +11,7 @@ the mechanism that answers each link of the cause. The format is the one 13 winn
 measured 2026-12-18):
 
 ```
-HOOK (0-3 s)        a wrong belief, a hidden mechanism, a shocking number or "3 types" · voice starts at 0.0 s
+HOOK (0-3 s)        a common wrong belief or a shocking fact, true and sourced · voice starts at 0.0 s
 PROBLEM             3 symptoms the viewer recognises → what everyone tries → why it fails ("wrong spot")
 REAL CAUSE          "here's what's really happening": a 3-4 link chain shown INSIDE the body, one concrete number
 URGENCY             "the longer it stays, the harder it is to undo" + one everyday analogy
@@ -103,8 +103,10 @@ doctor shows the key and `flow_voices` doesn't, the student quits Claude Code (a
 ### 1. Script → `edu/v1/script.md`, then wait for the OK
 Write it with `references/script-formula.md` (hook types, beat-by-beat rules, analogies, CTA lines per market, a full
 example). The essentials:
-- **Hook:** cold, on the strongest idea. Speak about "most people with X" in the hook (Meta rejects ads that tell the
-  viewer "you have X"); switch to "you" after it.
+- **Hook:** cold, and it opens on a common belief that is wrong («أغلب اللي… يحسبون X… بس الحقيقة Y») or a shocking
+  fact: true, from a source (a study, a health body, a reference table), never invented (shared rules; the brief's
+  `hook_facts`, launch's `references/hooks.md`). Write the source under the hook in `script.md`. Speak about "most
+  people with X" in the hook (Meta rejects ads that tell the viewer "you have X"); switch to "you" after it.
 - **One idea per sentence, 5-12 words, no fillers.** The narrator explains like someone who knows: no «ممكن», no
   «يمكن»; precise words (الغضروف، العصب، الفقرات) each followed at once by a simple image of what it does.
 - **Budget:** ~2.4 words/s → 60 s ≈ 140 words, 75 s ≈ 175 words. Count before recording.
@@ -240,7 +242,7 @@ Offer 2-3 hook variants on the same body (new first 3-5 s, same rest): that is h
 ## Quality checklist
 
 - [ ] Structure: hook → problem → real cause inside the body → urgency → solution (the product as the mechanism) → routine + proof → offer + CTA
-- [ ] The hook speaks about "most people with X", never "you have X"; the voice starts at 0.0 s
+- [ ] The hook opens on a common wrong belief or a shocking fact, true, with its source in `script.md`; it speaks about "most people with X", never "you have X"; the voice starts at 0.0 s
 - [ ] One narrator, in the market's dialect, confident: no «ممكن / يمكن» in the cause beat, no fillers, no gap over ~0.3 s
 - [ ] Every word of the script heard back by whisper, in the take and in the final
 - [ ] One 3D look across every shot; a new shot every 2-3 s; no shot twice; no frozen frame

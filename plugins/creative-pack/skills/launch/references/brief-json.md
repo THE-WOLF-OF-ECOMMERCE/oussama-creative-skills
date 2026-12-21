@@ -27,6 +27,9 @@ the research, the report the student approved, or the student's own words.
   "proof": {"use": ["proof the student confirmed, word for word"], "check_first": ["on the page, not confirmed yet"]},
   "disclaimer": {"on_landing_page": true, "text": "the disclaimer as the page says it"},
   "dont_say": ["what no ad says, and until when"],
+  "hook_facts": [{"id": "h1", "kind": "belief | fact", "belief": "what most people think (kind belief)",
+                  "truth": "what is true, one line", "source": "who says it, year", "link": "https://…",
+                  "quote": "the source's own words or numbers", "checked": "date: how it was read"}],
   "angles": [{"id": "a1", "name": "", "for": "who", "why": ""}],
   "personas": [{"name": "", "who": "", "pain": "", "words": ""}],
   "studies": [{"ingredient": "", "pmid": "", "link": "", "result_ar": ""}],
@@ -41,6 +44,10 @@ the research, the report the student approved, or the student's own words.
   disclaimer goes in the ad caption (shared rules).
 - `dont_say`: one line per limit the report set (an ingredient the page doesn't list yet, the pack's claim line, a
   usage nobody confirmed, an unconfirmed proof). The skills print each one as a ⛔ rule.
+- `hook_facts`: the true, sourced facts and wrong beliefs every hook opens on (`references/hooks.md`). Each one names
+  its source, links it and quotes it, as read on the day in `checked`. `brief.py check` refuses one that lacks any of
+  them; `proposals.py build` refuses a hook whose `fact` isn't one of them. Empty when drafted: they are found, never
+  made up.
 - `studies` holds only the report's usable studies (`use`: yes or careful). When they are on hold, `studies` is empty
   and `studies_hold` says why: the ads sell the mechanism with no study.
 - `reuse` lists only the clips whose pack line can't be read (`pack_claim_readable` empty in `research.json`).
