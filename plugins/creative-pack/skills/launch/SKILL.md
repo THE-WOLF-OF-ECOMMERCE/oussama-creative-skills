@@ -126,21 +126,50 @@ Arabic with only the abstract's own numbers, `use` is `yes`, `careful` or `no`, 
 studies that go against the ingredient too: the student decides with the whole picture. Then `best_fact`: the
 ingredient and the fact that add the most perceived value, with its PMID and why.
 
+**Studies on hold.** A study's result belongs to its dose (20-40 g of gum arabic a day, 500 mg of an extract). When
+the amount of each ingredient per serving is unknown and the student puts the studies on hold, move them whole into
+`studies_hold` with the reason in `why`, empty `studies` and `best_fact`, and sell the mechanism without a study. The
+report lists them without their results. When the amounts arrive, compare each study's dose with one serving, bring
+back the ones that match into `studies`, and search the ingredients that had none.
+
 **2.5 Footage to reuse.** Reuse is the default: it saves Flow credits. Save what is useful: hooks to adapt, clips of
 the problem, footage of the same product.
 
+**Getting the videos: Chrome downloads them.** Claude in Chrome hides the signed part of an ad's video link (it reads
+`[BLOCKED: …]`), and Meta's and TikTok's video links don't work without it, so `media.py fetch` can't use them. Never
+try to get the link past that filter. Chrome saves the file itself instead, and the link never leaves the page:
+
+1. Choose the ads worth reusing. For each one, open it in your tab and **click its video to play it** (Creative
+   Center loads the video only then). Read its size in the page:
+   `const v = document.querySelector('video'); const h = await fetch(v.currentSrc, {method: 'HEAD'});
+   [h.headers.get('content-type'), (h.headers.get('content-length') / 1e6).toFixed(1) + ' MB']`
+2. Ask the student **once**, for the whole batch: each file (`launch-<id>.mp4`), its source (Meta's or TikTok's
+   video server) and its size, then the total. For example: «أحمّل فيديوهات هالإعلانات من Chrome في مجلد التنزيلات؟
+   launch-sa-01.mp4 (1.6 MB من فيسبوك)، launch-us-02.mp4 (4.5 MB من تيك توك)… المجموع 6.1 MB. بعدها أنقلها لمجلد
+   launch بنفسي.» Nothing is downloaded without a yes.
+3. After the yes, in each ad's page, right after a click on its video:
+   `const v = document.querySelector('video'); const b = await (await fetch(v.currentSrc)).blob();
+   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'launch-<id>.mp4'; a.click();`
+   The click matters: Chrome blocks a second automatic download in a tab unless the page was just clicked (tested
+   2026-12-20: every download after a click arrived, two without one didn't). If a file still doesn't arrive,
+   Chrome shows a blocked-download icon in the address bar: the student allows it, and you run step 3 again.
+4. Move them into the project and check them; no student step:
+
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/media.py" fetch "<the ad's video link>" launch/media/raw/<id>.mp4
+python3 "${CLAUDE_SKILL_DIR}/scripts/media.py" collect sa-01 us-02 …          # Downloads → launch/media/raw/<id>.mp4
 python3 "${CLAUDE_SKILL_DIR}/scripts/media.py" sheet launch/media/raw/<id>.mp4 launch/media/sheets/<id>-sheet.jpg
 python3 "${CLAUDE_SKILL_DIR}/scripts/media.py" reuse launch/media/raw/<id>.mp4 launch/media/reuse/<id>.mp4 \
     --from 2.0 --to 5.5 --keep 0.05,0.12,0.9,0.7 --cover 0.6,0.02,0.35,0.08
 ```
 
-The link is the video's own file link, read from the ad in Chrome (the `src` of its video). Look at the sheet and
-find every logo, brand name, @handle, watermark, phone number, price and line of their text; `--keep` crops them out,
-`--cover` blurs the ones inside the kept part. Every copy is cropped, sped up and regraded, with no sound by default.
-Never use their voice or their music. In `media`, `removed` says what was taken out and how. The report shows the
-student one line: «اللقطات المأخوذة من إعلانات منافسين قد يُرفض الإعلان بسببها. إذا رُفض، نعيد صنع اللقطة في Flow.»
+`collect` looks in the Downloads folder (`--downloads <folder>` when Chrome saves elsewhere), takes Chrome's newest
+copy when there are several (`launch-sa-01 (1).mp4`), and leaves a file that isn't a video where it is.
+`media.py fetch <link> <out>` stays for a link Chrome doesn't hide. Close your tab at the end.
+
+Look at the sheet and find every logo, brand name, @handle, watermark, phone number, price and line of their text;
+`--keep` crops them out, `--cover` blurs the ones inside the kept part. Every copy is cropped, sped up and regraded,
+with no sound by default. Never use their voice or their music. In `media`, `removed` says what was taken out and
+how. The report shows the student one line: «اللقطات المأخوذة من إعلانات منافسين قد يُرفض الإعلان بسببها. إذا رُفض، نعيد صنع اللقطة في Flow.»
 
 ### 3. The report, and the stop
 
@@ -194,8 +223,11 @@ Send the student the path and the summary, and stop:
   advertisers allowed. Signed out it shows 4 ads.
 - **The Ad Library shows no spend or reach for GCC ads.** "Started running on" and "multiple versions" are the
   signals. Its API covers only EU and UK ads (and needs ID verification): not used.
-- **Ad file links expire** after a while: fetch a video right after reading its ad. A link that fails: open the ad
-  again and copy a fresh one.
+- **Claude in Chrome hides signed links** (`[BLOCKED: Cookie/query string data]`, checked 2026-12-20): an ad's video
+  link reaches Claude without the part that makes it work. Chrome downloads the file instead (step 2.5), after one
+  yes from the student for the batch. The links also expire: download a video right after opening its ad.
+- **Chrome blocks a second automatic download in a tab** unless the page was just clicked: click the ad's video before
+  each download. Never change that Chrome setting for the student.
 - **An ingredient the ads want but the label lacks:** the report flags it, and no ad leads with it until it is on the
   pack and the landing page. Ask before flagging: one photo isn't the whole label. Real case, «السكر الأمثل»: the
   photo showed no berberine, and the product has it (Oussama, 2026-12-20).

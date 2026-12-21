@@ -18,6 +18,7 @@ import datetime
 import html
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -85,7 +86,19 @@ def check(r, folder, online=False):
     if not ads:
         notes.append("no competitor ads yet: the report says so; don't ask the student to approve it before the "
                      "Ad Library and Creative Center research")
-    if not r.get("studies"):
+    hold = r.get("studies_hold") or {}
+    if hold:
+        if not hold.get("why"):
+            bad.append("studies_hold.why is empty: say why the studies are on hold and what brings them back")
+        for st in hold.get("studies", []):
+            sid = st.get("pmid", "?")
+            for k in ("ingredient", "pmid", "title", "link"):
+                if not st.get(k):
+                    bad.append(f"held study {sid}: {k} is empty")
+            if st.get("link") and str(sid) not in st["link"]:
+                bad.append(f"held study {sid}: the link doesn't point to PMID {sid}")
+        notes.append(f"{len(hold.get('studies', []))} studies on hold: the report lists them without their results")
+    elif not r.get("studies"):
         notes.append("no studies yet: the report says so")
     if len(searches) > MAX_SEARCHES:
         bad.append(f"{len(searches)} searches: the cap is {MAX_SEARCHES}")
@@ -174,13 +187,23 @@ def para(v):
     return "".join(f"<p>{e(x)}</p>" for x in (v if isinstance(v, list) else [v]) if x)
 
 
+LATIN_RUN = re.compile(r"\(?[A-Za-z0-9][A-Za-z0-9 .,'&()/:+%@_\-]*[A-Za-z0-9)]|[A-Za-z]")
+
+
 def bidi(v):
-    """Escaped text in its own direction: an English hook keeps its quotes and numbers in place on the Arabic page,
-    and an English name next to Arabic words stays in its place in the line."""
+    """Escaped text in its own direction. A line with no Arabic (an English hook) reads left to right, its quotes and
+    numbers in place. A line with Arabic reads right to left, and each English run in it («خير ستور - 5ayr Store») is
+    kept whole, so a digit or a bracket next to the Arabic doesn't jump to the other side."""
     s = str(v or "")
-    ar = sum(1 for c in s if "\u0600" <= c <= "\u06ff")
-    latin = sum(1 for c in s if c.isascii() and c.isalpha())
-    return f"<bdi dir='{'ltr' if latin > ar else 'rtl'}'>{html.escape(s)}</bdi>"
+    if not any("\u0600" <= c <= "\u06ff" for c in s):
+        return f"<bdi dir='ltr'>{html.escape(s)}</bdi>"
+    out, last = [], 0
+    for m in LATIN_RUN.finditer(s):
+        if re.search("[A-Za-z]", m.group()):  # numbers alone keep the Arabic order (189 / 298 / 495)
+            out += [html.escape(s[last:m.start()]), f"<bdi dir='ltr'>{html.escape(m.group())}</bdi>"]
+            last = m.end()
+    out.append(html.escape(s[last:]))
+    return f"<bdi dir='rtl'>{''.join(out)}</bdi>"
 
 
 def li(items):
@@ -334,6 +357,15 @@ def build(r, folder):
 <a class="link" href="{e(st.get('link'))}">الدراسة في PubMed</a></div></div>"""
         parts.append(f"<section><h2>الدراسات</h2><p class='muted'>دراسات حقيقية من PubMed. الصورة هي ملخص الدراسة من "
                      f"سجلّها في PubMed، والجملة المظلّلة هي النتيجة. لا نذكر رقماً أو دراسة غير موجودة هنا.</p>{body}</section>")
+    hold = r.get("studies_hold") or {}
+    if hold:
+        # On hold by the student's decision: listed so nothing found is lost, but without results, so none is used.
+        rows = "".join(f"<li>{' · '.join(bidi(x) for x in (st.get('ingredient'), st.get('year'), st.get('type')) if x)}"
+                       f" · <a href='{e(st.get('link'))}'>PubMed</a><div class='quote' dir='ltr'>{e(st.get('title'))}"
+                       f"</div></li>" for st in hold.get("studies", []))
+        parts.append(f"<section class='alert'><h2>الدراسات: موقوفة</h2><p><b>{bidi(hold.get('why'))}</b></p>"
+                     f"<p class='muted'>هذي الدراسات اللي لقيناها، بدون نتائجها: ما نستعمل أي وحدة منها الحين.</p>"
+                     f"<ul>{rows}</ul></section>")
 
     # saved footage
     if r.get("media"):
@@ -349,8 +381,9 @@ def build(r, folder):
 
     # sources
     if r.get("searches"):
-        rows = "".join(f"<li>{e(WHERE.get(s.get('where'), s.get('where')))} · {e(country(s.get('country')))} · «{e(s.get('query'))}»"
-                       f" · {e(s.get('results'))} نتيجة · <a href='{e(s.get('url'))}'>الرابط</a></li>" for s in r["searches"])
+        rows = "".join(f"<li>{bidi(WHERE.get(s.get('where'), s.get('where')))} · {e(country(s.get('country')))} · "
+                       f"«{bidi(s.get('query'))}» · {e(s.get('results'))} نتيجة · "
+                       f"<a href='{e(s.get('url'))}'>الرابط</a></li>" for s in r["searches"])
         parts.append(f"<section><h2>عمليات البحث ({len(r['searches'])} من {MAX_SEARCHES})</h2><ul>{rows}</ul>"
                      f"<p class='muted'>{len(ads)} إعلاناً من {MAX_ADS} كحدّ أقصى.</p></section>")
     return PAGE.replace("{{TITLE}}", e(f"تقرير البحث · {p.get('name', '')}")).replace("{{BODY}}", "\n".join(parts))

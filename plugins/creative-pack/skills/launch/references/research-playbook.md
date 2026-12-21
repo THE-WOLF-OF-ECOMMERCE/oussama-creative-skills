@@ -33,7 +33,8 @@ Example, «السكر الأمثل», Saudi Arabia: «السكر الأمثل»,
 - No sign-in. Every GCC country is there (SA, AE, KW, QA, OM, BH). If a parameter is ignored, set it in the page.
 - Each ad shows its **Library ID**, **"Started running on <date>"**, the platforms, and **"This ad has multiple
   versions"** when it does. The advertiser's page name and the ad text are there; the video plays in the page, and
-  its file link is the `src` of the video (read it with `read_page` or the page's own script, then `media.py fetch`).
+  its file link is the `src` of the video. Claude in Chrome hides that link's signed part, so Chrome downloads the
+  file itself and `media.py collect` moves it into the project (SKILL.md, step 2.5).
 - No spend, reach or audience for GCC ads. For ads delivered in the EU the details may show reach by age and gender.
 - The Ad Library API covers only EU and UK ads and needs ID verification: not used.
 

@@ -250,6 +250,42 @@ def launch(root):
           and "❌ ad sa-01: each unsupported entry needs claim" in said,
           "launch/report: an unsupported claim on a competitor's ad, or without its why, stops it")
 
+    held = load(os.path.join(fx, "research.json"))
+    held["studies_hold"] = {"why": "الدراسات موقوفة لين نعرف كمية كل مكوّن في العلبة", "studies": held["studies"]}
+    held["studies"], held["best_fact"] = [], {}
+    with open(os.path.join(lf, "research.json"), "w", encoding="utf-8") as f:
+        json.dump(held, f, ensure_ascii=False)
+    run("skills/launch/scripts/report.py", "build", cwd=proj)
+    with open(os.path.join(lf, "report.html"), encoding="utf-8") as f:
+        page = f.read()
+    check("الدراسات موقوفة لين نعرف كمية كل مكوّن في العلبة" in page and ">TEST<" in page
+          and "نتيجة مختلَقة للاختبار" not in page and "أقوى معلومة للإعلان" not in page,
+          "launch/report: studies on hold are listed with the reason, without their results or a best fact")
+
+    # Chrome saves the ad videos (Claude in Chrome hides the signed links); collect moves them into the project.
+    dl = os.path.join(root, "Downloads")
+    os.makedirs(dl)
+    shutil.copy(raw, os.path.join(dl, "launch-sa-09.mp4"))
+    os.utime(os.path.join(dl, "launch-sa-09.mp4"), (1, 1))  # the older copy
+    shutil.copy(raw, os.path.join(dl, "launch-sa-09 (1).mp4"))
+    with open(os.path.join(dl, "launch-sa-08.mp4"), "w", encoding="utf-8") as f:
+        f.write("<html>not a video</html>")
+    r = subprocess.run([sys.executable, os.path.join(scripts, "media.py"), "collect", "sa-09", "sa-08", "../x",
+                        "--downloads", dl], cwd=proj, env=env(), capture_output=True)
+    said = r.stdout.decode("utf-8", "replace")
+    check(r.returncode == 1 and "✅ launch/media/raw/sa-09.mp4: 720×1280" in said.replace("\\", "/")
+          and os.path.isfile(os.path.join(lf, "media", "raw", "sa-09.mp4"))
+          and not os.path.exists(os.path.join(dl, "launch-sa-09 (1).mp4"))
+          and os.path.exists(os.path.join(dl, "launch-sa-09.mp4"))
+          and "❌ sa-08" in said and not os.path.exists(os.path.join(lf, "media", "raw", "sa-08.mp4"))
+          and os.path.exists(os.path.join(dl, "launch-sa-08.mp4")) and "❌ ../x" in said,
+          "launch/media: collect moves Chrome's newest copy, leaves what isn't a video, refuses a path as an id")
+    r = subprocess.run([sys.executable, os.path.join(scripts, "media.py"), "fetch",
+                        "https://video.example/v.mp4?[BLOCKED: Cookie/query string data]", "x.mp4"],
+                       cwd=proj, env=env(), capture_output=True)
+    check(r.returncode != 0 and "media.py collect" in (r.stdout + r.stderr).decode("utf-8", "replace"),
+          "launch/media: a link Chrome hid points to the Chrome download and collect")
+
     big = load(os.path.join(fx, "research.json"))
     big["searches"] = big["searches"] * 6
     with open(os.path.join(lf, "research.json"), "w", encoding="utf-8") as f:

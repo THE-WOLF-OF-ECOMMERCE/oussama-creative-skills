@@ -4,6 +4,11 @@
   python3 media.py fetch <url> <out.mp4>
         Downloads one ad's video or image (the file link Claude read from the ad in the student's Chrome) and checks it
         with ffprobe. Nothing else on the page is downloaded.
+  python3 media.py collect <ad id> [<ad id> ...] [--dir launch] [--downloads <folder>]
+        Checks each launch-<ad id>.mp4 that Chrome saved in the Downloads folder with ffprobe, then moves it to
+        launch/media/raw/<ad id>.mp4 (a file that isn't a video stays where it is). For links fetch can't use: Claude
+        in Chrome hides the signed part of an ad's video link, so Chrome downloads the file itself (the student says
+        yes once for the whole batch).
   python3 media.py frame <video> <out.jpg> [--at 1.0]
         One frame of the ad's video, as the ad's picture in the report (shots/<ad id>.jpg). An image ad's own image is
         saved with fetch instead.
@@ -26,6 +31,7 @@ keeps the ambient sound of a product shot, sped up the same).
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import urllib.request
@@ -126,6 +132,9 @@ def atempo(speed):
 
 # --- commands ---------------------------------------------------------------------------------------------------------
 def fetch(url, out):
+    if "[BLOCKED" in url:
+        raise MediaError("Claude in Chrome hid this link's signed part, and the link doesn't work without it: let Chrome "
+                         "download the file, then media.py collect <ad id> (SKILL.md, step 2.5)")
     if not url.lower().startswith("https://"):
         raise MediaError("only an https:// file link (the video or image the ad itself plays)")
     os.makedirs(os.path.dirname(os.path.abspath(out)) or ".", exist_ok=True)
@@ -161,6 +170,35 @@ def fetch(url, out):
         os.remove(out)
         raise MediaError("the file isn't a video or an image ffmpeg can read")
     return info, size
+
+
+def downloads_folder():
+    """The student's Downloads folder, where Chrome saves by default (the same path on Windows and a Mac)."""
+    return os.path.join(os.path.expanduser("~"), "Downloads")
+
+
+def collect(ad_id, folder, downloads):
+    """Move Chrome's launch-<id>.mp4 (or its newest 'launch-<id> (n).mp4' copy) into media/raw/<id>.mp4."""
+    if not ad_id or any(c in ad_id for c in "/\\:*?\"<>|") or ad_id.startswith("."):
+        raise MediaError(f"{ad_id!r} isn't an ad id (sa-01, tk-02…)")
+    name = f"launch-{ad_id}"
+    found = [os.path.join(downloads, f) for f in os.listdir(downloads)
+             if f == name + ".mp4" or (f.startswith(name + " (") and f.endswith(").mp4"))]
+    if not found:
+        partial = [f for f in os.listdir(downloads) if f.startswith(name) and f.endswith(".crdownload")]
+        raise MediaError(f"no {name}.mp4 in {downloads}" + (": Chrome is still saving it, try again in a moment"
+                                                             if partial else ": Chrome didn't save it"))
+    src = max(found, key=os.path.getmtime)
+    try:
+        info = probe(src)
+    except MediaError:
+        info = {"video": False}
+    if not info["video"]:
+        raise MediaError(f"{os.path.basename(src)} isn't a video: left in {downloads}; download it again")
+    out = os.path.join(folder, "media", "raw", f"{ad_id}.mp4")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    shutil.move(src, out)
+    return out, info
 
 
 def frame(video, out, at):
@@ -218,6 +256,10 @@ def main(argv):
     s = sub.add_parser("fetch")
     s.add_argument("url")
     s.add_argument("out")
+    s = sub.add_parser("collect")
+    s.add_argument("ids", nargs="+", help="ad ids, as in research.json (sa-01 tk-02 …)")
+    s.add_argument("--dir", default="launch")
+    s.add_argument("--downloads", default=None, help="where Chrome saves (default: the Downloads folder)")
     s = sub.add_parser("frame")
     s.add_argument("video")
     s.add_argument("out")
@@ -245,6 +287,19 @@ def main(argv):
         what = f"{info['w']}×{info['h']}, {info['dur']:.1f} s" if info["dur"] > 0.1 else f"{info['w']}×{info['h']} image"
         print(f"✅ {kit.rel(a.out)}: {what}, {size / 1e6:.1f} MB")
         return 0
+    if a.cmd == "collect":
+        downloads, missing = a.downloads or downloads_folder(), 0
+        if not os.path.isdir(downloads):
+            raise MediaError(f"no folder {downloads}: pass --downloads <where Chrome saves>")
+        for ad_id in a.ids:
+            try:
+                out, info = collect(ad_id, a.dir, downloads)
+            except MediaError as err:
+                print(f"❌ {ad_id}: {err}")
+                missing += 1
+                continue
+            print(f"✅ {kit.rel(out)}: {info['w']}×{info['h']}, {info['dur']:.1f} s")
+        return 1 if missing else 0
     if a.cmd == "frame":
         at = frame(a.video, a.out, a.at)
         print(f"✅ {kit.rel(a.out)}: the frame at {at:.1f} s")

@@ -47,6 +47,7 @@ studies stay in English, exactly as in the abstract.
      "strength": "", "use": "yes | careful | no", "note": "why, and what not to say"}
   ],
   "best_fact": {"ingredient": "", "fact": "", "study": "<pmid>", "why": ""},
+  "studies_hold": {"why": "why they are on hold, and what brings them back", "studies": ["whole entries, as in studies"]},
   "media": [
     {"id": "m01", "from_ad": "sa-01", "kind": "hook | problem | product | broll",
      "raw": "media/raw/sa-01.mp4", "reuse": "media/reuse/m01.mp4",
@@ -63,6 +64,9 @@ studies stay in English, exactly as in the abstract.
   tile that links to the ad.
 - `ads[].own` is true for the student's own ads (their page, or a link to their landing page). `unsupported` only on
   those: one entry per claim the pack and the sales page don't support. The report opens with them.
+- `studies_hold` keeps the studies the student put on hold (the amount per serving is unknown), whole, so they can come
+  back: the report shows `why` and one line per study, without its result. `studies` and `best_fact` stay empty.
+- `media[].raw` is the downloaded ad video: `media.py collect <id>` puts Chrome's `launch-<id>.mp4` there.
 - `markets[].ads` and `media[].from_ad` name ads by `id`. `best_fact.study` names one of the `studies`.
 - The report shows an empty section as missing, never as zero: no ads yet means "not researched yet".
 - Phase 2 builds the product brief from this file: keep it complete and true, not short.
