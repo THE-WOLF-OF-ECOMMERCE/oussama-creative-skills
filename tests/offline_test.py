@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs the pack's three planners end to end on made-up inputs, cuts an educational ad's shots to a voice, and builds a launch research report from made-up research. Offline and free: no Flow, no voice provider, no credits.
+"""Runs the pack's three planners end to end on made-up inputs, cuts an educational ad's shots to a voice, builds a launch research report from made-up research, then its brief and priced proposals. Offline and free: no Flow, no voice provider, no credits.
 
 It proves that Arabic goes in and comes out unchanged whatever the PC's code page is. CI runs it on Windows, and it
 runs on a Mac too. The planners read the student's Arabic lines, print a report full of Arabic and symbols through a
@@ -12,6 +12,7 @@ The inputs are in tests/fixtures/: «زخم» is made up (skills/short-podcast/r
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -305,6 +306,136 @@ def launch(root):
         print("SKIP  launch/report: no playwright-core here (render.py setup), no picture")
 
 
+def launch_brief(root):
+    """launch phase 2: the pack's claim line checked in every reused clip, the brief drafted from research.json and read
+    by every skill (and nothing when there is none), the proposals checked and priced, and the pack-angle line in a
+    cloning pack shot's prompt."""
+    scripts = os.path.join(PACK, "skills", "launch", "scripts")
+    sys.path.insert(0, scripts)
+    import proposals
+    import brief
+    fx = os.path.join(FIX, "launch")
+    proj = os.path.join(root, "brief test")
+    lf = os.path.join(proj, "launch")
+    for d in ("product", "studies", "shots", os.path.join("media", "reuse")):
+        os.makedirs(os.path.join(lf, d))
+    ff = lambda *a: subprocess.run(["ffmpeg", "-v", "error", "-y", *a], check=True)  # noqa: E731
+    ff("-f", "lavfi", "-i", "testsrc2=s=600x800", "-frames:v", "1", os.path.join(lf, "product", "product.png"))
+    ff("-f", "lavfi", "-i", "testsrc2=s=600x800", "-frames:v", "1", os.path.join(lf, "shots", "sa-01.jpg"))
+    shutil.copy(os.path.join(lf, "product", "product.png"), os.path.join(lf, "studies", "90000001.png"))
+    for m in ("m01", "m02"):
+        ff("-f", "lavfi", "-i", "testsrc2=s=1080x1920:r=30:d=2", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+           os.path.join(lf, "media", "reuse", f"{m}.mp4"))
+
+    def say(*args, cwd=proj, script="skills/launch/scripts/report.py"):
+        r = subprocess.run([sys.executable, os.path.join(PACK, script), *args], cwd=cwd, env=env(), capture_output=True)
+        return r.returncode, r.stdout.decode("utf-8", "replace")
+
+    code, out = say("show", "--for", "cloning", script="shared/edit-kit/brief.py")
+    check(code == 0 and "No launch/brief.json here: ask every input as usual." in out,
+          "brief: no brief → every skill asks as before")
+
+    r = load(os.path.join(fx, "research.json"))
+    claim = "يقلل التعب في وقت قياسي"
+    r["product"]["pack_claim"] = claim
+    r["media"].append({**r["media"][0], "id": "m02", "reuse": "media/reuse/m02.mp4"})
+    with open(os.path.join(lf, "research.json"), "w", encoding="utf-8") as f:
+        json.dump(r, f, ensure_ascii=False)
+    code, out = say("check")
+    check(code == 1 and f"❌ clip m01: the pack carries «{claim}»" in out,
+          "launch/report: with a pack claim line, every reused clip must be checked for it")
+    r["media"][0]["pack_claim_readable"], r["media"][1]["pack_claim_readable"] = "0.0–1.5", ""
+    with open(os.path.join(lf, "research.json"), "w", encoding="utf-8") as f:
+        json.dump(r, f, ensure_ascii=False)
+    run("skills/launch/scripts/report.py", "build", cwd=proj)
+    with open(os.path.join(lf, "report.html"), encoding="utf-8") as f:
+        page = f.read()
+    check(page.count("ما نستعملها كذا") == 1 and f"«{claim}»: نصوّر العبوة من زاوية" in page,
+          "launch/report: the clip where the pack line reads is flagged; the product shows the line and the rule")
+
+    run("skills/launch/scripts/proposals.py", "brief", cwd=proj)
+    b = load(os.path.join(lf, "brief.json"))
+    check(b["product"]["pack_claim"] == claim and [c["id"] for c in b["reuse"]] == ["m02"]
+          and b["reuse"][0]["file"] == "launch/media/reuse/m02.mp4" and b["proof"]["use"] == []
+          and b["disclaimer"]["on_landing_page"] is None and b["product"]["doses"] == "",
+          "launch/brief: drafted from research.json, unknowns empty, only the clips whose pack line can't be read")
+    b["disclaimer"]["on_landing_page"] = False
+    b["proof"]["use"] = ["+3000 طلب"]
+    b["dont_say"] = ["الكافيين، لين ينكتب في الصفحة"]
+    with open(os.path.join(lf, "brief.json"), "w", encoding="utf-8") as f:
+        json.dump(b, f, ensure_ascii=False)
+    out = run("skills/launch/scripts/proposals.py", "brief", cwd=proj)
+    check("kept as it is" in out and load(os.path.join(lf, "brief.json"))["proof"]["use"] == ["+3000 طلب"],
+          "launch/brief: an existing brief is never overwritten")
+    run("shared/edit-kit/brief.py", "check", cwd=proj)
+    out = run("shared/edit-kit/brief.py", "show", "--for", "short-podcast", cwd=proj)
+    check("✅ market and dialect" in out and "✅ social proof             +3000 طلب" in out
+          and "it goes in the ad caption" in out and f"⛔ the pack line «{claim}»" in out
+          and "⛔ don't say: الكافيين، لين ينكتب في الصفحة" in out and "🎞 m02" in out
+          and "doses per serving" in out.split("Ask the student")[1] and "a1 «تعب الساعة ثلاث»" in out,
+          "brief: short-podcast takes what the brief holds, keeps its rules, asks only the rest")
+    out = run("shared/edit-kit/brief.py", "show", "--for", "animation", cwd=proj)
+    check("🎞" not in out and "studies" in out, "brief: animation gets no live-action clip to reuse")
+
+    def prop(pid, skill, **kw):
+        hooks = [{"title": f"عنوان {n}", "line": f"أول جملة {pid} {n}", "image": "صورة"} for n in (1, 2, 3)]
+        return {"id": pid, "skill": skill, "title": "ليش التعب الساعة ثلاث؟", "idea": "فكرة", "audience": "موظفين",
+                "problem": "تعب العصر", "angle": f"a{pid[1:]} · تعب الساعة ثلاث", "why": "شغّال في السوقين",
+                "evidence": ["sa-01", "us-01"], "hooks": hooks, **kw}
+    props = {"version": 1, "date": "2026-12-21", "notes": ["ملاحظة"],
+             "proposals": [prop("p1", "educational-ad", first=True), prop("p2", "short-podcast", reuse=["m02"]),
+                           prop("p3", "cloning"), prop("p4", "animation"), prop("p5", "short-podcast"),
+                           prop("p6", "educational-ad"), prop("p7", "animation")]}
+    with open(os.path.join(lf, "proposals.json"), "w", encoding="utf-8") as f:
+        json.dump(props, f, ensure_ascii=False)
+    out = run("skills/launch/scripts/proposals.py", "build", cwd=proj)
+    p2 = proposals.price(props["proposals"][1])
+    # short-podcast: 14 talking + 7 media, minus 1 reused, plus 2 extra hooks of 1 avatar + 1 media clip each
+    check(p2[("360p", 6)] == (24, 144, 6) and p2[("360p", 8)] == (20, 160, 8) and p2[("720p", 8)] == (20, 480, 24)
+          and proposals.price(props["proposals"][0])[("720p", 6)] == (5, 90, 0)
+          and proposals.price(props["proposals"][3])[("360p", 6)] == (12, 72, 0)
+          and re.search(r" all +558 ", out) and os.path.isfile(os.path.join(lf, "proposals.html")),
+          "launch/proposals: priced with 3 hooks at 360p/720p and 6/8 s; talking clips fewer at 8 s; reuse saves one")
+    with open(os.path.join(lf, "proposals.html"), encoding="utf-8") as f:
+        page = f.read()
+    check('dir="rtl"' in page and "ليش التعب الساعة ثلاث؟" in page and "16 لقطة فيها كلام و8 لقطات بدون كلام" in page
+          and "البدايات الثلاث" in page and page.count(">عنوان 2</bdi></b>") == 7,
+          "launch/proposals: the Arabic page, with each proposal's 3 hooks and clips")
+    code, out = say("show", "--for", "educational-ad", "--proposal", "p1", script="shared/edit-kit/brief.py")
+    check(code == 0 and "✅ angle and audience       a1 · تعب الساعة ثلاث · for: موظفين" in out
+          and "✅ hook 2                   «عنوان 2» · أول جملة p1 2" in out,
+          "brief: a chosen proposal gives the skill its angle, audience and 3 hooks")
+
+    bad = json.loads(json.dumps(props))
+    bad["proposals"][1]["reuse"] = ["m01"]
+    bad["proposals"][3]["reuse"] = ["m02"]
+    bad["proposals"][4]["title"] = "علاج التعب"
+    bad["proposals"][5]["evidence"] = ["zz-9"]
+    bad["proposals"][4]["idea"] = "المضيف يسأل الخبير عن التعب"
+    bad["proposals"][5]["angle"] = "a1 · تعب الساعة ثلاث"
+    bad["proposals"][6]["hooks"] = bad["proposals"][6]["hooks"][:2]
+    with open(os.path.join(lf, "proposals.json"), "w", encoding="utf-8") as f:
+        json.dump(bad, f, ensure_ascii=False)
+    code, out = say("build", script="skills/launch/scripts/proposals.py")
+    check(code == 1 and "❌ p2: clip m01 shows the pack line at 0.0–1.5 s" in out and "❌ p4: animation keeps one look" in out
+          and "❌ p5: «علاج»" in out and "❌ p6: evidence zz-9" in out,
+          "launch/proposals: a readable pack line, a reused clip in animation, cure wording and an unknown ad stop it")
+    check("❌ p5: «مضيف»: a short podcast is one expert" in out and "❌ p6: same format and angle as p1" in out
+          and "❌ p7: every video gets 3 hooks" in out,
+          "launch/proposals: a host in a short podcast, a hook change posing as a video, and missing hooks stop it")
+
+    shots = os.path.join(proj, "broll")
+    os.makedirs(shots)
+    shutil.copy(os.path.join(FIX, "zakham-shots.json"), os.path.join(shots, "zakham-shots.json"))
+    shutil.copy(os.path.join(AVATARS, "host-01-clean.jpeg"), os.path.join(proj, "product.jpg"))
+    run("skills/cloning/scripts/plan_broll.py", os.path.join("broll", "zakham-shots.json"), cwd=proj)
+    plan = load(os.path.join(shots, "flow-zakham.json"))
+    with_pack = [s for s in plan["scenes"] if s.get("reference_images")]
+    check(len(with_pack) == 1 and brief.PACK_ANGLE in with_pack[0]["prompt"]
+          and not any(brief.PACK_ANGLE in s["prompt"] for s in plan["scenes"] if not s.get("reference_images")),
+          "cloning: with a pack claim line in the brief, the pack shot is filmed at an angle or from a distance")
+
+
 def kit_helpers(root):
     p = os.path.join(root, "it's here.png")
     c = kit.concat_path(p)
@@ -473,8 +604,8 @@ def main():
     print(f"Python {sys.version.split()[0]} on {sys.platform}, stdout {sys.stdout.encoding}, "
           f"files {__import__('locale').getpreferredencoding(False)}; product folder {root}")
     try:
-        for test in (short_podcast, animation, cloning, educational_ad, launch, kit_helpers, voice_choice, voice_mcp,
-                     key_store, launch_spy):
+        for test in (short_podcast, animation, cloning, educational_ad, launch, launch_brief, kit_helpers, voice_choice,
+                     voice_mcp, key_store, launch_spy):
             try:
                 test(root)
             except Exception as e:   # one broken planner must not hide the others

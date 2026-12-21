@@ -6,7 +6,13 @@ experts pointed to it as what helps most). Gum arabic + olive leaf stay as the s
 ## Before using it
 - **Berberine is in the product** (Oussama, 2026-12-20). An earlier read of the LP ingredient slide (the page is all
   images) found gum arabic, olive leaf, anise, "supporting herbs" and no berberine: check that the live LP names it
-  before an ad leads with it, or the ad and the page don't match.
+  before an ad leads with it, or the ad and the page don't match. The amount per serving isn't known yet
+  (berberine included): no dose and no study result in an ad until it is (Oussama, 2026-12-21).
+- **The pack customers receive** is the sales page's («مشروب طبيعي مستخلص من الصمغ العربي…» on the front), and the
+  preparation is printed on it (Oussama, 2026-12-21). Another design seen in competitors' footage carries «خلطة الأعشاب
+  الطبيعية الفعالة لتقليل سكر الدم التراكمي في وقت قياسي»: that line is never readable on screen (an angle or a
+  distance, never a blur). Check every frame of the pack shots in the libraries below (01 pack, 12 three packs) before
+  reusing them.
 - Never "ميتفورمين طبيعي", "زي الدوا", "بديل الحبوب", "ينزّل التراكمي X%" in OUR voice (drug comparison / medical claim →
   TikTok rejection, see the compliance rules in the shared creative-rules.md). Function wording only: "يساعد خلايا جسمك تستخدم السكر".
 - Safety the LP must carry (not the ad voice): berberine adds to diabetes medication (sugar can drop too low → ask

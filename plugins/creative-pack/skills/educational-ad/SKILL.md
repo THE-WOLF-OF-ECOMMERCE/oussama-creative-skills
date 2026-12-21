@@ -54,6 +54,11 @@ default picture, and the audience tag off by default.
 Ask for what's missing before you start, in the student's language. Never guess product facts, the angle, the offer or
 proof. Read the product folder first: what is already there isn't asked again.
 
+**A launch brief first.** In the product folder, run `python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/brief.py" show
+--for educational-ad` (add `--proposal <id>` when the student picked one of launch's proposals). Every input it marks ✅
+comes from the brief and is never asked again; ask only what it lists under "Ask the student", and keep its ⛔
+rules. No brief: it says so, and you ask everything as usual.
+
 | Input | Needed | Notes |
 |---|---|---|
 | Product photo | Required | The reference image for the product hero render, in the ad's 3D look |
@@ -121,7 +126,8 @@ they render, then come back to check them and price the Omni moments. Rules:
   stays the same.
 - **Before any Omni clip:** say how many clips and the total credits (6 a clip at 360p), with the credits left, and
   wait for the go-ahead. One `flow_generate` call per batch, and `flow_wait` with its `job_ids`.
-- Product: the photo in `reference_images` for the hero render in the same look; usage = hands only. No person
+- Product: the photo in `reference_images` for the hero render in the same look; usage = hands only. A pack with a
+  claim line (the brief's `pack_claim`): the render shows it at an angle or from a distance, so the line can't be read. No person
   talking to the camera anywhere (that is the point of the format). The product appears from the solution beat on.
 - Stills: `aspect_ratio: "9:16"` (worked on 2026-12-18) and `download_quality: "upscaled"`: the original download is
   only 756x1344, soft once pushed in. If 9:16 is refused, ask for 2:3: `still2clip.py` crops to 9:16, so keep the
@@ -221,6 +227,7 @@ Offer 2-3 hook variants on the same body (new first 3-5 s, same rest): that is h
 - [ ] Every word of the script heard back by whisper, in the take and in the final
 - [ ] One 3D look across every shot; a new shot every 2-3 s; no shot twice; no frozen frame
 - [ ] No person talking to the camera; the product only from the solution beat on; usage shown with hands only
+- [ ] The pack's claim line (`pack_claim`), if it has one, can't be read in the hero render or any frame: angle or distance, no blur
 - [ ] Anatomy plausible, no letters or labels from the model, no watermark
 - [ ] Music under the voice (15-20 dB between words), lifting at the solution; its licence allows ads
 - [ ] Loudness −14 LUFS integrated

@@ -19,6 +19,7 @@ Usage (from the product folder): python3 plan.py stories/s1/story.json
 import argparse, json, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared", "edit-kit"))
 import kit  # noqa: E402
+import brief  # noqa: E402
 kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -386,6 +387,7 @@ def main():
             s.get("camera") or STATIC.format(frame=frame),
             "Performance / Action timeline:", *s["timeline"],
             s.get("product") or "Product: no product in this clip.",
+            *([brief.pack_angle()] if s.get("product") and brief.pack_angle() else []),
             AUDIO.format(sfx=s.get("sfx", "")), STYLE.format(tone=tone),
             ((NEG if who else NEG.replace("No new characters appear.", "No people appear.")) + " " + keep).strip()])
         # The length is always sent: without it Flow keeps the last length it was set to (8 s after one 8 s clip,

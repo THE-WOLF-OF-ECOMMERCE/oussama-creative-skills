@@ -73,9 +73,14 @@ These come from Oussama's spec for animation ads (2026-12-13) and his animated a
 Ask for what's missing before you start, in the student's language. Never guess product facts, the angle, the offer or
 proof.
 
+**A launch brief first.** In the product folder, run `python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/brief.py" show
+--for animation` (add `--proposal <id>` when the student picked one of launch's proposals). Every input it marks ✅
+comes from the brief and is never asked again; ask only what it lists under "Ask the student", and keep its ⛔
+rules. No brief: it says so, and you ask everything as usual.
+
 | Input | Needed | Notes |
 |---|---|---|
-| Product photo | Required | A real photo, label readable: the product card and the end card are built from it |
+| Product photo | Required | A real photo, label readable: the product card and the end card are built from it. A pack with a claim line (the brief's `pack_claim`): a photo at an angle, or the pack small enough that the line can't be read |
 | Product facts | Required | What it does, how it's used, who it's for, the key ingredients or features |
 | Angle and audience | Required | The problem this story shows, and the group named on screen («للمتزوجين», «لمرضى السكر») |
 | Market and dialect | Required | The character speaks the market's dialect (Saudi Gulf for the Gulf), on screen too |
@@ -272,6 +277,7 @@ their verdict.
 - [ ] The audience named on screen for the whole video; the character's first words in the first second
 - [ ] Every line whisper-checked in vo.py and ✅ in assemble.py's final check
 - [ ] The product only from the solution on, shown in use; the same pack in every frame
+- [ ] The pack's claim line (`pack_claim`), if it has one, can't be read on the product card, the end card or any frame: angle or distance, no blur
 - [ ] The same faces and outfits in every shot; every adult unmistakably adult; nobody's lips moving
 - [ ] No text from Omni or the stills; every word on screen ours, in the market's dialect, proofread
 - [ ] 35–60 s at natural pace; 0.3 s dissolves; no shot twice; no frozen frames
@@ -310,7 +316,8 @@ claims: every student's product gets its own facts, angle and proof.
   «جنسنغ») is a remake.
 - **A study's effect doesn't fit the product:** the CoQ10 review found less fatigue with CoQ10 alone, not in mixes. Mark
   it `"none"` with why; plan.py then refuses any line that cites it.
-- **The product card's pack looks small:** use a product photo cropped close, with a plain background.
+- **The product card's pack looks small:** use a product photo cropped close, with a plain background. Not when the
+  pack carries a claim line (the brief's `pack_claim`): there, a photo at an angle where the line can't be read.
 - **A sticker lands on a face:** give that text its own `"y"`.
 - **"We noticed some unusual activity":** Google's bot check. Stop, tell the student, resume later in smaller batches.
 - **"Flow has no "9:16" option for the current mode/model"** (or "1:1") on an image: not a refusal by Flow. Flow's

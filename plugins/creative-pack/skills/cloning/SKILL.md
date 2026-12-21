@@ -35,6 +35,11 @@ voice-over, edit standards, ad structure and compliance. This file only adds wha
 Ask for what's missing before you start, in the student's language. Never guess product facts, the angle, the offer or
 proof.
 
+**A launch brief first.** In the product folder, run `python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/brief.py" show
+--for cloning` (add `--proposal <id>` when the student picked one of launch's proposals). Every input it marks ✅
+comes from the brief and is never asked again; ask only what it lists under "Ask the student", and keep its ⛔
+rules. No brief: it says so, and you ask everything as usual.
+
 | Input | Needed | Notes |
 |---|---|---|
 | Creator video | Required | The original file, not a screen recording. Goes in `creatives/src/` |
@@ -85,7 +90,8 @@ Then, once per product:
 python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/lift.py" product.jpg pack-cutout.png   # the pack cut out, for the order button
 mkdir -p creatives/src creatives/tx broll out
 ```
-Open `pack-cutout.png` and check the cutout is clean. lift.py removes a plain background (white, near-white, one
+Open `pack-cutout.png` and check the cutout is clean. When the pack carries a claim line (the brief's `pack_claim`),
+check it can't be read at the order button's size (shared rules). lift.py removes a plain background (white, near-white, one
 colour) on any system; on a Mac, a photo whose background isn't plain goes to Apple Vision next. If it refuses (exit 2),
 show the student its message: it lists the other ways (Paint on Windows 11, Adobe's free remover, Canva on a paid
 plan), or ask for a photo on a plain background.
@@ -190,7 +196,10 @@ line it suits); you add each clip's drift after the frame check (`references/exa
 Every shot shows **the product** (used, drunk, applied, prepared, its ingredients), **its effect**, or a **body render**
 of how it works. Never the creator or an avatar talking to the camera, never an AI person looking into the lens.
 Until the line that names the product, no pack on screen (shared rule): body renders for the bridge and the usual
-fixes, the ingredients alone for the mechanism. Prompts and rules: `references/broll-prompts.md`.
+fixes, the ingredients alone for the mechanism. Prompts and rules: `references/broll-prompts.md`. A pack with a claim
+line (the brief's `pack_claim`) is filmed at an angle or from a distance, so the line can't be read: say so in every pack
+shot's prompt, and check every frame. A launch brief's reused clips go into `broll/<lib>/` under their shot's id:
+plan_broll.py then counts them as on disk and doesn't queue them.
 
 **Body renders** (what happens inside the body: an organ, blood flow, cells) are always allowed in part B, with or
 without the product in frame. Compliance: a render shows how the product works, never a guaranteed cure or a medical
@@ -280,6 +289,7 @@ Run every check before sending. Fix anything that fails, then check again.
 - [ ] Body renders show how the product works: no guaranteed cure, no medical before/after, nothing discomforting
 - [ ] Audience tag: off unless the student asked for it; when on, it names a group and runs over the whole video
 - [ ] Order button with the pack cutout on the CTA line
+- [ ] The pack's claim line (`pack_claim`), if it has one, can't be read in any frame: angle or distance, no blur
 - [ ] All on-screen text rendered by us, in the creator's dialect, proofread; no AI-generated text in clips
 - [ ] Compliance: no cure/treatment claims, no discomforting close-ups, the other product never shown or named
 - [ ] Competitor footage (if any): the student was warned, the shots are transformed and their branding is hidden

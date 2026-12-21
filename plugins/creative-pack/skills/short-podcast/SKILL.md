@@ -55,6 +55,11 @@ These come from Oussama's podcasts and his brief (2026-12-13); `references/past-
 Ask for what's missing before you start, in the student's language. Never guess product facts, the angle, the offer or
 proof.
 
+**A launch brief first.** In the product folder, run `python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/brief.py" show
+--for short-podcast` (add `--proposal <id>` when the student picked one of launch's proposals). Every input it marks ✅
+comes from the brief and is never asked again; ask only what it lists under "Ask the student", and keep its ⛔
+rules. No brief: it says so, and you ask everything as usual.
+
 | Input | Needed | Notes |
 |---|---|---|
 | Product facts | Required | What it is, the **exact ingredients and doses** from the label, how to use it, who it's for |
@@ -65,7 +70,7 @@ proof.
 | Offer | Required | COD, delivery, the offer, how long to use it if it needs time |
 | Landing page disclaimer | Required | Ask: "Does your landing page carry the disclaimer?" If not, it goes in the ad's caption |
 | Quality | Ask before step 4 | 360p or 720p. Show the cost of both |
-| Show the product? | Optional, default no | If yes: a clear product photo; it appears only in media cut-ins, from the recommendation on |
+| Show the product? | Optional, default no | If yes: a clear product photo; it appears only in media cut-ins, from the recommendation on. A pack with a claim line (the brief's `pack_claim`) only at an angle or from a distance, where the line can't be read |
 | A source for the hook fact | When the hook uses a number or a study | The fact must be real. Its source goes on screen as a small line |
 
 Don't write the script until you have the product facts, the angle, the market and the avatars. Ask for the proof
@@ -274,6 +279,7 @@ Run every check before sending. Fix anything that fails, then check again.
 - [ ] Structure: hook → problem → solution → recommendation → CTA, one thread (each line follows from the one before)
 - [ ] The hook: a true shocking fact in the first sentence, the audience named out loud and on screen in the first 2 s, the hook title names the problem (never the product), an image of the problem cut in
 - [ ] The solution explains the ingredients (or doses) one by one, from the student's facts, without naming the product
+- [ ] The pack's claim line (`pack_claim`), if it has one, can't be read in any cut-in: angle or distance, no blur
 - [ ] The product is named first on the first recommendation line; it never appears in the avatar's hands or set, and on screen only if the student asked, only in cut-ins, only from that line on
 - [ ] The recommendation: «أنصح» with reasons and the student's proof word for word (or the student was told they have none); no claimed use, no "the ones who try it come back" without real repeat-buyer proof
 - [ ] One avatar, the same face, outfit, set and framing in every clip; the same voice from clip to clip; a man under ~165 Hz

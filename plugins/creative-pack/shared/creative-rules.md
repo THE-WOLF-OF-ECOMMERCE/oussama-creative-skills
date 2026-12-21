@@ -113,6 +113,7 @@ Real rejections behind these rules: "Health Misinformation", "Discomforting Cont
 - No discomforting images: body parts in pain, swollen veins, genital anatomy, fluids, cream on a fingertip, microscope or sperm shots.
 - Doctors in scrubs, operating rooms and clinics can get the ad group classified as a medical institution. A doctor's medical talk followed by the product was rejected.
 - Don't try to trick the review system (scrambled or misspelled words). Rebuild the ad so it complies; tricks put the ad account at risk.
+- **A claim printed on the pack** that an ad can't make (a lab result, a speed, a cure: «…لتقليل سكر الدم التراكمي في وقت قياسي» on «السكر الأمثل») is never readable on screen. Show the pack at an angle or from a distance where the line can't be read; never blur it or cover it. Check every frame of every pack shot, reused clip, cutout and end card, and don't use a frame where it reads. launch records the line as `pack_claim` (Oussama, 2026-12-21).
 
 ## Files and keys
 

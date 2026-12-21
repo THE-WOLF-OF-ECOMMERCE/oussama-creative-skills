@@ -1,6 +1,6 @@
 ---
 name: launch
-description: Launch a product from one photo - the orchestrator. Before anything is made it researches: the student's GCC market first, in Meta Ad Library and TikTok Creative Center through Claude in Chrome (plus the student's spy tool), then the bigger markets (US, UK, EU), real PubMed studies on the ingredients with an image of each abstract, and competitor footage transformed for reuse; then an Arabic report the student approves. Later phases add the product brief, proposals, a credit budget, production with the pack's other skills and iterations on winners. Health and cosmetic products, GCC, Facebook and TikTok. Use when the student sends one product photo and wants ads, or says "launch", "research this product", «لانش», «أطلق المنتج», «ابحث لي عن المنتج», «وش يشتغل في السوق», «حلّل المنافسين». Not for one video in a format already chosen: use that format's skill.
+description: Launch a product from one photo - the orchestrator. Before anything is made it researches: the student's GCC market first, in Meta Ad Library and TikTok Creative Center through Claude in Chrome (plus the student's spy tool), then the bigger markets (US, UK, EU), real PubMed studies on the ingredients with an image of each abstract, and competitor footage transformed for reuse; then an Arabic report the student approves; then the product brief every skill reads, and 7-8 ad proposals priced in Flow credits. Later phases add production with the pack's other skills and iterations on winners. Health and cosmetic products, GCC, Facebook and TikTok. Use when the student sends one product photo and wants ads, or says "launch", "research this product", «لانش», «أطلق المنتج», «ابحث لي عن المنتج», «وش يشتغل في السوق», «حلّل المنافسين». Not for one video in a format already chosen: use that format's skill.
 ---
 
 # Launch: one product photo → research → report → (brief, proposals, production, iterations)
@@ -15,12 +15,15 @@ report, in Arabic, to approve. It calls the pack's other skills for production; 
 1. INTAKE     the photo → research.py init → the product read from the photo → 5 questions (3 always, 2 for it)
 2. RESEARCH   local market (Ad Library, Creative Center, spy tool) → bigger markets → studies → footage to reuse
 3. REPORT     report.py build → the student reads it and approves             ← STOP: nothing is made before this
-4-9           brief · proposals · credit budget · production with 3 hooks · delivery · /launch iterate   (coming)
+4. BRIEF      proposals.py brief → launch/brief.json, what the student confirmed → brief.py check
+5. PROPOSALS  7-8 ideas → proposals.py build: the credits of each and in total  ← STOP: the student picks
+6-9           production with 3 hooks · delivery · /launch iterate   (coming)
 ```
 
-**Built so far: steps 0-3 (phase 1).** Steps 4-9 are being built in phases 2-4. After the student approves the
-report, say the next steps aren't ready yet and point to the skill that fits the approved angle (`cloning`,
-`short-podcast`, `animation`, `educational-ad`), with the report in hand.
+**Built so far: steps 0-5 (phases 1 and 2).** Steps 6-9 come in phases 3-4. When the student picks a proposal, say
+launch can't produce it yet, and run that proposal's skill (`cloning`, `short-podcast`, `animation`,
+`educational-ad`): it reads the brief and the proposal (`brief.py show --for <skill> --proposal <id>`) and asks only
+what's missing.
 
 **Shared rules first:** read `${CLAUDE_PLUGIN_ROOT}/shared/creative-rules.md` before step 1. It covers tools,
 dialect, voice-over, ad structure, real proof and compliance. This file adds research. Two of its rules matter most
@@ -44,6 +47,10 @@ here: never invent a study, a number or a review, and never work around a bot ch
 
 The five questions go in one message, in simple Arabic (`references/intake.md`). The student may skip the last two.
 Don't wait for the price or the proof to start the research: the report shows what is missing.
+
+**A brief already there** (a second launch of the same product, a new market): run
+`python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/brief.py" show --for launch` first. What it marks ✅ isn't asked again:
+leave those questions out of the message.
 
 ## Process
 
@@ -74,7 +81,8 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/research.py" init "<the photo>"
 It makes `launch/` (`research.json`, `product/`, `shots/`, `studies/`, `media/raw/`, `media/reuse/`,
 `media/sheets/`), copies the photo (the original stays where it is) and adds a PNG copy. Look at the photo and fill
 `product` in `launch/research.json`: name, brand, what it is, the problem it solves, the ingredients and the claims
-exactly as printed, the disclaimer if one shows. Read the pack's notes on this product if
+exactly as printed, the disclaimer if one shows. A line on the pack that no ad can say (a cure, a lab result, a speed)
+goes word for word into `pack_claim`: no frame of any ad may show it readable (shared rules). Read the pack's notes on this product if
 `${CLAUDE_PLUGIN_ROOT}/skills/*/references/products/` has them. Then ask the 5 questions and fill `intake`.
 
 ### 2. Research
@@ -171,6 +179,12 @@ Look at the sheet and find every logo, brand name, @handle, watermark, phone num
 with no sound by default. Never use their voice or their music. In `media`, `removed` says what was taken out and
 how. The report shows the student one line: «اللقطات المأخوذة من إعلانات منافسين قد يُرفض الإعلان بسببها. إذا رُفض، نعيد صنع اللقطة في Flow.»
 
+**The pack's claim line.** When the product has a `pack_claim`, look at every frame of every reused clip at full size
+(a frame every 0.5 s, the pack cropped 1:1), and write in the clip's `pack_claim_readable` the seconds where the line
+can be read: `"0.0–3.3"`, or `""` when it can't or no pack is in it. Never blur or cover it. A clip where it reads
+isn't used as it is: the report flags it, and proposals.py doesn't count it; recut it without the pack, or let Flow
+remake the shot with the pack at an angle.
+
 ### 3. The report, and the stop
 
 ```bash
@@ -187,11 +201,56 @@ can't support, a study that goes against an ingredient, anything the student mus
 Send the student the path and the summary, and stop:
 > «التقرير جاهز: `launch/report.html`. اقرأه، وإذا وافقت عليه نكمل. ما نصنع أي فيديو قبل موافقتك.»
 
+### 4. The brief
+
+After the student approves the report:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/proposals.py" brief
+```
+
+It drafts `launch/brief.json` from `research.json`: the product, the market, the offer, the angles and personas, the
+usable studies (or why they are on hold) and the reused clips whose pack line can't be read. What the research doesn't
+know stays empty, and every skill asks it. Fill only what the student said or the report confirmed
+(`references/brief-json.md`): who the product is for, the guarantee, the proof the student confirmed, whether the
+landing page carries the disclaimer, and `dont_say`: every warning of the report that limits what an ad says (an
+ingredient the page doesn't list, the pack's claim line, a usage nobody confirmed). Never fill a dose or a usage from a
+competitor's page. Then:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/brief.py" check
+```
+
+From now on every skill reads the brief first and never asks again what it holds; without one they ask as before.
+
+### 5. Proposals and credits
+
+Write 7-8 proposals in `launch/proposals.json` (`references/proposals.md`). Each one is a format skill, the general
+idea, its 3 hooks (each a new image, opening line and hook title on the same body), the audience and the problem, the
+angle (from the brief), why this angle (with the ads behind it), the reused clips it uses, and what's missing before
+production. Spread them over the report's angles, personas and the four formats, and add no claim the brief doesn't
+carry. An idea that only changes another one's opening is one of its hooks, not a proposal. A short podcast is one
+expert talking to the camera, never a host and a guest. Then:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/proposals.py" build --png
+```
+
+It refuses cure wording, the pack's claim line, an ad or clip that isn't in `research.json`, a clip whose pack line
+reads, a reused clip in animation, a proposal without 3 hooks, a second person in a short podcast, and two proposals
+with the same format and angle. It prices every proposal with its 3 hooks at 360p and 720p, with 6 s and 8 s clips,
+minus the Flow clips the reused ones replace, prints the table and writes `launch/proposals.html`. The
+clip counts come from each format's real runs (`references/proposals.md`); set `clips` in a proposal whose plan
+differs. Send the student the table and the path, and stop:
+> «المقترحات جاهزة: `launch/proposals.html`. اختر الأفكار اللي تبيها، وما نصرف ولا كريدت قبل ما توافق على العدد والتكلفة.»
+
 ## Output
 
 - `launch/research.json`: everything found, the one source for later phases.
 - `launch/report.html` and `launch/report.png`: the report in Arabic, right to left.
 - `launch/shots/`, `launch/studies/`, `launch/media/reuse/`: ad pictures, abstract cards, reusable clips.
+- `launch/brief.json`: the product brief every skill reads.
+- `launch/proposals.json`, `launch/proposals.html` (and `.png`): the 7-8 proposals with their credits.
 
 ## Quality checklist
 
@@ -204,7 +263,11 @@ Send the student the path and the summary, and stop:
 - [ ] Claims the label doesn't carry (an ingredient that isn't on it) are in `warnings`
 - [ ] The student's own running ads are `own: true`; every claim in them that the pack and the page don't support is
       in `unsupported`, so the report opens with it
-- [ ] No Flow credits spent; the student approved the report before anything was produced
+- [ ] The pack's claim line (`pack_claim`), if any, was checked in every frame of every reused clip; no blur
+- [ ] The brief holds only what the research found or the student confirmed; unknowns stay empty; `brief.py check` passes
+- [ ] 7-8 proposals over the angles, personas and formats, each with 3 hooks, its why and its ads; no proposal is only
+      another one's hook; short podcasts are one expert; `proposals.py build` passed
+- [ ] No Flow credits spent; the student approved the report, then picked proposals, before anything was produced
 
 ## References
 
@@ -213,6 +276,8 @@ Send the student the path and the summary, and stop:
 | `references/intake.md` | The 5 questions in Arabic, and how to choose the 2 for each product |
 | `references/research-playbook.md` | Ad Library, Creative Center and spy-tool searches: links, filters, limits, signs of a winner, the cap |
 | `references/research-json.md` | Every field of `research.json` |
+| `references/brief-json.md` | Every field of `brief.json`, and which skill reads which |
+| `references/proposals.md` | `proposals.json`, how to spread the ideas, and the credit counts behind the prices |
 
 ## Gotchas
 
@@ -231,5 +296,9 @@ Send the student the path and the summary, and stop:
 - **An ingredient the ads want but the label lacks:** the report flags it, and no ad leads with it until it is on the
   pack and the landing page. Ask before flagging: one photo isn't the whole label. Real case, «السكر الأمثل»: the
   photo showed no berberine, and the product has it (Oussama, 2026-12-20).
+- **A claim line on the pack itself** («…لتقليل سكر الدم التراكمي في وقت قياسي» on «السكر الأمثل», 2026-12-21): it
+  read in every frame of both reused clips that showed the pack close (m01, m02), so neither is used as it is. That
+  pack isn't the one customers receive: theirs is the sales page's, without the line (Oussama, 2026-12-21). Ask which
+  pack ships whenever footage and the sales page show two designs.
 - **The study's dose is not the product's dose.** Say what the study gave (20-40 g a day…), and never say the
   product itself was tested.
