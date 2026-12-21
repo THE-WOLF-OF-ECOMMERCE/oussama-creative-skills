@@ -41,6 +41,7 @@ PENDING = ("لم يتم بعد. البحث في مكتبة إعلانات ميت
            "<bdi class='nw'>Chrome</bdi> الخاص بك عبر <bdi class='nw'>Claude in Chrome</bdi>، ثم تظهر هنا الإعلانات "
            "المنافسة والزوايا والجمهور واللقطات المحفوظة.")
 REUSE_WARNING = "اللقطات المأخوذة من إعلانات منافسين قد يُرفض الإعلان بسببها. إذا رُفض، نعيد صنع اللقطة في Flow."
+PACK_LINE = "سطر العبوة"
 OWN_FLAG = ("هذي إعلاناتك أنت، شغّالة الآن، وفيها ادعاء ما تدعمه العبوة ولا صفحة البيع. القرار لك: توقفها أو تعدّلها. "
             "وما نبني أي إعلان جديد على هذا الادعاء.")
 
@@ -165,8 +166,14 @@ def check(r, folder, online=False):
             if not pat or not pat.search(text):
                 bad.append(f"study {st.get('pmid')}: the quote isn't in the abstract word for word")
 
+    pack_claim = (r.get("product") or {}).get("pack_claim")
     for m in r.get("media", []):
         mid = m.get("id", "?")
+        if pack_claim and "pack_claim_readable" not in m:
+            bad.append(f"clip {mid}: the pack carries «{pack_claim}»: check every frame and write the seconds where it "
+                       f"can be read in pack_claim_readable (\"\" when it can't, or no pack is in the clip)")
+        if m.get("pack_claim_readable"):
+            notes.append(f"clip {mid}: the pack line reads at {m['pack_claim_readable']} s: not used as it is")
         if m.get("from_ad") and m["from_ad"] not in ids:
             bad.append(f"clip {mid}: no ad {m['from_ad']}")
         if not exists(m.get("reuse", "")):
@@ -254,6 +261,14 @@ def ad_card(ad, today):
 <a class="link" href="{e(ad.get('url'))}">افتح الإعلان</a></div></div>"""
 
 
+def pack_line(clip, product):
+    """A clip where the pack's own claim line can be read is flagged: no blur, it isn't used as it is."""
+    if not clip.get("pack_claim_readable"):
+        return ""
+    return (f"<div class='chips'><span class='chip no'>{PACK_LINE} «{e(product.get('pack_claim'))}» ينقرأ "
+            f"(<bdi dir='ltr'>{e(clip['pack_claim_readable'])}</bdi> ث): ما نستعملها كذا</span></div>")
+
+
 def own_flag(own, today):
     """The student's own running ads that claim what the pack and the sales page don't: first thing in the report."""
     body = ""
@@ -293,7 +308,9 @@ def build(r, folder):
     photo = f"<img class='photo' src='{e(p.get('photo'))}' alt=''>" if p.get("photo") else ""
     prod_rows = [("ما هو", p.get("what")), ("المشكلة التي يحلّها", p.get("problem")),
                  ("المكوّنات", "، ".join(p.get("ingredients") or [])), ("ما يقوله المنتج عن نفسه", "، ".join(p.get("claims") or [])),
-                 ("التنبيه في صفحة البيع", p.get("disclaimer")), ("ملاحظات", p.get("notes"))]
+                 ("التنبيه في صفحة البيع", p.get("disclaimer")),
+                 ("سطر في العبوة ما ينقرأ في إعلان", p.get("pack_claim") and f"«{p['pack_claim']}»: نصوّر العبوة من "
+                  "زاوية أو من بعيد عشان ما ينقرأ، بدون تمويه"), ("ملاحظات", p.get("notes"))]
     rows = "".join(f"<div class='row'><b>{k}</b><span>{e(v)}</span></div>" for k, v in prod_rows if v)
     parts.append(f"<section><h2>المنتج</h2><div class='product'>{photo}<div>{rows}</div></div></section>")
 
@@ -376,7 +393,7 @@ def build(r, folder):
             body += f"""<div class="clip"><video controls preload="none" src="{e(m.get('reuse'))}" poster="{e(post)}"></video>
 <div><div class="adhead"><b>{e(KINDS.get(m.get('kind'), ''))}</b> <span class="muted">من إعلان {e(ad.get('advertiser') or m.get('from_ad'))}</span></div>
 <div class="row"><b>نستخدمها في</b><span>{e(m.get('use'))}</span></div>
-<div class="row"><b>ما أزلناه</b><span>{e(m.get('removed'))}</span></div></div></div>"""
+<div class="row"><b>ما أزلناه</b><span>{e(m.get('removed'))}</span></div>{pack_line(m, p)}</div></div>"""
         parts.append(f"<section><h2>لقطات محفوظة لإعادة الاستخدام</h2>{body}</section>")
 
     # sources

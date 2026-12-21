@@ -301,6 +301,41 @@ def server_starts(index):
     return starts
 
 
+# Chrome puts these two in every new profile; neither touches Flow's page.
+CHROME_OWN = {"ghbmnnjooekpmoecnnnilnnbdlolhkhi", "nmmhkkegccagdldgiimedpiccmgmieda"}
+
+
+def flow_extensions(profile):
+    """Names of the extensions installed in Flow's Chrome profile, Chrome's own two left out."""
+    root = os.path.join(profile, "Default", "Extensions")
+    names = []
+    for ext in sorted(os.listdir(root)) if os.path.isdir(root) else []:
+        if ext in CHROME_OWN or not os.path.isdir(os.path.join(root, ext)):
+            continue
+        vers = sorted(v for v in os.listdir(os.path.join(root, ext)) if os.path.isfile(os.path.join(root, ext, v, "manifest.json")))
+        if not vers:
+            continue
+        d = os.path.join(root, ext, vers[-1])
+        try:
+            m = json.load(open(os.path.join(d, "manifest.json"), encoding="utf-8-sig"))
+            name = m.get("name") or ext
+            if name.startswith("__MSG_"):      # the name is in the extension's own translations
+                key = name[6:-2].lower()
+                for loc in (m.get("default_locale") or "en", "en", "en_US"):
+                    try:
+                        msgs = json.load(open(os.path.join(d, "_locales", loc, "messages.json"), encoding="utf-8-sig"))
+                    except (OSError, ValueError):
+                        continue
+                    hit = next((v.get("message") for k, v in msgs.items() if k.lower() == key), None)
+                    if hit:
+                        name = hit
+                        break
+        except (OSError, ValueError):
+            name = ext
+        names.append(name if not name.startswith("__MSG_") else ext)
+    return names
+
+
 # --- 3. Flow sign-in --------------------------------------------------------------------------------------------------
 def step_signin(a):
     s = 3
@@ -330,6 +365,14 @@ def step_signin(a):
             row(s, "bad", "Flow sign-in", "Flow's Chrome is not signed in", login)
         else:
             row(s, "warn", "Flow sign-in", "can't tell from here", "Ask Claude to run flow_status: it shows whether you are signed in.")
+
+    names = flow_extensions(profile)
+    if names:
+        row(s, "warn", "Flow's Chrome extensions", f"{len(names)} installed: {', '.join(names)[:120]}",
+            "Google's bot check (\"We noticed some unusual activity\") says extensions that change the page can cause it.\n"
+            "In Flow's own Chrome window open chrome://extensions and remove the ones Flow doesn't need.")
+    elif os.path.isdir(profile):
+        row(s, "ok", "Flow's Chrome extensions", "none that change the page")
 
     flowq = os.path.join(KIT, "flowq.py")
     if os.path.isfile(flowq) and os.path.isfile(os.path.join(FLOW_HOME, "token")):

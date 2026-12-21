@@ -1,0 +1,71 @@
+# brief.json: the product brief every skill reads
+
+`proposals.py brief` drafts `launch/brief.json` from `research.json` once the student approves the report. You fill
+what the student confirmed; `brief.py check` says what is wrong. File paths are relative to the **product folder** (the
+folder that holds `launch/`), because the format skills run there. Text is in simple Arabic, as the student wrote it or
+as the report says it.
+
+**Empty means unknown.** `""`, `[]` and `null` are never a guess: the skill asks the student. Fill a field only from
+the research, the report the student approved, or the student's own words.
+
+```json
+{
+  "version": 1,
+  "date": "2026-12-21",
+  "from": "launch/research.json",
+  "product": {
+    "name": "", "brand": "", "photo": "launch/product/product.png",
+    "what": "what it is, in plain words", "problem": "the problem it solves, as the buyer feels it",
+    "for": "who it is for", "ingredients": ["as printed"],
+    "doses": "the amount of each ingredient per serving, from the label or the supplier",
+    "how_to_use": "how and when, from the label or the supplier",
+    "pack_claim": "a line printed on the pack that no ad can say, word for word",
+    "say": ["the claims the pack and the sales page make: the only ones an ad may use"]
+  },
+  "market": {"country": "SA", "dialect": "سعودية خليجية", "address": "how to address the buyer (gender)"},
+  "offer": {"text": "prices and packs", "cod": true, "guarantee": "", "use_for": "how long to use it"},
+  "proof": {"use": ["proof the student confirmed, word for word"], "check_first": ["on the page, not confirmed yet"]},
+  "disclaimer": {"on_landing_page": true, "text": "the disclaimer as the page says it"},
+  "dont_say": ["what no ad says, and until when"],
+  "angles": [{"id": "a1", "name": "", "for": "who", "why": ""}],
+  "personas": [{"name": "", "who": "", "pain": "", "words": ""}],
+  "studies": [{"ingredient": "", "pmid": "", "link": "", "result_ar": ""}],
+  "studies_hold": "why the studies are on hold, or \"\"",
+  "reuse": [{"id": "m03", "file": "launch/media/reuse/m03.mp4", "kind": "problem", "use": ""}]
+}
+```
+
+- `proof.use` holds only what the student confirmed. What the sales page says but nobody confirmed stays in
+  `check_first`, and no skill uses it.
+- `disclaimer.on_landing_page`: `true` or `false` once the student answered; `null` while unknown. `false` means the
+  disclaimer goes in the ad caption (shared rules).
+- `dont_say`: one line per limit the report set (an ingredient the page doesn't list yet, the pack's claim line, a
+  usage nobody confirmed, an unconfirmed proof). The skills print each one as a ⛔ rule.
+- `studies` holds only the report's usable studies (`use`: yes or careful). When they are on hold, `studies` is empty
+  and `studies_hold` says why: the ads sell the mechanism with no study.
+- `reuse` lists only the clips whose pack line can't be read (`pack_claim_readable` empty in `research.json`).
+  `brief.py show` offers them to cloning, short-podcast and educational-ad (a live-action clip there only opens a hook),
+  never to animation.
+- `pack_claim`: the plan scripts of cloning, short-podcast and animation add a line to every pack shot's prompt (the
+  pack at an angle or from a distance); every frame is still checked by eye.
+
+## Which skill reads what
+
+`brief.py show --for <skill>` prints, for one skill, what comes from the brief (✅), the rules (⛔), the clips to reuse
+and what to ask. With `--proposal <id>`, the angle, audience, problem and idea come from that proposal.
+
+| Input | cloning | short-podcast | animation | educational-ad | launch |
+|---|---|---|---|---|---|
+| product photo | ✅ | | ✅ | ✅ | ✅ |
+| product facts, ingredients | ✅ | ✅ | ✅ | ✅ | |
+| doses per serving | | ✅ | | | |
+| how to use it | ✅ | ✅ | | ✅ | |
+| angle and audience (from a proposal) | ✅ | ✅ | ✅ | ✅ | |
+| market and dialect, offer, proof | ✅ | ✅ | ✅ | ✅ | ✅ |
+| how long to use it | ✅ | ✅ | | | |
+| landing page disclaimer | ✅ | ✅ | ✅ | ✅ | |
+| studies | | | ✅ | | |
+
+Never in a brief, asked by the skill every time: cloning's creator video; short-podcast's avatars, quality and
+whether to show the product; animation's characters, voice and quality; educational-ad's voice, music and audience
+tag; launch's 2 questions for the product.

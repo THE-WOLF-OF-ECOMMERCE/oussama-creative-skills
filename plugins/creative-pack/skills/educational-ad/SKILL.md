@@ -44,7 +44,7 @@ default picture, and the audience tag off by default.
 | Silences | none ≥ 0.5 s in 9 of 13 | no gap over ~0.3 s |
 | Pace | 150-230 English words/min (median ~180) | ~2.3-2.5 Arabic words/s (≈ 140-150/min) |
 | Shot length | 2.1-3 s (2D cartoon: 1 s) | a new shot every 2-3 s, never one twice |
-| Music | 15-20 dB under the voice; 2 of 13 had almost none | `music_volume` 0.10-0.14 + duck |
+| Music | 15-20 dB under the voice; 2 of 13 had almost none | `music_volume` 0.6 + duck (measured), checked by `music_gap.py` |
 | Loudness | -14 LUFS, all of them | `loudness: -14` |
 | Cuts | hard cuts on the key word; a few quick flashes or swishes (CALLIXE, Revoget); no soft dissolve | hard cuts (flow_assemble joins the clips end to end) |
 | Captions | short phrase, black text on a white rounded box, lower-middle | the same: `captions.py`, in Thmanyah Sans, at 62% of the height |
@@ -53,6 +53,11 @@ default picture, and the audience tag off by default.
 
 Ask for what's missing before you start, in the student's language. Never guess product facts, the angle, the offer or
 proof. Read the product folder first: what is already there isn't asked again.
+
+**A launch brief first.** In the product folder, run `python3 "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/brief.py" show
+--for educational-ad` (add `--proposal <id>` when the student picked one of launch's proposals). Every input it marks ✅
+comes from the brief and is never asked again; ask only what it lists under "Ask the student", and keep its ⛔
+rules. No brief: it says so, and you ask everything as usual.
 
 | Input | Needed | Notes |
 |---|---|---|
@@ -121,11 +126,24 @@ they render, then come back to check them and price the Omni moments. Rules:
   stays the same.
 - **Before any Omni clip:** say how many clips and the total credits (6 a clip at 360p), with the credits left, and
   wait for the go-ahead. One `flow_generate` call per batch, and `flow_wait` with its `job_ids`.
-- Product: the photo in `reference_images` for the hero render in the same look; usage = hands only. No person
+- Product: the photo in `reference_images` for the hero render in the same look; usage = hands only. A pack with a
+  claim line (the brief's `pack_claim`): the render shows it at an angle or from a distance, so the line can't be read. No person
   talking to the camera anywhere (that is the point of the format). The product appears from the solution beat on.
+- **Keep the pack small in every render:** about 300 px wide or less on the 1080 frame (prompt it "small, in the
+  distance", or with props around it). Flow redraws a pack's small print, and on a big pack the redraw reads as wrong
+  Arabic: on «السكر الأمثل» (2026-12-21) a close-up pack read «أضف 2 ملاعق…» and a website that doesn't exist. A hero
+  render that came out big: shrink it onto a blurred copy of itself instead of using it as it is:
+  ```bash
+  ffmpeg -i hero.jpeg -filter_complex "[0:v]scale=1530:2720,split[a][b];[a]boxblur=80:4[bg];[b]scale=1070:1902,format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='255*min(1,max(0,(1-hypot((X-W/2)/(W/2),(Y-H/2)/(H/2)))/0.45))'[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2+90" hero-small.jpeg
+  ```
+  Then look at every pack in the contact sheet: no line on it may be readable, the brand name aside.
 - Stills: `aspect_ratio: "9:16"` (worked on 2026-12-18) and `download_quality: "upscaled"`: the original download is
   only 756x1344, soft once pushed in. If 9:16 is refused, ask for 2:3: `still2clip.py` crops to 9:16, so keep the
   subject in the middle two thirds of the frame.
+- **"Flow's tile menu did not open"** on a still or a clip: flow-mcp's glitch, not Flow's. The item is in the project
+  (on 2026-12-21 every one of them was): `flow_assets` lists its title, then `flow_download` with that title,
+  `quality: "upscaled"` and a `project` folder of its own (`<project>-dl`), and copy the file to its scene number.
+  Never queue it again: a clip was already charged. Any other failure: the shared rules' "When Flow stops" table.
 - Check every still and clip before editing (a contact sheet with `fps=2,tile=8x1` for clips): anatomy right (knee
   bends forward, 5 fingers, spine in the right place), no garbled letters, no extra limbs. The checks list is at the
   end of `references/visual-prompts.md`.
@@ -160,8 +178,14 @@ they render, then come back to check them and price the Omni moments. Rules:
   python3 "${CLAUDE_PLUGIN_ROOT}/skills/animation/scripts/sounds.py" music "ambient piano" --music --n 5
   ```
   Never pull music from a competitor's ad or from TikTok/YouTube.
-- Level: `music_volume` 0.10-0.14 with `duck_music: true`; a `music_curve` fade-in over the first 0.5 s and a small
-  rise under the CTA. Check: between words the music sits 15-20 dB under the voice.
+- Level: `music_volume` **0.6** with `duck_music: true`; a `music_curve` fade-in over the first 0.5 s and a small
+  rise under the CTA. Between words the music must sit 15-20 dB under the voice, as in the winners. Measured on
+  «السكر الأمثل» v1 (2026-12-21): 0.12 left it ~31 dB under (the music was lost), 0.35 ~23.5 dB, 0.6 17-19 dB.
+  Check every assembled film, before the captions:
+  ```bash
+  python3 "${CLAUDE_SKILL_DIR}/scripts/music_gap.py" edu/v1/voice.wav "<the film flow_assemble printed>"
+  ```
+  ⚠️ too quiet or too loud: move `music_volume` (0.1 at a time) and assemble again.
 
 ### 5. Cut the shots to the voice → `edu/v1/clips/`
 From `voice.wav`'s word times, each shot's `at` = the start of the word it lands on (the key word of its line). Write
@@ -221,8 +245,10 @@ Offer 2-3 hook variants on the same body (new first 3-5 s, same rest): that is h
 - [ ] Every word of the script heard back by whisper, in the take and in the final
 - [ ] One 3D look across every shot; a new shot every 2-3 s; no shot twice; no frozen frame
 - [ ] No person talking to the camera; the product only from the solution beat on; usage shown with hands only
+- [ ] The pack's claim line (`pack_claim`), if it has one, can't be read in the hero render or any frame: angle or distance, no blur
 - [ ] Anatomy plausible, no letters or labels from the model, no watermark
-- [ ] Music under the voice (15-20 dB between words), lifting at the solution; its licence allows ads
+- [ ] Music under the voice (15-20 dB between words: `music_gap.py` ✅), lifting at the solution; its licence allows ads
+- [ ] Every pack small on the frame: no line of its print readable, the brand name aside (Flow redraws small print as wrong Arabic)
 - [ ] Loudness −14 LUFS integrated
 - [ ] Hard cuts on the key word; captions as the winners: short phrases, black on a white box, Thmanyah, at 62%
 - [ ] Audience tag: off unless the student asked for it; when on, it names a group and runs over the whole video
@@ -238,6 +264,7 @@ Offer 2-3 hook variants on the same body (new first 3-5 s, same rest): that is h
 | `references/visual-prompts.md` | The style lines (A-light, A-dark, B, real-life), shot types per beat, what to show per body area, checks before editing |
 | `references/swipe-data.md` | The 13 winning US ads measured on 2026-12-18: length, pace, shot length, music level, hook, look, structure of each |
 | `scripts/captions.py` | The captions and the optional audience tag: `captions.json`'s keys are in its header |
+| `scripts/music_gap.py` | How far the music sits under the voice in the assembled film (the winners: 15-20 dB) |
 | `references/examples/knee-demo.md` | The pipeline test of 2026-12-18 (knee, Gulf, 0 credits): the script, the shots, the shot list, the numbers |
 
 The examples are real work or a test for a specific product. Copy the pattern, not the product's claims: every
@@ -254,4 +281,6 @@ student's product gets its own facts, angle and proof. Never translate a competi
 - Flow signed out / no project open: the student signs in in Flow's own Chrome (`/creative-pack:creative-setup`),
   then `flow_new_project` + `flow_retry`.
 - `flow_wait` with no job_ids returns the whole history: always pass job_ids.
-- "We noticed some unusual activity": Google's bot check. Stop, tell the student, resume later in smaller batches.
+- Flow stops (a bot check, no generations or credits left, a failed tile, a glitch): follow the shared rules'
+  "When Flow stops" table. Name the cause only from Flow's own words (`flow_why.js` reads them); never switch Flow
+  accounts yourself.

@@ -15,6 +15,7 @@ studies stay in English, exactly as in the abstract.
     "problem": "the problem it solves, as the buyer feels it",
     "ingredients": ["as printed"], "claims": ["as printed"],
     "disclaimer": "the disclaimer, if the photo or the landing page shows one",
+    "pack_claim": "a line printed on the pack that no ad can say, word for word (or \"\")",
     "notes": "anything the photo shows that matters (a missing ingredient, made in…)"
   },
   "intake": {
@@ -51,7 +52,8 @@ studies stay in English, exactly as in the abstract.
   "media": [
     {"id": "m01", "from_ad": "sa-01", "kind": "hook | problem | product | broll",
      "raw": "media/raw/sa-01.mp4", "reuse": "media/reuse/m01.mp4",
-     "use": "where it could go in our ad", "removed": "what was cropped or blurred, and how"}
+     "use": "where it could go in our ad", "removed": "what was cropped or blurred, and how",
+     "pack_claim_readable": "0.0–3.3, the seconds where the pack's claim line reads; \"\" when it doesn't"}
   ],
   "warnings": ["what the student must know or decide"],
   "summary": ["4-6 lines: what sells, the best angle, the best fact, what is missing"]
@@ -67,6 +69,9 @@ studies stay in English, exactly as in the abstract.
 - `studies_hold` keeps the studies the student put on hold (the amount per serving is unknown), whole, so they can come
   back: the report shows `why` and one line per study, without its result. `studies` and `best_fact` stay empty.
 - `media[].raw` is the downloaded ad video: `media.py collect <id>` puts Chrome's `launch-<id>.mp4` there.
+- `product.pack_claim` is a line on the pack itself that no ad can say (a cure, a lab result, a speed). When it is set,
+  every `media` entry needs `pack_claim_readable`, checked frame by frame; a clip where the line reads is flagged in the
+  report and never counted by the proposals. No blur: the pack is filmed at an angle or from a distance instead.
 - `markets[].ads` and `media[].from_ad` name ads by `id`. `best_fact.study` names one of the `studies`.
 - The report shows an empty section as missing, never as zero: no ads yet means "not researched yet".
-- Phase 2 builds the product brief from this file: keep it complete and true, not short.
+- Phase 2 builds the product brief from this file (`proposals.py brief`): keep it complete and true, not short.

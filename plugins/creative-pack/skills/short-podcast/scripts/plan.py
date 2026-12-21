@@ -19,6 +19,7 @@ Usage (from the product folder): python3 plan.py podcasts/p1/pod.json [--clip-le
 import argparse, json, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared", "edit-kit"))
 import kit  # noqa: E402
+import brief  # noqa: E402
 kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -250,7 +251,7 @@ def main():
                 say("❌", f"media {m['id']} needs \"product_photo\" (the student's product photo)")
             else:
                 sc["reference_images"] = [P(photo)]
-            p += " " + psuffix
+            p += " " + psuffix + (" " + brief.pack_angle() if brief.pack_angle() else "")
         elif product and norm(product).strip() in norm(p):
             say("❌", f"media {m['id']} names the product but isn't marked \"product\": true")
         sc["prompt"] = p + " " + msuffix

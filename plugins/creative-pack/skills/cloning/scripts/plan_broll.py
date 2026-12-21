@@ -27,6 +27,7 @@ Exit 0: plan written (or nothing left to make). Exit 1: a ❌ to fix first; no p
 import json, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared", "edit-kit"))
 import kit  # noqa: E402
+import brief  # noqa: E402
 kit.setup()   # UTF-8 output and the pack's tool folders, on Mac and Windows
 
 MODEL = "Omni 1.2 Flash"
@@ -112,6 +113,8 @@ def main():
         extra = []
         if pack and "exactly as in the reference" not in low:
             extra.append(PACK_LOCK)
+        if pack and brief.pack_angle() and brief.PACK_ANGLE.lower() not in low:
+            extra.append(brief.PACK_ANGLE)          # the pack's claim line is never readable (shared rules)
         if "audio:" not in low:
             extra.append(AUDIO)
         if "no text overlays" not in low:

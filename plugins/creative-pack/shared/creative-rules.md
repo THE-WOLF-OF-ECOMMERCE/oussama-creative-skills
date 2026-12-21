@@ -16,7 +16,7 @@ This pack makes short paid ads only. An educational ad is a short ad that explai
 
 | Job | Tool | Defaults |
 |---|---|---|
-| AI images and video clips | Google Flow through the `flow` MCP server (flow-mcp) | Images are free. Video: model "Omni 1.2 Flash", 9:16, 360p, 1 variant, `duration` 6 sent every time (without it Flow keeps the last length it was set to), 1 credit a second at 360p (6 per clip; 720p is 3 a second, by flow-mcp's price table). Model labels change: check the exact name in Flow instead of silently falling back. |
+| AI images and video clips | Google Flow through the `flow` MCP server (flow-mcp) | Images cost no credits, but a free plan has a limit on image generations. Video: model "Omni 1.2 Flash", 9:16, 360p, 1 variant, `duration` 6 sent every time (without it Flow keeps the last length it was set to), 1 credit a second at 360p (6 per clip; 720p is 3 a second, by flow-mcp's price table). Model labels change: check the exact name in Flow instead of silently falling back. |
 | Voices | The student's own voice provider, through `${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/voice.py`: Fish Audio or ElevenLabs, linked by API key (`FISH_API_KEY`, `ELEVENLABS_API_KEY`) or through the provider's hosted MCP server (signed in with /mcp); `CREATIVE_PACK_VOICE` picks one. Gemini TTS, key in `GEMINI_API_KEY` (flow-mcp's `flow_narrate` also reads its own key file): the educational-ad narrator, optional elsewhere | Instant clones from 20–40 s of one clean speaker. Library voices for narrators. Fish model `s3-pro` (paid) for every ad line; `s3-pro-free` only in the setup test. ElevenLabs `eleven_v4`. Gemini's prebuilt voices speak the educational-ad narrator (`flow_narrate`, engine `gemini`) and are an option for animation narrators, with a style line for the dialect and feeling. |
 | Word timings, voice-line checks | whisper.cpp `whisper-cli`, model `ggml-large-v3-turbo-q5_0` (path in `WHISPER_MODEL`), through `${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/words.py` | `-l ar` for Arabic |
 | Editing, mixing, checks | ffmpeg / ffprobe | 9:16, final −14 LUFS, `+faststart` |
@@ -25,14 +25,34 @@ This pack makes short paid ads only. An educational ad is a short ad that explai
 
 Flow:
 - `flow_generate` and its `flow_wait` loop must run in the same process, because the queue dies with the process. Always pass `job_ids` to `flow_wait`; without them it returns the whole history.
-- "We noticed some unusual activity" is Google's bot check. Stop queueing, tell the student, and resume later in smaller batches. Never work around it. flow-mcp may misreport it as "tile menu has no Download item".
+- **Before queueing,** call `flow_status` and read `credits_remaining` (and `plan`, Flow's own label: empty means Flow
+  shows none, so ask the student). If the balance is below the batch's credits, stop and tell the student before
+  anything is queued. A job's `credits` is Flow's quote, not proof of a charge: the balance is.
 - If Flow is signed out, the student runs `npm run login` in the flow-mcp folder and signs in in Flow's own Chrome window.
 - When a skill's flow json lists `outputs`, start `${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/flowq.py watch <flow json>` in
   the background right after `flow_generate`, instead of the `flow_wait` loop. It saves each finished clip to its file,
-  retries a failed clip or upload twice, finds a clip flow-mcp lost to a time-out in Flow (no new credits), and prints
-  one line for each event. Exit 3 means flow-mcp is stuck: the student types /mcp, chooses flow, Reconnect, then you run
-  `flowq.py recover`. Never re-queue a timed-out clip before `recover` has looked for it.
+  retries a failed clip or upload twice, finds a clip flow-mcp lost (time-out, download glitch) in Flow (no new
+  credits), stops the batch when Flow says stop (table below: exit 4 the bot check, 5 out of generations or credits, 6 a failed
+  tile the student reads), and prints one line for each event. Exit 3 means
+  flow-mcp is stuck: the student types /mcp, chooses flow, Reconnect, then you run `flowq.py recover`.
+- **A lost clip was charged.** Before re-queueing a clip flow-mcp did not save (time-out, "tile menu did not open"),
+  look for it in the Flow project: `flowq.py recover`, or `flow_assets` then `flow_download` of its title. Re-queue
+  only what Flow doesn't have.
 - Each video gets its own Flow project: `flow_new_project` before its first `flow_generate`.
+
+**When Flow stops, read why before acting.** flow-mcp's error is often not Flow's reason, and three different causes
+can look alike. Never call something a bot check, or a plan limit, unless Flow's own words say so (Oussama,
+2026-12-21: a free plan out of image generations was first misread as Google's bot check).
+
+| What you see | What it is | What to do |
+|---|---|---|
+| Flow's words "We noticed some unusual activity" (the job error or the tile) | Google's bot check. Flow refunds the clip | Stop queueing, tell the student, resume later in smaller batches. Never work around it. Google's message names browser extensions that change the page as a cause: doctor lists the ones in Flow's Chrome |
+| Flow's words about credits, a limit or the plan ("Add AI credits"…), or a balance below the next clip | Out of generations or credits. A free plan runs out of image generations, too | Stop and tell the student, in simple Arabic: «خطتك في Flow خلصت توليداتها أو الكريدت. اشحن الرصيد أو انتقل إلى حساب Flow آخر، ثم قل لي: كمّل.» Never switch Flow accounts yourself, and never queue on another account |
+| "tile menu has no Download item. It offered: Delete" | A failed tile, whose reason flow-mcp did not read | Don't retry. Read Flow's words: `node "${CLAUDE_PLUGIN_ROOT}/shared/edit-kit/flow_why.js"` (read only; flowq runs it), or the student reads the tile in Flow's window. Then follow the row they match |
+| "tile menu did not open" | A flow-mcp glitch: the image or clip is usually in the project | Download it from the project (`flow_assets`, then `flow_download` of its title; `flowq.py recover` for clips). Never re-queue first |
+| "did not finish processing the upload … within 90s" | Flow slow on a reference upload: nothing made, nothing charged | Wait a minute and try once more (on 2026-12-21 both uploads finished later) |
+| "Timed out after 720s" | Not known yet: Flow may have finished the clip | `flowq.py recover` first. If Flow has no clip, read Flow's words (`flow_why.js`) before re-queueing (on 2026-12-21 a time-out hid a bot check) |
+| "Flow refused this generation on policy grounds" | Flow's policy (nothing charged) | Reword, show the student, queue after their OK |
 
 ## Language and dialect
 
@@ -113,6 +133,7 @@ Real rejections behind these rules: "Health Misinformation", "Discomforting Cont
 - No discomforting images: body parts in pain, swollen veins, genital anatomy, fluids, cream on a fingertip, microscope or sperm shots.
 - Doctors in scrubs, operating rooms and clinics can get the ad group classified as a medical institution. A doctor's medical talk followed by the product was rejected.
 - Don't try to trick the review system (scrambled or misspelled words). Rebuild the ad so it complies; tricks put the ad account at risk.
+- **A claim printed on the pack** that an ad can't make (a lab result, a speed, a cure: «…لتقليل سكر الدم التراكمي في وقت قياسي» on «السكر الأمثل») is never readable on screen. Show the pack at an angle or from a distance where the line can't be read; never blur it or cover it. Check every frame of every pack shot, reused clip, cutout and end card, and don't use a frame where it reads. launch records the line as `pack_claim` (Oussama, 2026-12-21).
 
 ## Files and keys
 

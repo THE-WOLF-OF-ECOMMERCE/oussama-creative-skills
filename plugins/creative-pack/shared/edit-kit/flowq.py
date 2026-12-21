@@ -9,8 +9,9 @@ the student's go-ahead.
   python3 flowq.py watch <flow-*.json> [--retries 2] [--trash-ok]
       Run it in the background right after flow_generate. It copies each finished clip to its file (the flow json's
       "outputs"), retries a failed clip or upload up to --retries times, and prints one line for everything that
-      happens. On a time-out it stops the rest of the batch at once, looks in Flow for the clip (Flow often finishes
-      it although flow-mcp missed it), saves it without new credits, then queues the rest again.
+      happens. On a time-out, or a clip flow-mcp made but could not download, it stops the rest of the batch at
+      once, looks in Flow for the clip (Flow often finishes it although flow-mcp missed it), saves it without new
+      credits, then queues the rest again. If Flow has no clip, it stops: the failed tile in Flow says why.
   python3 flowq.py recover <flow-*.json> [--trash-ok]
       The recovery alone, e.g. after a reconnect: saves clips Flow made that flow-mcp missed.
 
@@ -20,10 +21,19 @@ under Flow's title; the next clip gets the same title and flow-mcp can't tell it
 renders and costs credits. Stopping the batch at the first time-out keeps it to one clip, which this script recovers.
 --trash-ok (only when the student agreed) then moves Flow's copy to Flow's Trash (restorable), so the title is free.
 
+Why a clip failed is told apart by Flow's own words, never guessed (creative-rules.md, "When Flow stops"): Google's
+bot check only when Flow says "unusual activity", the plan only when Flow speaks of credits or a limit. flow-mcp's
+"no Download item. It offered: Delete" means a failed tile whose reason flow-mcp did not read: the batch stops and
+flow_why.js reads Flow's words on the tile, read only (the student reads them when it can't). On 2026-12-21 that error
+came from a free plan out of image generations, and a time-out hid Google's bot check. A clip
+flow-mcp made but could not save ("tile menu did not open", a time-out) is looked for in Flow before anything is
+queued again: it was charged.
+
 Exit codes: 0 every clip saved · 1 some clips missing (see the summary) · 2 flow-mcp unreachable or nothing queued ·
-3 flow-mcp stuck · 4 Google's bot check (stop for today).
+3 flow-mcp stuck · 4 Google's bot check (stop for today) · 5 Flow says the plan is out of generations or credits ·
+6 Flow failed a clip for another reason (its words are printed, or the student reads the tile).
 """
-import argparse, difflib, json, os, re, shutil, sys, time, urllib.error, urllib.request
+import argparse, difflib, json, os, re, shutil, subprocess, sys, time, urllib.error, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -104,23 +114,122 @@ def project_jobs(flow, status):
     return out
 
 
+# Flow's own words about the account running out. "Add AI credits" is the link Flow adds when the balance is low (seen by
+# flow-mcp). Only Flow's words count: flow-mcp quotes them in the job error ("Flow failed this generation … ("<Flow's
+# words>")"). Never infer the plan from a failure alone.
+PLAN_WORDS = ("add ai credits", "not enough credits", "out of credits", "no credits", "insufficient", "quota",
+              "limit", "upgrade", "ran out", "run out")
+
+
 def kind_of(err):
+    """Why a job failed, from its error text. Every class is matched on words that are really in the text."""
     e = (err or "").lower()
     if "unusual activity" in e:
-        return "botcheck"
-    if "policy" in e or "refused" in e:
+        return "botcheck"       # Google's bot check: Flow's own words (it refunds the clip)
+    if "quote" in e and "credit" in e:
+        return "price"          # flow-mcp's own max_credits guard: nothing was made
+    if "polic" in e or "refused" in e:
         return "policy"
+    if any(w in e for w in PLAN_WORDS):
+        return "plan"           # out of generations or credits
+    if "no download item" in e:
+        return "failedtile"     # a failed tile (only Delete): flow-mcp did not read why
+    if "tile menu did not open" in e:
+        return "lost"           # a flow-mcp glitch: the clip is in Flow, made and charged
     if "timed out" in e:
         return "timeout"
-    if "quote" in e and "credit" in e:
-        return "price"
+    if "did not finish processing the upload" in e:
+        return "upload"         # Flow was slow on a reference upload: nothing made, nothing charged
     return "failed"
+
+
+STUDENT_OUT = ("«خطتك في Flow خلصت توليداتها أو الكريدت. اشحن الرصيد أو انتقل إلى حساب Flow آخر، ثم قل لي: كمّل.»")
+
+
+def balance(wait=True):
+    """(plan label, credits left) from Flow's account panel, or (None, None). Only once nothing is running: reading it
+    opens Flow's account panel, which must not happen while a clip is being made. wait=False: don't wait for that."""
+    try:
+        if wait:
+            wait_idle(180)
+        elif any(j.get("status") == "running" for j in api("status", {"detailed": False}).get("jobs", [])):
+            return None, None
+        fl = api("status", {"detailed": True}, timeout=60).get("flow", {})
+    except (FlowDown, RuntimeError):
+        return None, None
+    return (fl.get("plan") or "").strip(), fl.get("credits_remaining")
+
+
+def balance_line(wait=True):
+    plan, left = balance(wait)
+    if left is None:
+        return " Flow's balance could not be read: run flow_status."
+    return f" Flow's balance now: {left} credits" + (f", plan «{plan}»" if plan else ", no plan label shown") + "."
+
+
+def fetch_renamed(flow, i, job):
+    """A clip flow-mcp made and renamed ("renamed in Flow to <title>" in its note) but could not download: get it."""
+    m = re.search(r"renamed in Flow to (\S+)", job.get("note") or "")
+    if not m:
+        return False
+    try:
+        got = api("download", {"project": f"{flow['project']}-recovered", "assets": [m.group(1)]}, timeout=600)
+    except RuntimeError as e:
+        say(f"  «{m.group(1)}» is in Flow but did not download ({short(str(e), 100)}); looking further…")
+        return False
+    files = [f for f in got.get("files", []) if f.endswith(".mp4")]
+    if not files:
+        return False
+    out = flow["outputs"][i]
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    shutil.copyfile(files[0], out)
+    say(f"✅ clip {i + 1} downloaded from the Flow project, no new credits → {out}")
+    return True
 
 
 def short(err, n=90):
     e = re.sub(r"\s+", " ", err or "").strip()
     return e if len(e) <= n else e[:n - 1] + "…"
 
+
+
+def flow_words():
+    """Flow's own words on its failed tiles, read by flow_why.js (read only). (cause, lines), or (None, []) if unread."""
+    node = shutil.which("node")
+    if not node:
+        return None, []
+    try:
+        r = subprocess.run([node, os.path.join(HERE, "flow_why.js")], capture_output=True, timeout=90,
+                           encoding="utf-8", errors="replace")
+    except (OSError, subprocess.TimeoutExpired):
+        return None, []
+    lines = [ln for ln in (r.stdout or "").splitlines() if ln.strip()]
+    cause = next((ln.split(":", 2)[1].strip() for ln in lines if ln.startswith("cause:")), None)
+    return (cause if r.returncode == 0 else None), [ln for ln in lines if ln.startswith(("❌", "Flow shows"))]
+
+
+def stop_on_tile(i, why, job_ids):
+    """The batch has stopped on a clip Flow failed: name the cause from Flow's words, never by guesswork."""
+    cause, lines = flow_words()
+    for ln in lines[:4]:
+        say(f"  Flow: {ln.lstrip('❌ ').strip()}")
+    again = " Once it is clear, queue again with flow_retry, job ids: " + ", ".join(job_ids) if job_ids else ""
+    if cause == "botcheck":
+        say(f"⛔ clip {i + 1}: Google's bot check, in Flow's own words (Flow refunds it). Stop for today and tell the "
+            "student; resume later in smaller batches. Never work around it. Google names page-changing browser "
+            "extensions as a cause: doctor.py lists the ones in Flow's Chrome.")
+        return 4
+    if cause == "plan":
+        say(f"⛔ clip {i + 1}: Flow says the plan has run out." + balance_line() + " Tell the student, in simple "
+            "Arabic: " + STUDENT_OUT + " Never switch Flow accounts yourself." + again)
+        return 5
+    seen = "Flow's words are above" if lines else "flow_why.js could not read Flow's window"
+    say(f"⛔ clip {i + 1}: {why}; {seen}." + balance_line() + " Nothing is queued again. "
+        + ("Tell the student what Flow says and act on it (creative-rules.md, \"When Flow stops\")." if lines else
+           "Ask the student to read the failed tile's message in Flow's window, then act on it (creative-rules.md, "
+           "\"When Flow stops\").")
+        + " Never call it a bot check, or the plan, before Flow's words say so." + again)
+    return 6
 
 # --- whisper check of a recovered talking clip ----------------------------------------------------------------------
 def _norm(t):
@@ -287,13 +396,25 @@ def cmd_watch(a):
                 handled.add(key)
                 acted = True
                 k = kind_of(j.get("error"))
+                if k in ("botcheck", "plan", "failedtile"):
+                    cancelled = [jj["id"] for jj in mine.values() if jj["status"] == "queued"]
+                    for jid in cancelled:
+                        api("cancel", {"job_id": jid})
                 if k == "botcheck":
-                    for jj in mine.values():
-                        if jj["status"] == "queued":
-                            api("cancel", {"job_id": jj["id"]})
-                    say("⛔ Google's bot check (\"unusual activity\"). The rest of the batch is cancelled. Stop for "
-                        "today and tell the student; resume later in smaller batches. Never work around it.")
+                    say(f"⛔ clip {i + 1}: Google's bot check: Flow says \"We noticed some unusual activity\" (Flow "
+                        "refunds it). The rest of the batch is cancelled. Stop for today and tell the student; resume "
+                        "later in smaller batches. Never work around it. Google names page-changing browser extensions "
+                        "as a cause: doctor.py lists the ones in Flow's Chrome.")
                     return 4
+                if k == "plan":
+                    say(f"⛔ clip {i + 1}: Flow says the plan has run out: \"{short(j.get('error'), 160)}\"."
+                        + balance_line() + " The rest of the batch is cancelled. Tell the student, in simple Arabic: "
+                        + STUDENT_OUT + " Never switch Flow accounts yourself. Once they say so, queue again with "
+                        "flow_retry, job ids: " + ", ".join([j["id"]] + cancelled))
+                    return 5
+                if k == "failedtile":
+                    return stop_on_tile(i, "Flow made a failed tile (its menu offers only Delete) and flow-mcp did "
+                                        "not read why; the rest of the batch is cancelled", [j["id"]] + cancelled)
                 if k == "policy":
                     say(f"⛔ clip {i + 1}: Flow refused the wording (nothing spent). Run plan.py with --reword "
                         f"{i + 1}, show the student the safer wording, and queue it only after their OK")
@@ -301,24 +422,26 @@ def cmd_watch(a):
                 if k == "price":
                     say(f"⛔ clip {i + 1}: {short(j.get('error'))} (nothing spent). Not retried")
                     continue
-                if k == "timeout":
+                if k in ("timeout", "lost"):
+                    # Made (and charged) or not, the clip is looked for in Flow before anything is queued again.
                     stopped = [jj["id"] for jj in mine.values() if jj["status"] == "queued"]
                     for jid in stopped:
                         api("cancel", {"job_id": jid})
-                    say(f"⏳ clip {i + 1} timed out, but Flow may have made it. "
+                    say(f"⏳ clip {i + 1} " + ("timed out, but Flow may have made it. " if k == "timeout" else
+                        "was made but flow-mcp could not download it (Flow's tile menu did not open). ")
                         + (f"Stopped the {len(stopped)} clip(s) behind it; " if stopped else "")
                         + "looking for it in Flow…")
                     try:
-                        got = recover(flow, [i], a.trash_ok)
+                        got = (fetch_renamed(flow, i, j) and [i]) or recover(flow, [i], a.trash_ok)
                     except (FlowDown, RuntimeError) as e:
                         say(f"❌ recovery failed: {short(str(e), 160)}")
                         return 3
                     if got:
                         done_jobs.add(j["id"])
-                    elif tries.get(i, 0) < a.retries:
-                        tries[i] = tries.get(i, 0) + 1
-                        stopped.insert(0, j["id"])
-                        say(f"↻ clip {i + 1} was not made: queued again ({tries[i]}/{a.retries})")
+                    else:
+                        # Flow has no clip for it, so Flow failed it, and only the failed tile says why: on 2026-12-21
+                        # a time-out hid Google's bot check. Nothing is queued again before the tile is read.
+                        return stop_on_tile(i, "Flow has no clip for it, so Flow failed it", [j["id"]] + stopped)
                     if stopped:
                         api("retry", {"job_ids": stopped})
                         handled = {h for h in handled if h[0] not in stopped}
@@ -326,12 +449,16 @@ def cmd_watch(a):
                     continue
                 if tries.get(i, 0) < a.retries:
                     tries[i] = tries.get(i, 0) + 1
+                    if k == "upload":
+                        say(f"⏳ clip {i + 1}: Flow was slow to process a reference upload (nothing made, nothing "
+                            "charged). Trying again in a minute…")
+                        time.sleep(60)
                     api("retry", {"job_ids": [j["id"]]})
                     handled = {h for h in handled if h[0] != j["id"]}
                     say(f"↻ clip {i + 1} failed ({short(j.get('error'), 70)}): trying again ({tries[i]}/{a.retries})")
                 else:
-                    say(f"❌ clip {i + 1} failed {tries.get(i, 0) + 1} times ({short(j.get('error'), 90)}). Tell the student;"
-                        " nothing more is queued for it")
+                    say(f"❌ clip {i + 1} failed {tries.get(i, 0) + 1} times ({short(j.get('error'), 90)})."
+                        + balance_line(wait=False) + " Tell the student what Flow said; nothing more is queued for it")
         busy = any(j["status"] in ("queued", "running") for j in mine.values())
         if not busy and not acted:
             saved = [i for i in range(n) if os.path.isfile(flow["outputs"][i])]
