@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
-"""minutes_guard.py: stop CI before it uses up the month's included Actions minutes.
+"""minutes_guard.py: stop CI before it uses up the month's included Actions minutes, while the repository is private.
 
-GitHub Free includes $12 of Actions a month: 1,200 Windows minutes ($0.010 each) or about 190 macOS minutes ($0.062),
-from the same allowance. This script adds up this repository's job minutes since the 1st of the month (UTC) from
-the Actions API, each job rounded up to a whole minute as GitHub bills it, and tells the guarded job to run or not.
+A public repository runs GitHub's standard hosted runners (ubuntu, windows, macos) for free: there the guard counts
+the minutes for the run's page and always runs the job. The workflow passes PRIVATE from
+github.event.repository.private; anything but "false" counts as private, so an unknown visibility keeps the limit.
+
+While private: GitHub Free includes $12 of Actions a month: 1,200 Windows minutes ($0.010 each) or about 190 macOS
+minutes ($0.062), from the same allowance. This script adds up this repository's job minutes since the 1st of the
+month (UTC) from the Actions API, each job rounded up to a whole minute as GitHub bills it, and tells the guarded job
+to run or not.
 
   python3 minutes_guard.py windows 600    run only while this month's Windows minutes are under 600
   python3 minutes_guard.py macos 60       run only while this month's macOS minutes are under 60
 
 FORCE=true (a manual run with "force" ticked) runs past the limit; the minutes are still printed.
-If the API can't be read, the guarded job is skipped: an unknown count never spends minutes.
+If the API can't be read, a private repository's guarded job is skipped: an unknown count never spends minutes.
 It counts this repository only. The account's other private repositories share the allowance: check
 Settings > Billing for the real total.
 Writes run=true or run=false to $GITHUB_OUTPUT, and a one-line summary to the run's page.
@@ -81,13 +86,21 @@ def say(line, out):
 def main():
     kind, limit = sys.argv[1], float(sys.argv[2])
     force = os.environ.get("FORCE", "").lower() == "true"
+    public = os.environ.get("PRIVATE", "").lower() == "false"
     now = datetime.datetime.now(datetime.timezone.utc)
     try:
         used = used_this_month(os.environ["GITHUB_REPOSITORY"], now)
-    except Exception as e:   # no count, no spending
+    except Exception as e:   # no count, no spending (unless public: then it costs nothing)
         print(f"::warning::minutes guard: could not read this month's Actions usage ({type(e).__name__}: {e})")
+        if public:
+            return say(f"Minutes guard: usage unknown; public repository, standard runners are free: {kind} job runs.",
+                       True)
         return say(f"Minutes guard: usage unknown, {kind} job skipped" + (" (forced: runs anyway)" if force else ""),
                    force)
+    if public:
+        return say(f"Minutes guard, this repo since {now:%Y-%m-01} (UTC): Windows {used['windows']} min, macOS "
+                   f"{used['macos']} min, Linux {used['linux']} min. Public repository: standard runners are free, "
+                   f"no limit. Runs.", True)
     cost = sum(PRICE[k] * v for k, v in used.items())
     line = (f"Minutes guard, this repo since {now:%Y-%m-01} (UTC): Windows {used['windows']} min, macOS "
             f"{used['macos']} min, Linux {used['linux']} min ≈ ${cost:.2f} of the ${INCLUDED:.0f} a month GitHub "

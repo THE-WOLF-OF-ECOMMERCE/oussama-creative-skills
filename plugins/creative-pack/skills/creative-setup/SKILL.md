@@ -119,7 +119,6 @@ and tell the student to send the message to Oussama.
 | Git | comes with the Command Line Tools | comes with Claude Code; else `winget install -e --id Git.Git` |
 | Node.js 22+ | `brew install node` | `winget install -e --id OpenJS.NodeJS.LTS` |
 | Google Chrome | `brew install --cask google-chrome` | `winget install -e --id Google.Chrome` |
-| GitHub (⚠️, for updates) | `brew install gh`, then `gh auth login` and `gh auth setup-git` (the student signs in in the browser) | `winget install -e --id GitHub.cli`, then the same |
 
 On Windows add `--accept-package-agreements --accept-source-agreements` to every winget line (doctor prints them
 that way), and restart Claude Code after Node.js or Git.

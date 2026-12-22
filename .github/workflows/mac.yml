@@ -1,12 +1,12 @@
-# The same checks on a Mac. By hand only: a macOS minute costs about six Windows minutes.
-# A minutes guard runs first; see .github/scripts/minutes_guard.py.
+# The same checks on a Mac. By hand only: a macOS minute costs about six Windows minutes while the repo is private.
+# A fork check and a minutes guard run first; see .github/scripts/fork_check.py and minutes_guard.py.
 name: mac
 
 on:
   workflow_dispatch:
     inputs:
       force:
-        description: "Run even past this month's limit (60 macOS minutes)"
+        description: "Run even past this month's limit (60 macOS minutes; the limit applies only while the repo is private)"
         type: boolean
         default: false
 
@@ -27,12 +27,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: .github/scripts
+          sparse-checkout: .github
+      - name: Fork check (no secret reaches a workflow that someone outside can start)
+        run: python3 .github/scripts/fork_check.py
       - id: minutes
         run: python3 .github/scripts/minutes_guard.py macos 60
         env:
           GITHUB_TOKEN: ${{ github.token }}
           FORCE: ${{ inputs.force }}
+          PRIVATE: ${{ github.event.repository.private }}
 
   mac:
     needs: guard

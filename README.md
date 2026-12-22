@@ -4,7 +4,7 @@ Claude Code skills that make short video ads for e-commerce (COD) products: TikT
 
 > **Windows 10/11 and macOS.** Windows support is new: tell Oussama about anything that doesn't work. Linux isn't supported.
 >
-> **For enrolled students only.** These skills are licensed for your personal use. Don't share, resell or redistribute them: see [LICENSE](LICENSE).
+> **Free to use for your own ads.** Don't resell or repackage the pack itself: see [LICENSE](LICENSE).
 
 You describe what you want in your own words ("clone this creative for my product", "dir liya short podcast l had l-produit"). Claude asks for what's missing, makes the video on your computer, and checks it before giving it to you.
 
@@ -27,41 +27,21 @@ Four short steps. After step d, Claude does the rest of the setup with you.
 
 **a. Claude Code.** Install it and sign in (it needs a paid Claude plan): https://claude.com/claude-code
 
-**b. Let your computer download this private pack.** Accept the GitHub invitation to this repo (check your email). Then:
+**b. Git.** Claude Code downloads the pack with Git. You don't need a GitHub account.
 
-*On Windows*, open **Windows Terminal** (or PowerShell) and run these one at a time. If Windows asks "Do you want to allow this app to make changes?", click **Yes**.
+*On Windows*, open **Windows Terminal** (or PowerShell) and run this. If Windows asks "Do you want to allow this app to make changes?", click **Yes**. Then close the window and reopen Claude Code.
 
 ```powershell
 winget install -e --id Git.Git
-winget install -e --id GitHub.cli
 ```
 
-Close the window, open a new one, and run:
-
-```powershell
-gh auth login
-gh auth setup-git
-```
-
-*On a Mac*, open the **Terminal** app and run these one at a time:
+*On a Mac*, open the **Terminal** app and run this:
 
 ```bash
 xcode-select --install
 ```
 
-A window opens: click **Install** and wait until it's done (5–15 minutes). Then install Homebrew. It asks for your Mac password, which only you type:
-
-```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-```
-
-At the end Homebrew prints **Next steps** with two lines to copy: run them. Then:
-
-```bash
-brew install gh
-gh auth login
-gh auth setup-git
-```
+A window opens: click **Install** and wait until it's done (5–15 minutes). The setup in step d installs the rest (Homebrew included).
 
 **c. Install the pack.** In Claude Code, type:
 
@@ -98,7 +78,7 @@ The first video of a batch comes to you for approval before Claude makes the res
 /plugin marketplace update oussama-creative-skills
 ```
 
-Then, in `/plugin` → **Installed** → `creative-pack`, choose **Update now**. Background updates work too, once `gh auth setup-git` is done (step 1b).
+Then, in `/plugin` → **Installed** → `creative-pack`, choose **Update now**. Background updates work too.
 
 What's new in each version: [CHANGELOG.md](CHANGELOG.md).
 
@@ -120,7 +100,6 @@ You don't need to do this by hand: `/creative-pack:creative-setup` does it with 
 | Noto Color Emoji | Emoji in the overlays (the Mac uses Apple's) | not needed | `fetch.py emoji` (pinned, with its OFL licence) | Free | None |
 | Your voice provider: [Fish Audio](https://fish.audio) **or** [ElevenLabs](https://elevenlabs.io) | The creator's cloned voice (cloning) and narrator voices (animation). Not needed for short-podcast or educational-ad | Fish: `pip install fish-audio-sdk`; ElevenLabs: nothing | the same | **Ads need a paid plan.** Fish Audio licenses commercial use to paid users only: a paid plan or API credit you top up (its free plan is personal use only); the pack's ads use its paid model `s3-pro`, the free model only in the setup test. ElevenLabs needs Starter or higher (its Free plan is non-commercial and can't clone). Check their pricing pages | Your own account, linked by API key (saved with `save_key.py`) or through the provider's MCP server (`save_key.py mcp fish` or `mcp elevenlabs`, then sign in with `/mcp`) |
 | [Gemini API](https://aistudio.google.com/apikey) (optional) | Gemini's prebuilt voices: the narrator of `educational-ad` (needed there), and an option for animation narrators | Create a key in Google AI Studio | the same | A free key works; Google may limit lines per day | Your own key, saved with `save_key.py gemini` |
-| GitHub CLI | Downloads the pack and its updates | `brew install gh` | `winget install GitHub.cli` | Free | Your GitHub account |
 | HyperFrames *(optional)* | Another way to find sound effects and music for `animation` (its own `sounds.py` searches Openverse without it) | `npx hyperframes skills update` | the same | Free | None |
 
 `fetch.py` and `render.py` are in the pack's `shared/edit-kit` folder; `save_key.py` is in `skills/creative-setup/scripts`. The setup runs them for you.
@@ -155,7 +134,7 @@ No skill in this pack needs Remotion. If you use it on your own: as of December 
 | Flow is signed out | Type `/creative-pack:creative-setup`: it signs you in again (`npm run login` in your flow-mcp folder, then sign in in the Chrome window). |
 | A Flow clip times out | If the [flow-mcp PR](https://github.com/GTAI-1/flow-mcp/pull/61) isn't merged yet, clips that share a title may time out; flowq.py recovers them with no extra credits. <!-- Maintainers: remove this row once GTAI-1/flow-mcp#61 is merged. --> |
 | Flow says it isn't available | Flow works only in Google's supported countries, and a VPN doesn't change that. Send the message to Oussama. |
-| `/plugin marketplace add` fails | Run `gh auth login` and `gh auth setup-git` again, and check that you accepted the GitHub invitation. |
+| `/plugin marketplace add` fails | Check that Git is installed (step 1b), then quit and reopen Claude Code and try again. |
 | A key "isn't set" right after saving it | Quit Claude Code (and VS Code) completely and open it again. |
 | Windows: `python3` opens the Microsoft Store | Install Python's install manager: `winget install -e --id Python.PythonInstallManager`, then `py install 3.13`, then reopen Claude Code. |
 | Windows: a video won't re-render, or files go missing | Close the video in your player before a re-render, and keep your ad folders outside OneDrive. |
@@ -163,4 +142,4 @@ No skill in this pack needs Remotion. If you use it on your own: as of December 
 
 ## Licence
 
-Proprietary. For students enrolled in Oussama's training, for their personal use only. No sharing, reselling or redistribution. Full terms in [LICENSE](LICENSE).
+Free to use for your own ads; not open source. You may not sell, resell or repackage the pack itself. Full terms in [LICENSE](LICENSE).

@@ -178,14 +178,6 @@ def step_apps(a, clt):
         row(s, "bad", "Google Chrome", "not installed (flow-mcp and the overlays use it)",
             install("brew install --cask google-chrome", "Google.Chrome") + "\n(or download it from https://www.google.com/chrome/)")
 
-    gh = shutil.which("gh")
-    if gh and run([gh, "auth", "status"], timeout=20)[0] == 0:
-        row(s, "ok", "GitHub (gh)", "signed in: pack updates work")
-    elif gh:
-        row(s, "warn", "GitHub (gh)", "not signed in: pack updates will fail", "gh auth login   then   gh auth setup-git")
-    else:
-        row(s, "warn", "GitHub (gh)", "not installed: needed to download pack updates",
-            install("brew install gh", "GitHub.cli") + "\nthen: gh auth login   and   gh auth setup-git")
     return clt
 
 

@@ -1,6 +1,8 @@
 # The pack's checks on a Windows PC like a student's, with the PC's own code page (no UTF-8 mode).
-# Runs on a push to main that changes code (not docs), or by hand. A minutes guard runs first; see
-# .github/scripts/minutes_guard.py. One run at a time: a newer push cancels the run before it.
+# Runs on a push to main that changes code (not docs), or by hand: never on an event someone outside can cause, so
+# FISH_API_KEY stays with this repository (.github/scripts/fork_check.py checks it). A minutes guard runs first; see
+# .github/scripts/minutes_guard.py (no limit while the repo is public). One run at a time: a newer push cancels the
+# run before it.
 name: windows
 
 on:
@@ -14,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       force:
-        description: "Run even past this month's limit (600 Windows minutes)"
+        description: "Run even past this month's limit (600 Windows minutes; the limit applies only while the repo is private)"
         type: boolean
         default: false
 
@@ -35,12 +37,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: .github/scripts
+          sparse-checkout: .github
+      - name: Fork check (no secret reaches a workflow that someone outside can start)
+        run: python3 .github/scripts/fork_check.py
       - id: minutes
         run: python3 .github/scripts/minutes_guard.py windows 600
         env:
           GITHUB_TOKEN: ${{ github.token }}
           FORCE: ${{ inputs.force }}
+          PRIVATE: ${{ github.event.repository.private }}
 
   windows:
     needs: guard
