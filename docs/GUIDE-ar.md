@@ -50,7 +50,7 @@
 
 افتح Claude Code واكتب هذه الأوامر الثلاثة، واحدًا بعد الآخر:
 
-- /plugin marketplace add oussamagargar/oussama-creative-skills
+- /plugin marketplace add THE-WOLF-OF-ECOMMERCE/oussama-creative-skills
 - /plugin install creative-pack@oussama-creative-skills
 - /reload-plugins
 

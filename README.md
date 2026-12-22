@@ -66,7 +66,7 @@ gh auth setup-git
 **c. Install the pack.** In Claude Code, type:
 
 ```
-/plugin marketplace add oussamagargar/oussama-creative-skills
+/plugin marketplace add THE-WOLF-OF-ECOMMERCE/oussama-creative-skills
 /plugin install creative-pack@oussama-creative-skills
 /reload-plugins
 ```
